@@ -76,5 +76,13 @@ export async function seed(knex) {
     ]);
   }
 
+  // Public contact details carried over from the Flask config.py.
+  await knex('settings')
+    .insert([
+      { key: 'contact_email', value: JSON.stringify('csdsofficial249@gmail.com') },
+      { key: 'contact_phone', value: JSON.stringify('+916006516909') },
+    ])
+    .onConflict('key').ignore();
+
   await knex('coupons').insert({ code: 'WELCOME10', type: 'pct', value: 10 }).onConflict('code').ignore();
 }

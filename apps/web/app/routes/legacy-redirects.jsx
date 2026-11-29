@@ -15,10 +15,21 @@ export const LEGACY_REDIRECTS = {
   '/trainer-dashboard': '/trainer',
 };
 
+/** Legacy paths with a parameter that maps 1:1. */
+const PATTERNS = [
+  [/^\/career-track\/([a-z0-9-]+)$/, (/** @type {string} */ slug) => `/career-tracks/${slug}`],
+  [/^\/course-content\/(\d+)$/, (/** @type {string} */ id) => `/dashboard/courses/${id}`],
+];
+
 /** @param {{ request: Request }} args */
 export function loader({ request }) {
   const url = new URL(request.url);
-  const to = LEGACY_REDIRECTS[url.pathname.replace(/\/+$/, '')];
+  const path = url.pathname.replace(/\/+$/, '');
+  let to = LEGACY_REDIRECTS[path];
+  for (const [re, fn] of PATTERNS) {
+    const m = path.match(/** @type {RegExp} */ (re));
+    if (!to && m) to = /** @type {(s: string) => string} */ (fn)(/** @type {string} */ (m[1]));
+  }
   if (!to) throw new Response('Not found', { status: 404 });
   return redirect(to + url.search, 301);
 }

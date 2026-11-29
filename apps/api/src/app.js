@@ -13,6 +13,11 @@ import { healthRoutes } from './modules/health/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { platformRoutes } from './modules/platform/routes.js';
 import { loadUser } from './middleware/loadUser.js';
+import { catalogRoutes } from './modules/catalog/routes.js';
+import { blogRoutes } from './modules/blogs/routes.js';
+import { careersRoutes } from './modules/careers/routes.js';
+import { engagementRoutes } from './modules/engagement/routes.js';
+import { searchRoutes } from './modules/search/routes.js';
 import { smtpMailer } from './services/mailer.js';
 import { googleAuth } from './services/google.js';
 
@@ -43,7 +48,7 @@ export function createApp({ db, pool, mailer = smtpMailer(), google = googleAuth
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
-  app.use(platformRoutes());
+  app.use(platformRoutes({ db }));
   app.use(healthRoutes(db));
 
   const api = Router();
@@ -52,6 +57,11 @@ export function createApp({ db, pool, mailer = smtpMailer(), google = googleAuth
   api.use(csrfProtection({ skip: (req) => req.path.startsWith('/webhooks/') }));
   api.use(limiter(db, 'api', { windowMs: 60_000, limit: 300 }));
   api.use('/auth', authRoutes({ db, mailer, google }));
+  api.use(catalogRoutes({ db }));
+  api.use(blogRoutes({ db }));
+  api.use(careersRoutes({ db }));
+  api.use(engagementRoutes({ db, mailer }));
+  api.use(searchRoutes({ db }));
   app.use('/api/v1', api);
 
   app.use(notFoundHandler);

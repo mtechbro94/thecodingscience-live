@@ -3,3 +3,4 @@ export { Input } from './Input.jsx';
 export { Badge } from './Badge.jsx';
 export { Card } from './Card.jsx';
 export { Alert } from './Alert.jsx';
+export { Textarea } from '../blocks/Textarea.jsx';

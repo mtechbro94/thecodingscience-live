@@ -43,3 +43,28 @@ export const couponQuoteSchema = z.object({
 export const upiSubmitSchema = z.object({
   utr: z.string().trim().regex(/^[A-Za-z0-9]{10,22}$/, 'Enter the 12-digit UTR / reference number'),
 });
+
+const url = z.url('Enter a full URL (https://…)').max(500);
+const optionalUrl = url.optional().or(z.literal(''));
+
+export const internshipApplicationSchema = z.object({
+  name: z.string().trim().min(2, 'Enter your name').max(120),
+  email,
+  phone: phone.optional().or(z.literal('')),
+  college: z.string().trim().max(200).optional().or(z.literal('')),
+  year: z.string().trim().max(40).optional().or(z.literal('')),
+  skills: z.string().trim().max(1000).optional().or(z.literal('')),
+  github: optionalUrl,
+  linkedin: optionalUrl,
+  coverLetter: z.string().trim().max(5000).optional().or(z.literal('')),
+});
+
+export const trainerApplicationSchema = z.object({
+  name: z.string().trim().min(2, 'Enter your name').max(120),
+  email,
+  phone: phone.optional().or(z.literal('')),
+  experienceYears: z.coerce.number().int().min(0).max(60).optional(),
+  education: z.string().trim().max(300).optional().or(z.literal('')),
+  expertise: z.string().trim().max(1000).optional().or(z.literal('')),
+  portfolioUrl: optionalUrl,
+});

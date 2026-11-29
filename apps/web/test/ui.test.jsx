@@ -49,3 +49,16 @@ describe('auth guard', () => {
     expect(err.headers.get('Location')).toBe('/dashboard');
   });
 });
+
+describe('catalog helpers', () => {
+  it('redirects parameterised legacy paths', () => {
+    const res = loader({ request: new Request('https://x.test/career-track/data-analyst') });
+    expect(res.headers.get('Location')).toBe('/career-tracks/data-analyst');
+  });
+
+  it('Cover falls back to initials when an image is missing', async () => {
+    const { Cover } = await import('~/components/blocks');
+    const { container } = render(<Cover title="Data Science" />);
+    expect(container.textContent).toBe('DS');
+  });
+});

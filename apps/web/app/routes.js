@@ -7,6 +7,18 @@ import { index, layout, prefix, route } from '@react-router/dev/routes';
 export default [
   layout('components/layout/SiteLayout.jsx', [
     index('routes/public/home.jsx'),
+    route('courses', 'routes/public/courses.jsx'),
+    route('courses/:slug', 'routes/public/course-detail.jsx'),
+    route('career-tracks/:slug', 'routes/public/track-detail.jsx'),
+    route('programs', 'routes/public/programs.jsx'),
+    route('blog', 'routes/public/blog.jsx'),
+    route('blog/:slug', 'routes/public/blog-post.jsx'),
+    route('internships', 'routes/public/internships.jsx'),
+    route('careers', 'routes/public/careers.jsx'),
+    route('about', 'routes/public/about.jsx'),
+    route('contact', 'routes/public/contact.jsx'),
+    route('search', 'routes/public/search.jsx'),
+    route('newsletter/confirm', 'routes/public/newsletter-confirm.jsx'),
   ]),
 
   layout('components/layout/AuthLayout.jsx', [
@@ -23,6 +35,10 @@ export default [
   ...prefix('admin', [layout('routes/dashboard/admin-layout.jsx', [index('routes/dashboard/welcome.jsx', { id: 'admin-home' })])]),
 
   // Legacy URLs → new paths (permanent redirects keep rankings and shared links working).
+  route('course/:id', 'routes/public/legacy-course.jsx', { id: 'legacy-course' }),
+  route('enroll/:id', 'routes/public/legacy-course.jsx', { id: 'legacy-enroll' }),
+  route('course-content/:id', 'routes/legacy-redirects.jsx', { id: 'legacy-course-content' }),
+  route('career-track/:slug', 'routes/legacy-redirects.jsx', { id: 'legacy-career-track' }),
   route('blogs', 'routes/legacy-redirects.jsx', { id: 'legacy-blogs' }),
   route('career', 'routes/legacy-redirects.jsx', { id: 'legacy-career' }),
   route('student-login', 'routes/legacy-redirects.jsx', { id: 'legacy-student-login' }),

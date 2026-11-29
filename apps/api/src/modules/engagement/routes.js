@@ -1,0 +1,83 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { contactSchema, LOCALES, newsletterSchema } from '@tcs/shared';
+import { env } from '../../config/env.js';
+import { validate } from '../../middleware/validate.js';
+import { limiter } from '../../middleware/rateLimit.js';
+import { cache, handle } from '../../lib/http.js';
+import { hashToken, randomToken } from '../../lib/tokens.js';
+
+/**
+ * Contact form, newsletter (double opt-in), success stories, CMS content blocks.
+ * @param {{ db: import('knex').Knex, mailer: import('../../services/mailer.js').Mailer }} deps
+ */
+export function engagementRoutes({ db, mailer }) {
+  const r = Router();
+  const formLimit = limiter(db, 'forms', { windowMs: 60 * 60_000, limit: 5 });
+
+  r.post('/contact', formLimit, validate('body', contactSchema), handle(async (_req, res) => {
+    const b = res.locals.body;
+    await db('contact_messages').insert({ name: b.name, email: b.email, phone: b.phone || null, subject: b.subject || null, message: b.message });
+    res.status(201);
+    return { data: { message: "Thanks for reaching out. We'll reply within one working day." } };
+  }));
+
+  r.post('/newsletter', formLimit, validate('body', newsletterSchema), handle(async (_req, res) => {
+    const { email } = res.locals.body;
+    const existing = await db('newsletter_subscribers').where('email', email).first();
+    if (existing?.status !== 'confirmed') {
+      const token = randomToken();
+      await db('newsletter_subscribers')
+        .insert({ email, status: 'pending', confirm_token: hashToken(token) })
+        .onConflict('email').merge({ status: 'pending', confirm_token: hashToken(token), unsubscribed_at: null });
+      const link = `${env.WEB_ORIGIN}/newsletter/confirm?token=${encodeURIComponent(token)}`;
+      await mailer.send({
+        to: email,
+        subject: 'Confirm your subscription to The Coding Science',
+        text: `Confirm your subscription by opening this link:\n${link}\n\nIf you didn't sign up, ignore this email.`,
+      });
+    }
+    // Same answer either way, so the form can't be used to check who is subscribed.
+    return { data: { message: 'Check your inbox to confirm your subscription.' } };
+  }));
+
+  r.post('/newsletter/confirm', validate('body', z.object({ token: z.string().min(20).max(200) })), handle(async (_req, res) => {
+    const n = await db('newsletter_subscribers').where({ confirm_token: hashToken(res.locals.body.token) })
+      .update({ status: 'confirmed', confirm_token: null, subscribed_at: db.fn.now() });
+    return { data: { confirmed: n > 0 } };
+  }));
+
+  r.get('/stories', cache(600), handle(async () => ({
+    data: await db('success_stories as s').where('s.is_active', true).orderBy([{ column: 's.sort_order' }, { column: 's.id' }])
+      .select('s.id', 's.name', 's.title', 's.body', 's.rating', db.raw('(select url from media m where m.id = s.photo_media_id) as photo_url')),
+  })));
+
+  // CMS blocks for a page, falling back to English per key.
+  r.get('/content/:page', cache(300),
+    validate('params', z.object({ page: z.string().regex(/^[a-z0-9-]{1,50}$/) })),
+    validate('query', z.object({ locale: z.enum(LOCALES).default('en') })),
+    handle(async (_req, res) => {
+      const rows = await db('content_blocks').where({ page: res.locals.params.page }).whereIn('locale', [...new Set(['en', res.locals.query.locale])]);
+      /** @type {Record<string, unknown>} */
+      const blocks = {};
+      for (const row of rows.sort((a) => (a.locale === 'en' ? -1 : 1))) blocks[row.key] = row.value;
+      return { data: blocks };
+    }));
+
+  // Whitelisted site settings the public pages need (contact details, socials).
+  const PUBLIC_SETTINGS = ['contact_email', 'contact_phone', 'support_email', 'address', 'socials'];
+  r.get('/settings/public', cache(600), handle(async () => {
+    const rows = await db('settings').whereIn('key', PUBLIC_SETTINGS);
+    return { data: Object.fromEntries(rows.map((row) => [row.key, row.value])) };
+  }));
+
+  r.get('/stats/public', cache(900), handle(async () => {
+    const { rows } = await db.raw(`select
+      (select count(*)::int from courses where status = 'published') as courses,
+      (select count(*)::int from users where role = 'student' and status = 'active') as students,
+      (select count(*)::int from users where role = 'trainer' and status = 'active') as trainers`);
+    return { data: rows[0] };
+  }));
+
+  return r;
+}

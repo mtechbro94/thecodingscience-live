@@ -39,8 +39,8 @@ describe('schema (architecture §7)', () => {
 
   it('maintains full-text search vectors and updated_at', async () => {
     const [c] = await db('courses').insert({ slug: 'ml', title: 'Machine Learning Bootcamp', price_paise: 0 }).returning('*');
-    const hit = await db('courses').whereRaw(`search @@ websearch_to_tsquery('english', ?)`, ['learning']).first();
-    expect(hit?.id).toBe(c.id);
+    const hits = await db('courses').whereRaw(`search @@ websearch_to_tsquery('english', ?)`, ['learning']).pluck('id');
+    expect(hits).toContain(c.id);
     await new Promise((r) => setTimeout(r, 10));
     const [after] = await db('courses').where({ id: c.id }).update({ title: 'ML Bootcamp' }).returning('*');
     expect(after.updated_at.getTime()).toBeGreaterThan(c.updated_at.getTime());

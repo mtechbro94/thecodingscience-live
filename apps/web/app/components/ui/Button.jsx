@@ -14,8 +14,10 @@ const SIZES = { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4 text-sm', lg: 'h-12 px-6 
  * @param {{ variant?: keyof typeof VARIANTS, size?: keyof typeof SIZES, to?: string, className?: string } & import('react').ButtonHTMLAttributes<HTMLButtonElement>} props
  */
 export function Button({ variant = 'primary', size = 'md', to, className, ...rest }) {
+  const hidesItself = /(^|\s)hidden(\s|$)/.test(className ?? '');
   const classes = cn(
-    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50',
+    !hidesItself && 'inline-flex',
+    'items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50',
     VARIANTS[variant],
     SIZES[size],
     className,
