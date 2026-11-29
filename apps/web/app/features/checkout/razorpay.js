@@ -29,7 +29,7 @@ export async function openRazorpay(opts) {
       name: opts.name,
       description: opts.description,
       prefill: opts.prefill,
-      theme: { color: '#4f46e5' },
+      theme: { color: '#1a5aa8' },
       handler: resolve,
       modal: { ondismiss: () => reject(Object.assign(new Error('Payment cancelled'), { dismissed: true })) },
     });

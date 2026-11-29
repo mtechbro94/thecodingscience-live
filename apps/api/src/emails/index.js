@@ -1,4 +1,5 @@
 import { formatINR } from '@tcs/shared';
+import { env } from '../config/env.js';
 
 /**
  * Transactional email templates, localised (en, hi). Each returns { subject, text, html }.
@@ -7,9 +8,9 @@ import { formatINR } from '@tcs/shared';
 
 const esc = (/** @type {string} */ s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const button = (/** @type {string} */ href, /** @type {string} */ label) =>
-  `<p><a href="${esc(href)}" style="display:inline-block;background:#4f46e5;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:600">${esc(label)}</a></p>`;
+  `<p><a href="${esc(href)}" style="display:inline-block;background:#1a5aa8;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:600">${esc(label)}</a></p>`;
 const wrap = (/** @type {string} */ body, /** @type {Locale} */ locale) =>
-  `<div lang="${locale}" style="font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:24px;color:#0f172a;line-height:1.5">${body}<p style="color:#64748b;font-size:12px;margin-top:32px">The Coding Science · thecodingscience.com</p></div>`;
+  `<div lang="${locale}" style="font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:24px;color:#0f172a;line-height:1.5"><p style="margin:0 0 24px"><img src="${esc(env.WEB_ORIGIN)}/brand/logo-email.png" alt="The Coding Science" width="240" style="display:block;width:240px;max-width:100%;height:auto;border:0"></p>${body}<p style="color:#64748b;font-size:12px;margin-top:32px">The Coding Science · thecodingscience.com</p></div>`;
 
 /** @typedef {'en' | 'hi'} Locale */
 /** @typedef {{ subject: string, text: string, html: string }} EmailContent */

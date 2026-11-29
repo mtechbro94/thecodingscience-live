@@ -16,7 +16,7 @@ export function seo({ title, description, image, locale = 'en', path }) {
     ...(description ? [{ name: 'description', content: description }, { property: 'og:description', content: description }] : []),
     { property: 'og:title', content: fullTitle },
     { property: 'og:type', content: 'website' },
-    ...(image ? [{ property: 'og:image', content: image }] : []),
+    { property: 'og:image', content: image ?? `${ORIGIN}/brand/og.png` },
     ...(path ? [{ property: 'og:url', content: ORIGIN + path }, { tagName: 'link', rel: 'canonical', href: ORIGIN + path }] : []),
   ];
 }

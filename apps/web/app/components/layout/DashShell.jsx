@@ -7,6 +7,7 @@ import { logout } from '~/features/auth/session';
 import { cn } from '~/lib/cn';
 import { closeSocket, useLiveEvent } from '~/features/realtime/socket';
 import { useI18n } from '~/i18n';
+import { LogoMark } from './Logo.jsx';
 
 /**
  * Shared shell for the student, trainer and admin areas: sidebar nav + top bar.
@@ -24,7 +25,7 @@ export function DashShell({ user, title, nav }) {
     <div className="flex min-h-dvh flex-col md:flex-row">
       <aside className="border-b border-slate-200 bg-white md:w-60 md:border-b-0 md:border-r dark:border-slate-800 dark:bg-slate-900">
         <div className="flex h-16 items-center gap-2 px-5 font-extrabold">
-          <Link to="/" className="grid size-8 place-items-center rounded-lg bg-brand-600 text-sm text-white">TCS</Link>
+          <Link to="/" aria-label="The Coding Science"><LogoMark /></Link>
           {title}
         </div>
         <nav aria-label={title} className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col">

@@ -79,7 +79,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 py-20 text-center sm:px-6 sm:py-28">
           <Badge>{t('home.badge')}</Badge>
           <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-6xl">
-            {t('home.titleA')}<span className="text-brand-600 dark:text-brand-400">{t('home.titleB')}</span>
+            {t('home.titleA')}<span className="bg-gradient-to-r from-brand-600 to-accent-500 bg-clip-text text-transparent dark:from-brand-400 dark:to-accent-400">{t('home.titleB')}</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-600 dark:text-slate-400">
             {t('home.intro')}

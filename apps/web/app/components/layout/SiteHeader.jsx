@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { Button } from '~/components/ui';
 import { alternatePath, useI18n } from '~/i18n';
+import { LogoMark } from './Logo.jsx';
 import { cn } from '~/lib/cn';
 
 const NAV = [
@@ -26,7 +27,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
         <Link to={lp('/')} className="flex items-center gap-2 font-extrabold tracking-tight">
-          <span className="grid size-8 place-items-center rounded-lg bg-brand-600 text-sm text-white">TCS</span>
+          <LogoMark />
           <span className="hidden sm:inline">{t('brand')}</span>
         </Link>
         <nav aria-label={t('nav.main')} className="hidden items-center gap-1 lg:flex">
