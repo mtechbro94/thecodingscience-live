@@ -29,6 +29,16 @@ export default [
     route('reset-password', 'routes/auth/reset-password.jsx'),
   ]),
 
+  // Checkout (students only, client-rendered).
+  ...prefix('checkout', [
+    layout('routes/checkout/layout.jsx', [
+      route(':type/:slug', 'routes/checkout/summary.jsx'),
+      route('orders/:id/upi', 'routes/checkout/upi.jsx'),
+      route('orders/:id/success', 'routes/checkout/result.jsx', { id: 'checkout-success' }),
+      route('orders/:id/failed', 'routes/checkout/result.jsx', { id: 'checkout-failed' }),
+    ]),
+  ]),
+
   // Client-rendered dashboards, each behind a role guard.
   ...prefix('dashboard', [layout('routes/dashboard/student-layout.jsx', [index('routes/dashboard/welcome.jsx', { id: 'student-home' })])]),
   ...prefix('trainer', [layout('routes/dashboard/trainer-layout.jsx', [index('routes/dashboard/welcome.jsx', { id: 'trainer-home' })])]),
@@ -46,6 +56,8 @@ export default [
   route('trainer-login', 'routes/legacy-redirects.jsx', { id: 'legacy-trainer-login' }),
   route('trainer_login', 'routes/legacy-redirects.jsx', { id: 'legacy-trainer-login-2' }),
   route('profile', 'routes/legacy-redirects.jsx', { id: 'legacy-profile' }),
+  route('payment-success', 'routes/legacy-redirects.jsx', { id: 'legacy-payment-success' }),
+  route('payment-failed', 'routes/legacy-redirects.jsx', { id: 'legacy-payment-failed' }),
   route('trainer-dashboard', 'routes/legacy-redirects.jsx', { id: 'legacy-trainer-dashboard' }),
   route('*', 'routes/not-found.jsx'),
 ];

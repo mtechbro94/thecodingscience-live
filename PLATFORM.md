@@ -54,8 +54,8 @@ pnpm typecheck
 | 1 · Foundation | Monorepo, API skeleton, web skeleton, full Postgres schema, CI | ✅ |
 | 3a · Auth | Google OAuth (students), trainer password + OTP, admin login, password reset, login pages, role-guarded dashboard shells | ✅ |
 | 3b · Catalog | Courses, tracks, combos, blogs, search, public forms, sitemap, id→slug 301s, all public pages | ✅ |
-| 3c · Checkout | Quote, orders, Razorpay verify + webhook, UPI QR + UTR matching | next |
-| 3d · Dashboards API | Student, trainer and admin endpoints, audit log | |
+| 3c · Checkout | Quote, orders, Razorpay verify + webhook, UPI QR + UTR matching | ✅ |
+| 3d · Dashboards API | Student, trainer and admin endpoints, audit log | next |
 | 4 · Frontend | Public pages, auth, checkout, dashboards, admin resource tables | |
 | Platform | CMS blocks, i18n (en/hi), realtime, uploads, email jobs, MySQL → Postgres ETL | |
 

@@ -12,10 +12,11 @@ export function paiseToRupees(paise) {
   return paise / 100;
 }
 
-const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 });
-/** @param {number} paise */
+const inrWhole = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const inrPaise = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Whole rupees show no decimals (₹4,999); amounts with paise always show two (₹4,499.10). @param {number} paise */
 export function formatINR(paise) {
-  return inr.format(paise / 100);
+  return (paise % 100 === 0 ? inrWhole : inrPaise).format(paise / 100);
 }
 
 /**

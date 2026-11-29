@@ -23,7 +23,9 @@ const schema = z.object({
   RAZORPAY_KEY_ID: z.string().optional(),
   RAZORPAY_KEY_SECRET: z.string().optional(),
   RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
-  UPI_ID: z.string().optional(),
+  // Carried over from the Flask app's payments.py; override per environment.
+  UPI_ID: z.string().default('u.e1@ybl'),
+  UPI_PAYEE: z.string().default('The Coding Science'),
 
   STORAGE_DRIVER: z.enum(['local', 'r2']).default('local'),
 });

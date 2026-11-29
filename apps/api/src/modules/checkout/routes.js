@@ -1,0 +1,74 @@
+import express, { Router } from 'express';
+import { z } from 'zod';
+import { checkoutItemSchema, createOrderSchema, razorpayVerifySchema, upiSubmitSchema } from '@tcs/shared';
+import { validate } from '../../middleware/validate.js';
+import { requireRole } from '../../middleware/requireRole.js';
+import { limiter } from '../../middleware/rateLimit.js';
+import { AppError } from '../../middleware/errors.js';
+import { handle } from '../../lib/http.js';
+import { logger } from '../../lib/logger.js';
+import { checkoutService } from './service.js';
+
+const orderParam = z.object({ id: z.coerce.number().int().positive() });
+
+/**
+ * Student checkout (architecture §6 "Checkout", §9).
+ * @param {{ db: import('knex').Knex, razorpay: import('../../services/razorpay.js').RazorpayGateway, mailer: import('../../services/mailer.js').Mailer }} deps
+ */
+export function checkoutRoutes(deps) {
+  const r = Router();
+  const svc = checkoutService(deps);
+  const student = requireRole('student');
+
+  r.get('/checkout/options', (_req, res) => res.json({ data: { razorpay: deps.razorpay.configured(), upi: true } }));
+
+  r.post('/checkout/quote', student, validate('body', checkoutItemSchema), handle(async (_req, res) => {
+    const q = await svc.quote(res.locals.user.id, res.locals.body);
+    return {
+      data: {
+        item: { type: q.item.type, slug: q.item.slug, title: q.item.title, courseCount: q.item.courseIds.length },
+        subtotal: q.subtotal, discount: q.discount, total: q.total, coupon: q.coupon ? { code: q.coupon.code } : null,
+      },
+    };
+  }));
+
+  r.post('/checkout/orders', student, limiter(deps.db, 'orders', { windowMs: 60 * 60_000, limit: 20 }), validate('body', createOrderSchema), handle(async (_req, res) => {
+    res.status(201);
+    return { data: await svc.createOrder(res.locals.user, res.locals.body) };
+  }));
+
+  r.post('/checkout/razorpay/verify', student, validate('body', razorpayVerifySchema), handle(async (_req, res) => {
+    await svc.verifyRazorpay(res.locals.user.id, res.locals.body);
+    return { data: { status: 'paid' } };
+  }));
+
+  r.get('/checkout/orders/:id', student, validate('params', orderParam), handle(async (_req, res) => ({
+    data: await svc.orderStatus(res.locals.user.id, res.locals.params.id),
+  })));
+
+  r.post('/checkout/orders/:id/upi', student, validate('params', orderParam), validate('body', upiSubmitSchema), handle(async (_req, res) => ({
+    data: await svc.submitUtr(res.locals.user.id, res.locals.params.id, res.locals.body.utr.toUpperCase()),
+  })));
+
+  return r;
+}
+
+/**
+ * Razorpay webhook. Mounted before the JSON parser because the signature covers the raw body.
+ * @param {Parameters<typeof checkoutService>[0]} deps
+ */
+export function razorpayWebhook(deps) {
+  const svc = checkoutService(deps);
+  return [
+    express.raw({ type: 'application/json', limit: '1mb' }),
+    handle(async (req) => {
+      const signature = req.get('x-razorpay-signature') ?? '';
+      if (!Buffer.isBuffer(req.body) || !deps.razorpay.verifyWebhookSignature(req.body, signature)) {
+        throw new AppError('forbidden', 'Invalid webhook signature');
+      }
+      const result = await svc.handleWebhook(JSON.parse(req.body.toString('utf8')));
+      logger.info({ result }, 'razorpay webhook');
+      return { ok: true };
+    }),
+  ];
+}

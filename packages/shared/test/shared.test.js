@@ -13,6 +13,8 @@ describe('money', () => {
   });
   it('formats INR', () => {
     expect(formatINR(499900)).toContain('4,999');
+    expect(formatINR(449910)).toContain('4,499.10');
+    expect(formatINR(499900)).not.toContain('.');
   });
 });
 

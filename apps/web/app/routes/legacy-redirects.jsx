@@ -13,6 +13,8 @@ export const LEGACY_REDIRECTS = {
   '/trainer_login': '/login/trainer',
   '/profile': '/dashboard/profile',
   '/trainer-dashboard': '/trainer',
+  '/payment-success': '/dashboard/orders',
+  '/payment-failed': '/dashboard/orders',
 };
 
 /** Legacy paths with a parameter that maps 1:1. */

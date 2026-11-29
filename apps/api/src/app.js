@@ -18,6 +18,8 @@ import { blogRoutes } from './modules/blogs/routes.js';
 import { careersRoutes } from './modules/careers/routes.js';
 import { engagementRoutes } from './modules/engagement/routes.js';
 import { searchRoutes } from './modules/search/routes.js';
+import { checkoutRoutes, razorpayWebhook } from './modules/checkout/routes.js';
+import { razorpayGateway } from './services/razorpay.js';
 import { smtpMailer } from './services/mailer.js';
 import { googleAuth } from './services/google.js';
 
@@ -27,6 +29,7 @@ import { googleAuth } from './services/google.js';
  * @property {import('pg').Pool} pool
  * @property {import('./services/mailer.js').Mailer} [mailer]
  * @property {import('./services/google.js').GoogleAuth} [google]
+ * @property {import('./services/razorpay.js').RazorpayGateway} [razorpay]
  */
 
 /**
@@ -34,7 +37,7 @@ import { googleAuth } from './services/google.js';
  * helmet → cors → pino-http → json/cookie → session(pg) → csrf → rateLimit → router → validate → requireRole → controller → errorHandler
  * @param {AppDeps} deps
  */
-export function createApp({ db, pool, mailer = smtpMailer(), google = googleAuth() }) {
+export function createApp({ db, pool, mailer = smtpMailer(), google = googleAuth(), razorpay = razorpayGateway() }) {
   const app = express();
   if (env.TRUST_PROXY) app.set('trust proxy', 1);
   app.disable('x-powered-by');
@@ -44,7 +47,9 @@ export function createApp({ db, pool, mailer = smtpMailer(), google = googleAuth
   app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
   app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/healthz' } }));
 
-  // Webhooks need the raw body for signature checks, so they mount before the JSON parser (payments phase).
+  // Webhooks need the raw body for signature checks, so they mount before the JSON parser.
+  // They skip sessions and CSRF; the provider signature is the authentication.
+  app.post('/api/v1/webhooks/razorpay', ...razorpayWebhook({ db, razorpay, mailer }));
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
@@ -62,6 +67,7 @@ export function createApp({ db, pool, mailer = smtpMailer(), google = googleAuth
   api.use(careersRoutes({ db }));
   api.use(engagementRoutes({ db, mailer }));
   api.use(searchRoutes({ db }));
+  api.use(checkoutRoutes({ db, razorpay, mailer }));
   app.use('/api/v1', api);
 
   app.use(notFoundHandler);

@@ -34,10 +34,22 @@ export const profileSchema = z.object({
   locale: z.enum(['en', 'hi']).optional(),
 });
 
-export const couponQuoteSchema = z.object({
+/** What is being bought. The server always prices it; the client never sends an amount. */
+export const checkoutItemSchema = z.object({
   itemType: z.enum(['course', 'career_track', 'combo']),
-  itemId: z.coerce.number().int().positive(),
-  couponCode: z.string().trim().toUpperCase().max(40).optional(),
+  slug: z.string().regex(/^[a-z0-9-]{1,100}$/),
+  couponCode: z.string().trim().toUpperCase().max(40).optional().or(z.literal('')),
+});
+
+export const createOrderSchema = checkoutItemSchema.extend({
+  method: z.enum(['razorpay', 'upi']),
+});
+
+export const razorpayVerifySchema = z.object({
+  orderId: z.coerce.number().int().positive(),
+  razorpayOrderId: z.string().min(1).max(100),
+  razorpayPaymentId: z.string().min(1).max(100),
+  razorpaySignature: z.string().regex(/^[a-f0-9]{64}$/),
 });
 
 export const upiSubmitSchema = z.object({

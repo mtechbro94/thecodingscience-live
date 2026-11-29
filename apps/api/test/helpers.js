@@ -4,6 +4,7 @@ import { db } from '../src/db/knex.js';
 import { pgPool } from '../src/db/pool.js';
 import { memoryMailer } from '../src/services/mailer.js';
 import { hashPassword } from '../src/lib/passwords.js';
+import { razorpayGateway } from '../src/services/razorpay.js';
 
 export { db };
 export const mailer = memoryMailer();
@@ -20,7 +21,18 @@ export const google = {
   },
 };
 
-export const app = createApp({ db, pool: pgPool, mailer, google });
+/** Real signature checks with test secrets; order creation stubbed (no network). */
+export const RZP = { keyId: 'rzp_test_key', keySecret: 'rzp_test_secret', webhookSecret: 'rzp_webhook_secret' };
+let rzpSeq = 0;
+export const razorpay = {
+  ...razorpayGateway(RZP),
+  async createOrder() {
+    rzpSeq += 1;
+    return { id: `order_rzp_${rzpSeq}` };
+  },
+};
+
+export const app = createApp({ db, pool: pgPool, mailer, google, razorpay });
 
 /** A cookie-keeping agent that has already fetched its CSRF token. */
 export async function agentWithCsrf() {
