@@ -7,6 +7,7 @@ import { limiter } from '../../middleware/rateLimit.js';
 import { cache, handle } from '../../lib/http.js';
 import { hashToken, randomToken } from '../../lib/tokens.js';
 import { publish } from '../../lib/events.js';
+import { adminAlertEmail, newsletterConfirmEmail } from '../../emails/index.js';
 
 /**
  * Contact form, newsletter (double opt-in), success stories, CMS content blocks.
@@ -20,6 +21,9 @@ export function engagementRoutes({ db, mailer }) {
     const b = res.locals.body;
     const [msg] = await db('contact_messages').insert({ name: b.name, email: b.email, phone: b.phone || null, subject: b.subject || null, message: b.message }).returning(['id']);
     publish('message.new', ['role:admin'], { id: msg.id, name: b.name, subject: b.subject || null });
+    if (env.ADMIN_ALERT_EMAIL) {
+      await mailer.send({ to: env.ADMIN_ALERT_EMAIL, ...adminAlertEmail({ title: `New message from ${b.name}`, lines: [b.email, b.subject || '(no subject)', b.message.slice(0, 500)], link: `${env.WEB_ORIGIN}/admin/inbox` }) });
+    }
     res.status(201);
     return { data: { message: "Thanks for reaching out. We'll reply within one working day." } };
   }));
@@ -33,11 +37,7 @@ export function engagementRoutes({ db, mailer }) {
         .insert({ email, status: 'pending', confirm_token: hashToken(token) })
         .onConflict('email').merge({ status: 'pending', confirm_token: hashToken(token), unsubscribed_at: null });
       const link = `${env.WEB_ORIGIN}/newsletter/confirm?token=${encodeURIComponent(token)}`;
-      await mailer.send({
-        to: email,
-        subject: 'Confirm your subscription to The Coding Science',
-        text: `Confirm your subscription by opening this link:\n${link}\n\nIf you didn't sign up, ignore this email.`,
-      });
+      await mailer.send({ to: email, ...newsletterConfirmEmail({ link, locale: res.locals.user?.locale }) });
     }
     // Same answer either way, so the form can't be used to check who is subscribed.
     return { data: { message: 'Check your inbox to confirm your subscription.' } };

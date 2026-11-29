@@ -50,7 +50,7 @@ export function authService({ db, mailer }) {
       if (!profile?.is_approved) throw new AppError('forbidden', 'Your trainer account is awaiting approval.');
       const code = otpCode();
       await repo.createOtp({ userId: user.id, email: user.email, codeHash: hashToken(code), ttlMin: OTP_TTL_MIN });
-      await mailer.send({ to: user.email, ...otpEmail({ name: user.name, code }) });
+      await mailer.send({ to: user.email, ...otpEmail({ name: user.name, code, locale: user.locale }) });
       return user;
     },
 
@@ -110,7 +110,7 @@ export function authService({ db, mailer }) {
       const token = randomToken();
       await repo.createReset(user.id, hashToken(token));
       const link = `${env.WEB_ORIGIN}/reset-password?token=${encodeURIComponent(token)}`;
-      await mailer.send({ to: user.email, ...resetEmail({ name: user.name, link }) });
+      await mailer.send({ to: user.email, ...resetEmail({ name: user.name, link, locale: user.locale }) });
     },
 
     /** @param {string} token @param {string} password */

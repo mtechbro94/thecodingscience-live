@@ -6,13 +6,24 @@ import { notFound } from '../../middleware/errors.js';
 import { limiter } from '../../middleware/rateLimit.js';
 import { handle } from '../../lib/http.js';
 import { publish } from '../../lib/events.js';
+import { logger } from '../../lib/logger.js';
+import { env } from '../../config/env.js';
+import { adminAlertEmail, applicationReceivedEmail } from '../../emails/index.js';
 
 const idParam = z.object({ id: z.coerce.number().int().positive() });
 const blankToNull = (/** @type {unknown} */ v) => (v === '' || v === undefined ? null : v);
 
-/** Internships, trainer openings and the public application forms. @param {{ db: import('knex').Knex }} deps */
-export function careersRoutes({ db }) {
+/** Internships, trainer openings and the public application forms. @param {{ db: import('knex').Knex, mailer: import('../../services/mailer.js').Mailer }} deps */
+export function careersRoutes({ db, mailer }) {
   const r = Router();
+
+  /** Confirmation to the applicant, plus an optional alert to the admin inbox. Never fails the request. @param {{ name: string, email: string }} b @param {string} title @param {string} kind */
+  async function sendApplicationMails(b, title, kind) {
+    await mailer.send({ to: b.email, ...applicationReceivedEmail({ name: b.name, title }) }).catch((err) => logger.warn({ err }, 'application email failed'));
+    if (env.ADMIN_ALERT_EMAIL) {
+      await mailer.send({ to: env.ADMIN_ALERT_EMAIL, ...adminAlertEmail({ title: `New ${kind} application: ${title}`, lines: [b.name, b.email], link: `${env.WEB_ORIGIN}/admin/inbox?tab=applications&kind=${kind}` }) }).catch(() => {});
+    }
+  }
   const formLimit = limiter(db, 'apply', { windowMs: 60 * 60_000, limit: 5 });
 
   r.get('/internships', validate('query', z.object({ category: z.enum(INTERNSHIP_CATEGORIES).optional() })), handle(async (_req, res) => {
@@ -28,7 +39,7 @@ export function careersRoutes({ db }) {
   })));
 
   r.post('/internships/:id/applications', formLimit, validate('params', idParam), validate('body', internshipApplicationSchema), handle(async (req, res) => {
-    const internship = await db('internships').where({ id: res.locals.params.id, is_active: true }).first('id');
+    const internship = await db('internships').where({ id: res.locals.params.id, is_active: true }).first('id', 'title');
     if (!internship) throw notFound('Internship');
     const b = res.locals.body;
     const [row] = await db('internship_applications').insert({
@@ -37,12 +48,13 @@ export function careersRoutes({ db }) {
       skills: blankToNull(b.skills), github: blankToNull(b.github), linkedin: blankToNull(b.linkedin), cover_letter: blankToNull(b.coverLetter),
     }).returning('id');
     publish('application.new', ['role:admin'], { kind: 'internship', id: row.id, name: b.name });
+    await sendApplicationMails(b, internship.title ?? 'an internship', 'internship');
     res.status(201);
     return { data: { id: row.id, message: 'Application received. We will get back to you by email.' } };
   }));
 
   r.post('/careers/positions/:id/applications', formLimit, validate('params', idParam), validate('body', trainerApplicationSchema), handle(async (_req, res) => {
-    const position = await db('trainer_positions').where({ id: res.locals.params.id, is_active: true }).first('id');
+    const position = await db('trainer_positions').where({ id: res.locals.params.id, is_active: true }).first('id', 'title');
     if (!position) throw notFound('Position');
     const b = res.locals.body;
     const [row] = await db('trainer_applications').insert({
@@ -51,6 +63,7 @@ export function careersRoutes({ db }) {
       portfolio_url: blankToNull(b.portfolioUrl),
     }).returning('id');
     publish('application.new', ['role:admin'], { kind: 'trainer', id: row.id, name: b.name });
+    await sendApplicationMails(b, position.title ?? 'a trainer role', 'trainer');
     res.status(201);
     return { data: { id: row.id, message: 'Thanks for applying. Our team will review your profile.' } };
   }));

@@ -18,6 +18,8 @@ import { destroyUserSessions } from '../../lib/session.js';
 import { notify, publish } from '../../lib/events.js';
 import { checkoutService } from '../checkout/service.js';
 import { adminCatalogRoutes } from './catalog.js';
+import { env } from '../../config/env.js';
+import { enrollmentGrantedEmail, paymentRejectedEmail } from '../../emails/index.js';
 
 const ITEM_TITLE = `coalesce(
   (select title from courses where o.item_type = 'course' and id = o.item_id),
@@ -204,7 +206,7 @@ export function adminRoutes(deps) {
     ).orderBy('p.updated_at', 'desc'));
   }));
 
-  r.patch('/admin/payments/:id', validate('params', idParam), validate('body', paymentDecisionSchema), handle(async (_req, res) => {
+  r.patch('/admin/payments/:id', validate('params', idParam), validate('body', paymentDecisionSchema), handle(async (req, res) => {
     const id = res.locals.params.id;
     const { action, note } = res.locals.body;
     const payment = await db('payments as p').join('orders as o', 'o.id', 'p.order_id').where('p.id', id)
@@ -219,6 +221,9 @@ export function adminRoutes(deps) {
       await db('payments').where({ id }).update({ status: 'rejected', verified_by: res.locals.user.id, verified_at: db.fn.now(), raw: JSON.stringify({ note: note ?? null }) });
       await log(res, 'payments.reject', 'payments', id, { orderId: payment.order_id, note });
       await notify(db, [payment.user_id], 'payment.rejected', { orderId: payment.order_id, note: note ?? null });
+      const u = await db('users').where({ id: payment.user_id }).first('email', 'name', 'locale');
+      await deps.mailer.send({ to: u.email, ...paymentRejectedEmail({ name: u.name, orderId: payment.order_id, utr: payment.utr, note, link: `${env.WEB_ORIGIN}/checkout/orders/${payment.order_id}/upi`, locale: u.locale }) })
+        .catch((err) => req.log?.warn({ err }, 'rejection email failed'));
     }
     const updated = await db('payments').where({ id }).first('id', 'status', 'verified_at');
     return { data: updated };
@@ -275,6 +280,9 @@ export function adminRoutes(deps) {
     await log(res, 'enrollments.grant', 'enrollments', row.id, { userId, courseId });
     await notify(db, [userId], 'enrollment.activated', { courseId, courseTitle: course.title });
     publish('enrollment.activated', [`user:${userId}`], { userId, courseIds: [courseId] });
+    const u = await db('users').where({ id: userId }).first('email', 'name', 'locale');
+    await deps.mailer.send({ to: u.email, ...enrollmentGrantedEmail({ name: u.name, title: course.title, link: `${env.WEB_ORIGIN}/dashboard/courses/${courseId}`, locale: u.locale }) })
+      .catch(() => {});
     res.status(201);
     return { data: row };
   }));

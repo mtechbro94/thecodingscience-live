@@ -67,7 +67,7 @@ export function createApp({ db, pool, mailer = smtpMailer(), google = googleAuth
   api.use('/auth', authRoutes({ db, mailer, google }));
   api.use(catalogRoutes({ db }));
   api.use(blogRoutes({ db }));
-  api.use(careersRoutes({ db }));
+  api.use(careersRoutes({ db, mailer }));
   api.use(engagementRoutes({ db, mailer }));
   api.use(searchRoutes({ db }));
   api.use(checkoutRoutes({ db, razorpay, mailer }));

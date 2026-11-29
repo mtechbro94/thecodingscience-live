@@ -28,6 +28,8 @@ const schema = z.object({
   UPI_PAYEE: z.string().default('The Coding Science'),
 
   STORAGE_DRIVER: z.enum(['local', 'r2']).default('local'),
+  WORKER: z.enum(['inline', 'separate']).default('inline'),
+  ADMIN_ALERT_EMAIL: z.string().optional().transform((v) => v || undefined),
 });
 
 /** @typedef {z.infer<typeof schema>} Env */

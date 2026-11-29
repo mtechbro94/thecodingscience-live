@@ -5,6 +5,7 @@ import { AppError, notFound } from '../../middleware/errors.js';
 import { audit } from '../../lib/audit.js';
 import { logger } from '../../lib/logger.js';
 import { publish } from '../../lib/events.js';
+import { adminAlertEmail, receiptEmail } from '../../emails/index.js';
 
 /** @typedef {import('@tcs/shared').OrderItemType} ItemType */
 
@@ -114,11 +115,10 @@ export function checkoutService({ db, razorpay, mailer }) {
     publish('payment.verified', [`user:${result.order.user_id}`, 'role:admin'], { orderId, status: 'paid' });
     publish('enrollment.activated', [`user:${result.order.user_id}`], { userId: result.order.user_id, courseIds: result.item.courseIds, orderId });
     // After commit: receipt email (best-effort; moves onto the job queue in the platform phase).
-    const user = await db('users').where({ id: result.order.user_id }).first('email', 'name');
+    const user = await db('users').where({ id: result.order.user_id }).first('email', 'name', 'locale');
     mailer.send({
       to: user.email,
-      subject: `You're enrolled: ${result.item.title}`,
-      text: `Hi ${user.name},\n\nPayment of ${formatINR(result.order.total_paise)} received for ${result.item.title} (order #${orderId}).\nYour courses are ready in your dashboard: ${env.WEB_ORIGIN}/dashboard\n\nThe Coding Science`,
+      ...receiptEmail({ name: user.name, title: result.item.title, amountPaise: result.order.total_paise, orderId, link: `${env.WEB_ORIGIN}/dashboard`, locale: user.locale }),
     }).catch((err) => logger.warn({ err, orderId }, 'receipt email failed'));
     return true;
   }
@@ -219,6 +219,10 @@ export function checkoutService({ db, razorpay, mailer }) {
         return { status: 'paid' };
       }
       publish('upi.submitted', ['role:admin'], { orderId, paymentId: payment.id, utr, amountPaise: payment.amount_paise });
+      if (env.ADMIN_ALERT_EMAIL) {
+        mailer.send({ to: env.ADMIN_ALERT_EMAIL, ...adminAlertEmail({ title: `UPI payment to verify: order #${orderId}`, lines: [`UTR ${utr}`, `Amount ${formatINR(payment.amount_paise)}`], link: `${env.WEB_ORIGIN}/admin/payments` }) })
+          .catch((err) => logger.warn({ err }, 'admin alert failed'));
+      }
       return { status: 'submitted' };
     },
 

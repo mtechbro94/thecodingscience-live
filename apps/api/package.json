@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/server.js",
     "start": "node --env-file-if-exists=.env src/server.js",
+    "worker": "node --env-file-if-exists=.env src/worker.js",
     "typecheck": "tsc -p jsconfig.json",
     "test": "vitest run",
     "db:migrate": "node --env-file-if-exists=.env src/db/cli.js migrate",
@@ -26,6 +27,7 @@
     "marked": "^16.4.2",
     "nodemailer": "^10.6.1",
     "pg": "^8.16.0",
+    "pg-boss": "10.1.6",
     "pino": "^9.7.0",
     "pino-http": "^10.5.0",
     "qrcode": "^1.5.4",
