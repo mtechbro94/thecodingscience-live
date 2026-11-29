@@ -86,9 +86,13 @@ build/
 
 # New platform (monorepo)
 !PLATFORM.md
+!DEPLOY.md
 .react-router/
 apps/*/build/
 apps/*/dist/
 packages/*/dist/
 coverage/
 apps/api/uploads/
+
+# Real production secrets for the compose deployment
+deploy/.env.production

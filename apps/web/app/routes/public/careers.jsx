@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLoaderData } from 'react-router';
 import { trainerApplicationSchema } from '@tcs/shared';
-import { Alert, Badge, Button, Card, Input } from '~/components/ui';
+import { Alert, Badge, Button, Card, Input, Textarea } from '~/components/ui';
 import { PageHeader } from '~/components/blocks';
 import { useApiForm } from '~/features/auth/useApiForm';
 import { MediaInput } from '~/components/dash/MediaInput';
@@ -37,6 +37,7 @@ function ApplyForm({ position, onDone }) {
       <Input label={t('careers.education')} error={fieldError('education')} {...form.register('education')} />
       <Input label={t('careers.portfolio')} error={fieldError('portfolioUrl')} {...form.register('portfolioUrl')} />
       <Input label={t('careers.expertise')} placeholder={t('careers.expertiseHint')} className="sm:col-span-2" error={fieldError('expertise')} {...form.register('expertise')} />
+      <Textarea label={t('careers.coverLetter')} className="sm:col-span-2" error={fieldError('coverLetter')} {...form.register('coverLetter')} />
       <div className="sm:col-span-2">
         <MediaInput label={t('common.resume')} purpose="resume" hint={t('common.resumeHint')} error={fieldError('resumeMediaId')}
           onChange={(m) => form.setValue('resumeMediaId', m?.id)} />

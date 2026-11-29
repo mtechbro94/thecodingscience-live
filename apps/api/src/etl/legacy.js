@@ -16,11 +16,12 @@ import * as T from './transform.js';
  *   reset?: boolean,
  *   dryRun?: boolean,
  *   images?: { dir: string, uploadDir: string, publicUrl: (key: string) => string } | null,
+ *   files?: { dir: string, uploadDir: string } | null,
  *   log?: (msg: string) => void,
  * }} opts
  * @returns {Promise<ImportReport>}
  */
-export async function importLegacy({ source, db, reset = false, dryRun = false, images = null, log = () => {} }) {
+export async function importLegacy({ source, db, reset = false, dryRun = false, images = null, files = null, log = () => {} }) {
   /** @type {ImportReport} */
   const report = { counts: {}, warnings: [], skipped: {} };
   const warn = (/** @type {string} */ m) => { report.warnings.push(m); };
@@ -262,14 +263,37 @@ export async function importLegacy({ source, db, reset = false, dryRun = false, 
         }).returning('id');
         internships.set(Number(r.id), i.id); count('internships');
       }
-      let resumes = 0;
+      let resumesMissing = 0;
+      /** Old résumé value → private media id, or a note for the cover letter when it is a link. @param {unknown} v */
+      async function resume(v) {
+        const ref = T.text(v);
+        if (!ref) return { mediaId: null, note: null };
+        if (/^https?:\/\//i.test(ref)) return { mediaId: null, note: `Résumé link: ${ref}` };
+        const name = ref.replace(/\\/g, '/').replace(/^\/+/, '');
+        const src = files ? path.resolve(files.dir, name) : null;
+        if (src && files && !src.startsWith(path.resolve(files.dir) + path.sep)) { resumesMissing++; return { mediaId: null, note: null }; }
+        const info = src ? await stat(src).catch(() => null) : null;
+        if (!files || !src || !info?.isFile() || !name.toLowerCase().endsWith('.pdf')) { resumesMissing++; return { mediaId: null, note: null }; }
+        const key = `private/legacy/resume/${name.replace(/[^\w.\-/]/g, '_')}`;
+        if (!dryRun) {
+          const dest = path.join(files.uploadDir, key);
+          await mkdir(path.dirname(dest), { recursive: true });
+          await copyFile(src, dest);
+        }
+        const [m] = await trx('media').insert({ storage_key: key, url: '', mime: 'application/pdf', size: info.size, is_private: true })
+          .onConflict('storage_key').merge(['size']).returning('id');
+        count('media');
+        return { mediaId: m.id, note: null };
+      }
+      const withNote = (/** @type {unknown} */ letter, /** @type {string | null} */ note) => [T.text(letter), note].filter(Boolean).join('\n\n') || null;
       for (const r of await rows('internship_applications')) {
-        if (T.text(r.resume)) resumes++;
+        const cv = await resume(r.resume);
         await trx('internship_applications').insert({
           internship_id: internships.get(Number(r.internship_id)) ?? null, user_id: userId(r.user_id),
           name: T.text(r.name) ?? 'Applicant', email: String(r.email ?? '').trim().toLowerCase() || 'unknown@invalid', phone: T.text(r.phone),
           college: T.text(r.college), year: T.text(r.year), skills: T.text(r.skills), github: T.text(r.github), linkedin: T.text(r.linkedin),
-          cover_letter: T.text(r.cover_letter), status: T.applicationStatus(r.status), created_at: T.date(r.applied_at) ?? undefined,
+          cover_letter: withNote(r.cover_letter, cv.note), resume_media_id: cv.mediaId,
+          status: T.applicationStatus(r.status), created_at: T.date(r.applied_at) ?? undefined,
         });
         count('internship_applications');
       }
@@ -286,17 +310,18 @@ export async function importLegacy({ source, db, reset = false, dryRun = false, 
         positions.set(Number(r.id), p.id); count('trainer_positions');
       }
       for (const r of await rows('trainer_applications')) {
-        if (T.text(r.resume)) resumes++;
+        const cv = await resume(r.resume);
         await trx('trainer_applications').insert({
           position_id: positions.get(Number(r.position_id)) ?? null,
           name: T.text(r.name) ?? 'Applicant', email: String(r.email ?? '').trim().toLowerCase() || 'unknown@invalid', phone: T.text(r.phone),
           experience_years: r.experience_years == null ? null : Number(r.experience_years), education: T.text(r.education),
           expertise: T.text(r.expertise), portfolio_url: T.text(r.portfolio_url), status: T.applicationStatus(r.status),
+          cover_letter: withNote(r.cover_letter, cv.note), resume_media_id: cv.mediaId,
           created_at: T.date(r.applied_at) ?? undefined,
         });
         count('trainer_applications');
       }
-      if (resumes) warn(`${resumes} applications had résumé files on the old server. Those files are not copied; the applications are imported without them.`);
+      if (resumesMissing) warn(`${resumesMissing} applications point at résumé files that ${files ? `aren't PDFs in ${files.dir}` : 'were not copied (pass --files with the old upload folder)'}; they are imported without the file.`);
 
       log('Messages and subscribers…');
       for (const r of await rows('contact_messages')) {

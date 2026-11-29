@@ -65,7 +65,7 @@ export function careersRoutes({ db, mailer }) {
     const [row] = await db('trainer_applications').insert({
       position_id: position.id, name: b.name, email: b.email, phone: blankToNull(b.phone),
       experience_years: b.experienceYears ?? null, education: blankToNull(b.education), expertise: blankToNull(b.expertise),
-      portfolio_url: blankToNull(b.portfolioUrl),
+      portfolio_url: blankToNull(b.portfolioUrl), cover_letter: blankToNull(b.coverLetter),
       resume_media_id: b.resumeMediaId ?? null,
     }).returning('id');
     publish('application.new', ['role:admin'], { kind: 'trainer', id: row.id, name: b.name });

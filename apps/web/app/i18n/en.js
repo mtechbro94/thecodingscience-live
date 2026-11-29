@@ -82,7 +82,7 @@ export default {
     years: '{{count}}+ yrs', lookingFor: 'Looking for:', pay: 'Compensation:',
     empty: 'No open positions right now. Check back soon.',
     experience: 'Years of experience', education: 'Highest education', portfolio: 'Portfolio or LinkedIn URL',
-    expertise: 'Expertise', expertiseHint: 'e.g. Python, React, Data Science',
+    expertise: 'Expertise', expertiseHint: 'e.g. Python, React, Data Science', coverLetter: 'Why do you want to teach with us? (optional)',
   },
   about: {
     title: 'About The Coding Science', metaTitle: 'About us', story: 'Our story',

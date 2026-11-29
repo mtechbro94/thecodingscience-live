@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import * as T from '../src/etl/transform.js';
@@ -91,7 +91,7 @@ const LEGACY = {
   internships: [{ id: 3, title: 'Web Intern', skills_covered: 'HTML, CSS', category: 'teaching', google_form_link: '', is_active: 1 }],
   internship_applications: [{ id: 1, internship_id: 3, internship_role: 'Web Intern', name: 'Ali', email: 'Ali@x.com', phone: '1', resume: 'uploads/ali.pdf', status: 'accepted', applied_at: '2024-01-01 00:00:00' }],
   trainer_positions: [{ id: 2, title: 'Python Trainer', minimum_experience: 2, employment_type: 'Part-time', growth_opportunities: 'Lead batches', application_link: null, is_active: 1 }],
-  trainer_applications: [{ id: 1, position_id: 2, name: 'Bo', email: 'bo@x.com', phone: '2', status: 'pending' }],
+  trainer_applications: [{ id: 1, position_id: 2, name: 'Bo', email: 'bo@x.com', phone: '2', status: 'pending', cover_letter: 'I love teaching', resume: 'https://drive.example.com/bo.pdf' }, { id: 2, position_id: 2, name: 'Cy', email: 'cy@x.com', resume: '../../etc/passwd.pdf' }],
   contact_messages: [{ id: 1, name: 'Q', email: 'q@x.com', message: 'Hello?' }],
   newsletter_subscribers: [{ id: 1, email: 'n@x.com', is_active: 1 }, { id: 2, email: 'gone@x.com', is_active: 0 }],
   unclaimed_payments: [{ id: 1, utr: '555566667777', amount: '100.00', sender: 'X' }],
@@ -104,15 +104,22 @@ describe('importLegacy', () => {
     const imgDir = await mkdtemp(path.join(tmpdir(), 'tcs-legacy-img-'));
     const uploadDir = await mkdtemp(path.join(tmpdir(), 'tcs-legacy-up-'));
     await writeFile(path.join(imgDir, 'pp.jpg'), 'jpeg-bytes');
-    const report = await importLegacy({ source: memorySource(LEGACY), db, images: { dir: imgDir, uploadDir, publicUrl: (k) => `http://api.test/media/${k}` } });
+    const fileDir = await mkdtemp(path.join(tmpdir(), 'tcs-legacy-files-'));
+    await mkdir(path.join(fileDir, 'uploads'));
+    await writeFile(path.join(fileDir, 'uploads', 'ali.pdf'), '%PDF-1.4');
+    const report = await importLegacy({ source: memorySource(LEGACY), db, images: { dir: imgDir, uploadDir, publicUrl: (k) => `http://api.test/media/${k}` }, files: { dir: fileDir, uploadDir } });
 
-    expect(report.counts).toMatchObject({ users: 3, courses: 2, orders: 3, payments: 3, enrollments: 1, course_reviews: 1, coupons: 1, blogs: 1, media: 1 });
+    expect(report.counts).toMatchObject({ users: 3, courses: 2, orders: 3, payments: 3, enrollments: 1, course_reviews: 1, coupons: 1, blogs: 1, media: 2 });
     expect(report.skipped['enrollments with a missing user or course']).toBe(1);
     expect(report.skipped['duplicate enrollments']).toBe(1); // legacy users 3 and 4 merged by email
     expect(report.warnings.join('\n')).toMatch(/Duplicate email stu@gmail.com/);
     expect(report.warnings.join('\n')).toMatch(/UTR 111122223333 was used on more than one/);
     expect(report.warnings.join('\n')).toMatch(/profiles\/tara.png is missing/);
-    expect(report.warnings.join('\n')).toMatch(/résumé files/);
+    expect(report.warnings.join('\n')).toMatch(/1 applications point at résumé files/);
+    const ali = await db('internship_applications as a').join('media as m', 'm.id', 'a.resume_media_id').first('m.is_private', 'm.storage_key');
+    expect(ali).toMatchObject({ is_private: true, storage_key: 'private/legacy/resume/uploads/ali.pdf' });
+    const bo = await db('trainer_applications').where({ name: 'Bo' }).first('cover_letter');
+    expect(bo.cover_letter).toBe('I love teaching\n\nRésumé link: https://drive.example.com/bo.pdf');
 
     const courses = await db('courses').orderBy('legacy_id').select('slug', 'price_paise', 'level', 'trainer_id', 'cover_media_id', 'status');
     expect(courses.map((c) => c.slug)).toEqual(['python-programming', 'python-programming-2']);

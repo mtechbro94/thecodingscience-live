@@ -88,8 +88,8 @@ bcrypt, compatible with PHP `password_hash`/`password_verify`. `verify_password(
 
 ## Deployment
 
-Currently **localhost only** — no production deploy config is in the repo (deploy files were
-removed on request). When a real server is chosen later, deployment config must be recreated.
+The Flask app is **localhost only** — its deploy files were removed on request. The new platform has
+host-neutral deployment config (`Dockerfile`, `deploy/`) and a cutover runbook in `DEPLOY.md`; no host is chosen yet.
 
 ## Key Conventions
 

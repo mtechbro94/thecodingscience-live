@@ -16,6 +16,8 @@ const schema = z.object({
 
   SMTP_HOST: z.string().default('localhost'),
   SMTP_PORT: z.coerce.number().int().default(1025),
+  SMTP_USER: z.string().optional().transform((v) => v || undefined),
+  SMTP_PASS: z.string().optional().transform((v) => v || undefined),
   MAIL_FROM: z.string().default('The Coding Science <no-reply@thecodingscience.com>'),
 
   GOOGLE_CLIENT_ID: z.string().optional(),

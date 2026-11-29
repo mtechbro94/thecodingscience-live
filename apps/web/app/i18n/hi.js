@@ -82,7 +82,7 @@ export default {
     years: '{{count}}+ साल', lookingFor: 'हमें चाहिए:', pay: 'मानदेय:',
     empty: 'अभी कोई पद खाली नहीं है। जल्द फिर देखें।',
     experience: 'अनुभव (साल)', education: 'सर्वोच्च शिक्षा', portfolio: 'पोर्टफोलियो या LinkedIn URL',
-    expertise: 'विशेषज्ञता', expertiseHint: 'जैसे Python, React, Data Science',
+    expertise: 'विशेषज्ञता', expertiseHint: 'जैसे Python, React, Data Science', coverLetter: 'आप हमारे साथ क्यों पढ़ाना चाहते हैं? (वैकल्पिक)',
   },
   about: {
     title: 'The Coding Science के बारे में', metaTitle: 'हमारे बारे में', story: 'हमारी कहानी',

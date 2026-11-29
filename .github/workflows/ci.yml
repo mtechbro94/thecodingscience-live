@@ -33,6 +33,27 @@ jobs:
       - run: pnpm test
       - run: pnpm --filter @tcs/web build
 
+  images:
+    name: Production images build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - run: docker buildx build --target api -t tcs-api --load .
+      - run: docker buildx build --target web -t tcs-web --load .
+      - name: API image boots and answers /healthz
+        run: |
+          docker network create t
+          docker run -d --name pg --network t -e POSTGRES_USER=tcs -e POSTGRES_PASSWORD=tcs -e POSTGRES_DB=tcs postgres:16
+          for i in $(seq 1 30); do docker exec pg pg_isready -U tcs && break; sleep 1; done
+          docker run --rm --network t -e DATABASE_URL=postgres://tcs:tcs@pg:5432/tcs tcs-api node apps/api/src/db/cli.js migrate
+          docker run -d --name api --network t -p 4000:4000 -e DATABASE_URL=postgres://tcs:tcs@pg:5432/tcs -e SESSION_SECRET=ci-secret-0123456789abcdef tcs-api
+          for i in $(seq 1 30); do curl -fs localhost:4000/healthz && break; sleep 1; done
+          curl -fs localhost:4000/healthz
+          docker run -d --name web --network t -p 3000:3000 -e API_ORIGIN=http://api:4000 tcs-web
+          for i in $(seq 1 30); do curl -fs -o /dev/null localhost:3000/ && break; sleep 1; done
+          curl -fs -o /dev/null -w "%{http_code}\n" localhost:3000/hi/courses
+
   flask:
     name: Legacy Flask app
     runs-on: ubuntu-latest

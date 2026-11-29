@@ -8,12 +8,15 @@ import { logger } from '../lib/logger.js';
  */
 
 /**
- * SMTP mailer (Mailpit locally, Resend/SES SMTP in production). Sending moves onto the
- * pg-boss queue with retries in the platform-services phase; the interface stays the same.
+ * SMTP mailer (Mailpit locally; any SMTP provider in production via SMTP_USER/SMTP_PASS).
+ * In the app it sits behind the pg-boss queue (services/queue.js), which retries failures.
  * @returns {Mailer}
  */
 export function smtpMailer() {
-  const transport = nodemailer.createTransport({ host: env.SMTP_HOST, port: env.SMTP_PORT, secure: env.SMTP_PORT === 465 });
+  const transport = nodemailer.createTransport({
+    host: env.SMTP_HOST, port: env.SMTP_PORT, secure: env.SMTP_PORT === 465,
+    ...(env.SMTP_USER ? { auth: { user: env.SMTP_USER, pass: env.SMTP_PASS ?? '' } } : {}),
+  });
   return {
     async send(mail) {
       await transport.sendMail({ from: env.MAIL_FROM, ...mail });

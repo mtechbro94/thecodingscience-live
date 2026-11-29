@@ -14,10 +14,12 @@ import { importLegacy } from './legacy.js';
  * --dry-run  read everything and print the report, then roll back
  * --reset    clear previously imported catalog/commerce/content data first (users are kept and matched by email)
  * --images   folder with the old site's images (assets/images); copied into local storage as media rows
+ * --files    folder the old résumé paths are relative to; PDFs are copied as private media
  */
 const args = process.argv.slice(2);
 const flag = (/** @type {string} */ f) => args.includes(f);
 const imagesArg = args[args.indexOf('--images') + 1];
+const filesArg = args[args.indexOf('--files') + 1];
 const url = process.env.LEGACY_MYSQL_URL;
 if (!url) {
   console.error('Set LEGACY_MYSQL_URL, e.g. mysql://thecodin_user:secret@localhost:3306/thecodin_db');
@@ -47,8 +49,18 @@ if (args.includes('--images') && imagesArg) {
   images = { dir: path.resolve(imagesArg), uploadDir: path.resolve(apiRoot, env.UPLOAD_DIR), publicUrl: storage.publicUrl };
 }
 
+let files = null;
+if (args.includes('--files') && filesArg) {
+  if (env.STORAGE_DRIVER !== 'local') {
+    console.error('--files copies into local storage. With R2, upload the résumés to private/legacy/resume/ first.');
+    process.exit(1);
+  }
+  const apiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+  files = { dir: path.resolve(filesArg), uploadDir: path.resolve(apiRoot, env.UPLOAD_DIR) };
+}
+
 try {
-  const report = await importLegacy({ source, db, reset: flag('--reset'), dryRun: flag('--dry-run'), images, log: (m) => console.log(m) });
+  const report = await importLegacy({ source, db, reset: flag('--reset'), dryRun: flag('--dry-run'), images, files, log: (m) => console.log(m) });
   console.log(`\n${flag('--dry-run') ? 'Dry run (nothing written)' : 'Imported'}:`);
   for (const [k, v] of Object.entries(report.counts)) console.log(`  ${k.padEnd(26)} ${v}`);
   if (Object.keys(report.skipped).length) {
