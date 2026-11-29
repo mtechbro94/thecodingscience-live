@@ -35,6 +35,7 @@ export default function AdminCourse() {
                 { name: 'slug', label: 'URL slug' },
                 { name: 'summary', label: 'Summary', type: 'textarea' },
                 { name: 'descriptionMd', label: 'Description (Markdown)', type: 'markdown', from: 'description_md' },
+                { name: 'coverMediaId', label: 'Cover image', type: 'media', purpose: 'cover', urlFrom: 'cover_url', nullable: true },
                 { name: 'duration', label: 'Duration', placeholder: '12 weeks' },
                 { name: 'level', label: 'Level', type: 'select', options: COURSE_LEVELS.map((l) => [l, levelLabel(l)]), required: true },
                 { name: 'pricePaise', label: 'Price', type: 'money', required: true },

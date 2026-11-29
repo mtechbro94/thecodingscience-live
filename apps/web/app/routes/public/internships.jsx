@@ -4,6 +4,7 @@ import { internshipApplicationSchema } from '@tcs/shared';
 import { Alert, Badge, Button, Card, Input, Textarea } from '~/components/ui';
 import { PageHeader } from '~/components/blocks';
 import { useApiForm } from '~/features/auth/useApiForm';
+import { MediaInput } from '~/components/dash/MediaInput';
 import { api } from '~/lib/api';
 import { cn } from '~/lib/cn';
 import { loadOr } from '~/lib/loaders';
@@ -36,6 +37,10 @@ function ApplyForm({ internship, onDone }) {
       <Input label="GitHub URL" placeholder="https://github.com/…" error={fieldError('github')} {...form.register('github')} />
       <Input label="LinkedIn URL" placeholder="https://linkedin.com/in/…" error={fieldError('linkedin')} {...form.register('linkedin')} />
       <Textarea label="Why are you a good fit?" className="sm:col-span-2" error={fieldError('coverLetter')} {...form.register('coverLetter')} />
+      <div className="sm:col-span-2">
+        <MediaInput label="Résumé (PDF, optional)" purpose="resume" hint="Up to 5 MB." error={fieldError('resumeMediaId')}
+          onChange={(m) => form.setValue('resumeMediaId', m?.id)} />
+      </div>
       <div className="flex gap-3 sm:col-span-2">
         <Button type="submit" disabled={submitting}>{submitting ? 'Sending…' : 'Submit application'}</Button>
         <Button variant="ghost" onClick={onDone}>Cancel</Button>

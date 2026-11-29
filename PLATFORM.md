@@ -57,7 +57,10 @@ pnpm typecheck
 | 3c · Checkout | Quote, orders, Razorpay verify + webhook, UPI QR + UTR matching | ✅ |
 | 3d · Dashboards API | Student (`/me/*`), trainer (`/trainer/*`) and admin (`/admin/*`) endpoints, generic admin CRUD, UPI verify queue, CMS + settings, audit log | ✅ |
 | 4 · Frontend | Public pages, auth, checkout; student course space (player, progress, reviews), trainer course + blog tools, admin overview, UPI queue, orders, generic resource tables with drawer editors, inbox, CMS, settings, audit log | ✅ |
-| Platform | i18n (en/hi) routing, realtime, uploads, email jobs, MySQL → Postgres ETL | next |
+| Platform · realtime | Socket.IO relay on the session cookie, rooms per user/role/course, notification bell, live admin queues | ✅ |
+| Platform · email jobs | pg-boss `email` queue with retries, en/hi templates, inline or separate worker (`WORKER=separate`, `pnpm --filter api worker`) | ✅ |
+| Platform · uploads | Presigned uploads to local disk or R2, `media` rows, avatars, covers, story photos, course files, private résumés with signed links | ✅ |
+| Platform · rest | i18n (en/hi) routing, MySQL → Postgres ETL | next |
 
 ## Auth setup notes
 
@@ -67,6 +70,15 @@ pnpm typecheck
 - **Seeded logins (dev only):** admin from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`; trainer `trainer@example.com` / `trainer-demo`.
 - In production the web app reaches the API at `VITE_API_URL` (e.g. `https://api.thecodingscience.com/api/v1`) with
   `COOKIE_DOMAIN=.thecodingscience.com`; in dev Vite proxies `/api` so everything is same-origin.
+
+## Uploads
+
+The browser asks `POST /uploads/presign` for a signed PUT, uploads the file straight to storage, then calls
+`POST /uploads/complete` to record a `media` row. Forms send the returned `mediaId`. Purposes, size limits and
+allowed types live in `UPLOAD_PURPOSES` (`packages/shared/src/uploads.js`). `STORAGE_DRIVER=local` writes to
+`UPLOAD_DIR` (default `apps/api/uploads/`, served at `/media/public/*`); set `STORAGE_DRIVER=r2` plus the `R2_*`
+variables for Cloudflare R2. Résumés are private: admins open them through `GET /media/:id/url`, which signs a
+5-minute link.
 
 ## Open decisions (defaults in use)
 

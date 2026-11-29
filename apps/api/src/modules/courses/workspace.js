@@ -6,6 +6,7 @@ import { handle } from '../../lib/http.js';
 import { audit } from '../../lib/audit.js';
 import { notify, publish } from '../../lib/events.js';
 import { courseContent } from './content.js';
+import { assertMedia } from '../uploads/media.js';
 
 /**
  * Recordings, resources and announcements for one course. Mounted twice: under /trainer/courses
@@ -50,9 +51,12 @@ export function courseWorkspaceRoutes({ db, prefix, canManage }) {
   r.post(`${prefix}/:id/resources`, validate('params', idParam), validate('body', resourceSchema), handle(async (_req, res) => {
     const c = await course(res);
     const b = res.locals.body;
+    await assertMedia(db, b.mediaId, 'resource', res.locals.user, 'mediaId');
+    const fileType = b.fileType ?? (b.mediaId ? (await db('media').where({ id: b.mediaId }).first('storage_key'))?.storage_key.split('.').pop() : null);
     const [row] = await db('course_resources')
-      .insert({ course_id: c.id, title: b.title, url: b.url, file_type: b.fileType, created_by: res.locals.user.id })
-      .returning(['id', 'title', 'url', 'file_type', 'created_at']);
+      .insert({ course_id: c.id, title: b.title, url: b.mediaId ? null : b.url, media_id: b.mediaId ?? null, file_type: fileType ?? null, created_by: res.locals.user.id })
+      .returning(['id', 'title', 'url', 'media_id', 'file_type', 'created_at']);
+    if (row.media_id) row.url = (await db('media').where({ id: row.media_id }).first('url'))?.url ?? null;
     await audit(db, { actorId: res.locals.user.id, action: 'resource.create', entity: 'course_resources', entityId: row.id, diff: { courseId: c.id } });
     res.status(201);
     return { data: row };

@@ -4,6 +4,7 @@ import { trainerApplicationSchema } from '@tcs/shared';
 import { Alert, Badge, Button, Card, Input } from '~/components/ui';
 import { PageHeader } from '~/components/blocks';
 import { useApiForm } from '~/features/auth/useApiForm';
+import { MediaInput } from '~/components/dash/MediaInput';
 import { api } from '~/lib/api';
 import { loadOr } from '~/lib/loaders';
 import { seo } from '~/lib/seo';
@@ -32,6 +33,10 @@ function ApplyForm({ position, onDone }) {
       <Input label="Highest education" error={fieldError('education')} {...form.register('education')} />
       <Input label="Portfolio or LinkedIn URL" error={fieldError('portfolioUrl')} {...form.register('portfolioUrl')} />
       <Input label="Expertise" placeholder="e.g. Python, React, Data Science" className="sm:col-span-2" error={fieldError('expertise')} {...form.register('expertise')} />
+      <div className="sm:col-span-2">
+        <MediaInput label="Résumé (PDF, optional)" purpose="resume" hint="Up to 5 MB." error={fieldError('resumeMediaId')}
+          onChange={(m) => form.setValue('resumeMediaId', m?.id)} />
+      </div>
       <div className="flex gap-3 sm:col-span-2">
         <Button type="submit" disabled={submitting}>{submitting ? 'Sending…' : 'Submit application'}</Button>
         <Button variant="ghost" onClick={onDone}>Cancel</Button>

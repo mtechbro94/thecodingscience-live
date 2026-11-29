@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { APPLICATION_STATUSES, MESSAGE_STATUSES, REVIEW_STATUSES } from '@tcs/shared';
 import { Alert, Button, Card } from '~/components/ui';
 import { DataState, DashHeader, Pager, StatusBadge, Tabs } from '~/components/dash';
+import { api } from '~/lib/api';
 import { mutate, qs, useApi } from '~/features/dash/useApi';
 import { formatDate } from '~/lib/format';
 
@@ -74,8 +75,9 @@ export default function AdminInbox() {
                         .filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="inline text-slate-500">{k}: </dt><dd className="inline">{v}</dd></div>)}
                     </dl>
                     <p className="mt-2 flex flex-wrap gap-3 text-sm">
-                      {[['GitHub', r.github], ['LinkedIn', r.linkedin], ['Portfolio', r.portfolio_url], ['Résumé', r.resume_url]].filter(([, v]) => v)
+                      {[['GitHub', r.github], ['LinkedIn', r.linkedin], ['Portfolio', r.portfolio_url]].filter(([, v]) => v)
                         .map(([k, v]) => <a key={k} href={v} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 dark:text-brand-300">{k}</a>)}
+                      {r.resume_media_id && <ResumeLink mediaId={r.resume_media_id} />}
                     </p>
                     {r.cover_letter && <p className="mt-2 whitespace-pre-line text-sm text-slate-600 dark:text-slate-400">{r.cover_letter}</p>}
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -104,6 +106,28 @@ export default function AdminInbox() {
         </ul>
         <Pager meta={meta} />
       </DataState>
+    </>
+  );
+}
+
+/** Résumés are private: fetch a short-lived signed link, then open it. @param {{ mediaId: number }} props */
+function ResumeLink({ mediaId }) {
+  const [err, setErr] = useState('');
+  async function open() {
+    setErr('');
+    const tab = window.open('about:blank', '_blank');
+    try {
+      const { data } = await api(`/media/${mediaId}/url`);
+      if (tab) { tab.opener = null; tab.location.href = data.url; } else window.location.href = data.url;
+    } catch (e) {
+      tab?.close();
+      setErr(/** @type {Error} */ (e).message);
+    }
+  }
+  return (
+    <>
+      <button type="button" onClick={open} className="font-semibold text-brand-700 dark:text-brand-300">Résumé</button>
+      {err && <span role="alert" className="text-danger">{err}</span>}
     </>
   );
 }

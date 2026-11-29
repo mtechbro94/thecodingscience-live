@@ -69,6 +69,7 @@ export const internshipApplicationSchema = z.object({
   github: optionalUrl,
   linkedin: optionalUrl,
   coverLetter: z.string().trim().max(5000).optional().or(z.literal('')),
+  resumeMediaId: z.coerce.number().int().positive().optional(),
 });
 
 export const trainerApplicationSchema = z.object({
@@ -79,4 +80,5 @@ export const trainerApplicationSchema = z.object({
   education: z.string().trim().max(300).optional().or(z.literal('')),
   expertise: z.string().trim().max(1000).optional().or(z.literal('')),
   portfolioUrl: optionalUrl,
+  resumeMediaId: z.coerce.number().int().positive().optional(),
 });

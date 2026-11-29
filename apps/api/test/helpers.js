@@ -5,6 +5,9 @@ import { pgPool } from '../src/db/pool.js';
 import { memoryMailer } from '../src/services/mailer.js';
 import { hashPassword } from '../src/lib/passwords.js';
 import { razorpayGateway } from '../src/services/razorpay.js';
+import { localStorage } from '../src/services/storage.js';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 
 export { db };
 export const mailer = memoryMailer();
@@ -32,7 +35,10 @@ export const razorpay = {
   },
 };
 
-export const app = createApp({ db, pool: pgPool, mailer, google, razorpay });
+/** Local-disk storage in a temp dir; signed URLs point at http://api.test so tests strip the origin. */
+export const storage = localStorage({ dir: path.join(tmpdir(), 'tcs-test-uploads'), apiOrigin: 'http://api.test', secret: 'test-upload-secret-123' });
+
+export const app = createApp({ db, pool: pgPool, mailer, google, razorpay, storage });
 
 /** A cookie-keeping agent that has already fetched its CSRF token. */
 export async function agentWithCsrf() {
@@ -102,7 +108,7 @@ export async function signIn(role, email) {
 
 /** Truncate everything the dashboard tests touch. */
 export async function resetAll() {
-  await db.raw(`TRUNCATE users, courses, career_tracks, combo_programs, coupons, orders, unclaimed_payments, blogs,
+  await db.raw(`TRUNCATE users, media, courses, career_tracks, combo_programs, coupons, orders, unclaimed_payments, blogs,
     content_blocks, settings, success_stories, internships, trainer_positions, internship_applications, trainer_applications,
     contact_messages, newsletter_subscribers, notifications, rate_limits, sessions, audit_log RESTART IDENTITY CASCADE`);
   mailer.sent.length = 0;

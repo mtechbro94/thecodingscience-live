@@ -91,3 +91,4 @@ apps/*/build/
 apps/*/dist/
 packages/*/dist/
 coverage/
+apps/api/uploads/

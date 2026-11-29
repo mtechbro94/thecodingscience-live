@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { idParam, listQuery, profileSchema, progressSchema, reviewSchema } from '@tcs/shared';
+import { avatarSchema, idParam, listQuery, profileSchema, progressSchema, reviewSchema } from '@tcs/shared';
 import { validate } from '../../middleware/validate.js';
 import { requireAuth, requireRole } from '../../middleware/requireRole.js';
 import { AppError, notFound } from '../../middleware/errors.js';
@@ -8,6 +8,7 @@ import { handle } from '../../lib/http.js';
 import { paginate } from '../../lib/paginate.js';
 import { publish } from '../../lib/events.js';
 import { courseContent } from '../courses/content.js';
+import { assertMedia } from '../uploads/media.js';
 
 const ITEM_TITLE = `coalesce(
   (select title from courses where o.item_type = 'course' and id = o.item_id),
@@ -64,7 +65,8 @@ export function meRoutes({ db }) {
   }));
 
   r.get('/me/profile', requireAuth, handle(async (_req, res) => ({
-    data: await db('users').where({ id: res.locals.user.id }).first('id', 'email', 'name', 'phone', 'role', 'locale'),
+    data: await db('users as u').where('u.id', res.locals.user.id)
+      .first('u.id', 'u.email', 'u.name', 'u.phone', 'u.role', 'u.locale', db.raw('(select url from media m where m.id = u.avatar_media_id) as avatar_url')),
   })));
 
   r.patch('/me/profile', requireAuth, validate('body', profileSchema), handle(async (_req, res) => {
@@ -77,6 +79,14 @@ export function meRoutes({ db }) {
     if (!Object.keys(patch).length) throw new AppError('bad_request', 'Nothing to update');
     const [user] = await db('users').where({ id: res.locals.user.id }).update(patch).returning(['id', 'email', 'name', 'phone', 'role', 'locale']);
     return { data: user };
+  }));
+
+  r.post('/me/avatar', requireAuth, validate('body', avatarSchema), handle(async (_req, res) => {
+    const { mediaId } = res.locals.body;
+    await assertMedia(db, mediaId, 'avatar', res.locals.user, 'mediaId');
+    await db('users').where({ id: res.locals.user.id }).update({ avatar_media_id: mediaId });
+    const m = mediaId ? await db('media').where({ id: mediaId }).first('url') : null;
+    return { data: { avatarUrl: m?.url ?? null } };
   }));
 
   r.get('/me/courses/:id', student, validate('params', idParam), handle(async (_req, res) => {

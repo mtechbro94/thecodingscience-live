@@ -16,6 +16,8 @@ const url = z.url('Enter a full URL (https://…)').max(500);
 const paise = z.coerce.number().int().min(0).max(10_000_000_00);
 const id = z.coerce.number().int().positive();
 const list = (max = 30) => z.array(text(200).min(1)).max(max);
+/** A media row id from POST /uploads/complete; null clears it. */
+const media = id.nullable().optional();
 
 export const idParam = z.object({ id });
 export const childParam = z.object({ id, rid: id });
@@ -41,9 +43,12 @@ export const recordingSchema = z.object({
 
 export const resourceSchema = z.object({
   title: text().min(2, 'Give the resource a title'),
-  url,
+  url: url.optional().or(z.literal('').transform(() => undefined)),
+  mediaId: id.optional(),
   fileType: optText(40),
-});
+}).refine((r) => r.url || r.mediaId, { path: ['url'], message: 'Add a link or upload a file' });
+
+export const avatarSchema = z.object({ mediaId: id.nullable() });
 
 export const announcementSchema = z.object({
   title: text().min(2, 'Add a title'),
@@ -55,6 +60,7 @@ export const trainerBlogSchema = z.object({
   excerpt: optText(500),
   contentMd: z.string().max(100_000).default(''),
   submit: z.boolean().optional(),
+  coverMediaId: media,
 });
 
 // ---------- Admin ----------
@@ -85,6 +91,7 @@ export const courseSchema = z.object({
   trainerId: id.nullable().optional(),
   status: z.enum(PUBLISH_STATUSES).default('draft'),
   featured: z.boolean().default(false),
+  coverMediaId: media,
 });
 
 export const modulesSchema = z.object({
@@ -103,6 +110,7 @@ export const trackSchema = z.object({
   outcomes: list().default([]),
   requirements: list().default([]),
   isFeatured: z.boolean().default(false),
+  coverMediaId: media,
   status: z.enum(PUBLISH_STATUSES).default('draft'),
   sortOrder: z.coerce.number().int().default(0),
 });
@@ -129,6 +137,7 @@ export const adminBlogSchema = z.object({
   excerpt: optText(500),
   contentMd: z.string().max(100_000).default(''),
   status: z.enum(BLOG_STATUSES).default('draft'),
+  coverMediaId: media,
 });
 
 export const couponBaseSchema = z.object({
@@ -172,6 +181,7 @@ export const storySchema = z.object({
   rating: z.coerce.number().int().min(1).max(5).nullable().optional(),
   isActive: z.boolean().default(true),
   sortOrder: z.coerce.number().int().default(0),
+  photoMediaId: media,
 });
 
 export const paymentDecisionSchema = z.object({

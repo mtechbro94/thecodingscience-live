@@ -69,8 +69,9 @@ export function CourseWorkspace({ base, course, onChange, roster }) {
             <h3 className="mb-3 font-bold">Add a resource</h3>
             <FieldForm key={formKey} submitLabel="Add resource" onSubmit={(b) => after(mutate(`${base}/resources`, 'POST', b))} fields={[
               { name: 'title', label: 'Title', required: true },
-              { name: 'url', label: 'Link', type: 'url', required: true, hint: 'A Drive, GitHub or other link. File uploads arrive with the uploads phase.' },
-              { name: 'fileType', label: 'Type', placeholder: 'pdf, zip, notebook…' },
+              { name: 'mediaId', label: 'Upload a file', type: 'media', purpose: 'resource', hint: 'PDF, slides, a zip or a notebook, up to 50 MB.' },
+              { name: 'url', label: 'Or paste a link', type: 'url', hint: 'A Drive, GitHub or other link. Use one or the other.' },
+              { name: 'fileType', label: 'Type', placeholder: 'Detected from the file. Or pdf, zip, notebook…' },
             ]} />
           </Card>
         </div>

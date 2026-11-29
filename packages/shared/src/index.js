@@ -5,3 +5,4 @@ export * from './api.js';
 export * from './schemas.js';
 export * from './slug.js';
 export * from './manage.js';
+export * from './uploads.js';

@@ -28,6 +28,12 @@ const schema = z.object({
   UPI_PAYEE: z.string().default('The Coding Science'),
 
   STORAGE_DRIVER: z.enum(['local', 'r2']).default('local'),
+  UPLOAD_DIR: z.string().default('uploads'),
+  R2_ACCOUNT_ID: z.string().optional(),
+  R2_ACCESS_KEY_ID: z.string().optional(),
+  R2_SECRET_ACCESS_KEY: z.string().optional(),
+  R2_BUCKET: z.string().optional(),
+  R2_PUBLIC_URL: z.string().optional(),
   WORKER: z.enum(['inline', 'separate']).default('inline'),
   ADMIN_ALERT_EMAIL: z.string().optional().transform((v) => v || undefined),
 });

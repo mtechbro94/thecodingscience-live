@@ -9,6 +9,7 @@ import { publish } from '../../lib/events.js';
 import { logger } from '../../lib/logger.js';
 import { env } from '../../config/env.js';
 import { adminAlertEmail, applicationReceivedEmail } from '../../emails/index.js';
+import { assertMedia } from '../uploads/media.js';
 
 const idParam = z.object({ id: z.coerce.number().int().positive() });
 const blankToNull = (/** @type {unknown} */ v) => (v === '' || v === undefined ? null : v);
@@ -42,10 +43,12 @@ export function careersRoutes({ db, mailer }) {
     const internship = await db('internships').where({ id: res.locals.params.id, is_active: true }).first('id', 'title');
     if (!internship) throw notFound('Internship');
     const b = res.locals.body;
+    await assertMedia(db, b.resumeMediaId, 'resume', res.locals.user, 'resumeMediaId', req.session?.media);
     const [row] = await db('internship_applications').insert({
       internship_id: internship.id, user_id: req.session?.userId ?? null,
       name: b.name, email: b.email, phone: blankToNull(b.phone), college: blankToNull(b.college), year: blankToNull(b.year),
       skills: blankToNull(b.skills), github: blankToNull(b.github), linkedin: blankToNull(b.linkedin), cover_letter: blankToNull(b.coverLetter),
+      resume_media_id: b.resumeMediaId ?? null,
     }).returning('id');
     publish('application.new', ['role:admin'], { kind: 'internship', id: row.id, name: b.name });
     await sendApplicationMails(b, internship.title ?? 'an internship', 'internship');
@@ -53,14 +56,16 @@ export function careersRoutes({ db, mailer }) {
     return { data: { id: row.id, message: 'Application received. We will get back to you by email.' } };
   }));
 
-  r.post('/careers/positions/:id/applications', formLimit, validate('params', idParam), validate('body', trainerApplicationSchema), handle(async (_req, res) => {
+  r.post('/careers/positions/:id/applications', formLimit, validate('params', idParam), validate('body', trainerApplicationSchema), handle(async (req, res) => {
     const position = await db('trainer_positions').where({ id: res.locals.params.id, is_active: true }).first('id', 'title');
     if (!position) throw notFound('Position');
     const b = res.locals.body;
+    await assertMedia(db, b.resumeMediaId, 'resume', res.locals.user, 'resumeMediaId', req.session?.media);
     const [row] = await db('trainer_applications').insert({
       position_id: position.id, name: b.name, email: b.email, phone: blankToNull(b.phone),
       experience_years: b.experienceYears ?? null, education: blankToNull(b.education), expertise: blankToNull(b.expertise),
       portfolio_url: blankToNull(b.portfolioUrl),
+      resume_media_id: b.resumeMediaId ?? null,
     }).returning('id');
     publish('application.new', ['role:admin'], { kind: 'trainer', id: row.id, name: b.name });
     await sendApplicationMails(b, position.title ?? 'a trainer role', 'trainer');

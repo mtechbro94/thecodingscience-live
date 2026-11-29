@@ -2,12 +2,15 @@ import { useId, useState } from 'react';
 import { Alert, Button } from '~/components/ui';
 import { ApiRequestError } from '~/lib/api';
 import { cn } from '~/lib/cn';
+import { MediaInput } from './MediaInput.jsx';
 
 /**
  * @typedef {object} Field
  * @property {string} name     camelCase key sent to the API
  * @property {string} label
- * @property {'text'|'email'|'password'|'url'|'textarea'|'markdown'|'number'|'money'|'select'|'checkbox'|'list'|'datetime'} [type]
+ * @property {'text'|'email'|'password'|'url'|'textarea'|'markdown'|'number'|'money'|'select'|'checkbox'|'list'|'datetime'|'media'} [type]
+ * @property {import('@tcs/shared').UploadPurpose} [purpose]   for media
+ * @property {string} [urlFrom]   for media: API column with the current file URL (preview)
  * @property {(string | [string | number, string])[]} [options]   for select
  * @property {string} [from]   column in the API row (defaults to snake_case of name)
  * @property {string} [hint]
@@ -47,6 +50,7 @@ function toBody(fields, inputs, initial) {
     else if (f.type === 'number') v = raw === '' ? null : Number(raw);
     else if (f.type === 'list') v = String(raw).split('\n').map((s) => s.trim()).filter(Boolean);
     else if (f.type === 'datetime') v = raw ? new Date(raw).toISOString() : null;
+    else if (f.type === 'media') v = raw === '' ? null : Number(raw);
     else if (f.type === 'select' && /^\d+$/.test(String(raw)) && f.options?.some((o) => Array.isArray(o) && typeof o[0] === 'number')) v = raw === '' ? null : Number(raw);
     else v = raw;
     // Create: empty means "use the API default". Edit: empty text clears it; empty numbers clear only when nullable.
@@ -110,6 +114,12 @@ export function FieldForm({ fields, row, onSubmit, submitLabel = 'Save', footer 
               <input type="checkbox" {...common} checked={!!inputs[f.name]} onChange={(e) => set(f.name, e.target.checked)} className="size-4 rounded border-slate-300 accent-brand-600" />
               {f.label}
             </label>
+          );
+        }
+        if (f.type === 'media' && f.purpose) {
+          return (
+            <MediaInput key={f.name} name={f.name} label={f.label} purpose={f.purpose} hint={f.hint} error={err}
+              url={row?.[f.urlFrom ?? '']} onChange={(m) => set(f.name, m ? String(m.id) : '')} />
           );
         }
         let el;

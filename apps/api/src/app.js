@@ -25,6 +25,8 @@ import { checkoutRoutes, razorpayWebhook } from './modules/checkout/routes.js';
 import { razorpayGateway } from './services/razorpay.js';
 import { smtpMailer } from './services/mailer.js';
 import { googleAuth } from './services/google.js';
+import { storageFromEnv } from './services/storageFromEnv.js';
+import { localStorageRoutes, uploadRoutes } from './modules/uploads/routes.js';
 
 /**
  * @typedef {object} AppDeps
@@ -33,6 +35,7 @@ import { googleAuth } from './services/google.js';
  * @property {import('./services/mailer.js').Mailer} [mailer]
  * @property {import('./services/google.js').GoogleAuth} [google]
  * @property {import('./services/razorpay.js').RazorpayGateway} [razorpay]
+ * @property {import('./services/storage.js').Storage} [storage]
  */
 
 /**
@@ -40,10 +43,14 @@ import { googleAuth } from './services/google.js';
  * helmet → cors → pino-http → json/cookie → session(pg) → csrf → rateLimit → router → validate → requireRole → controller → errorHandler
  * @param {AppDeps} deps
  */
-export function createApp({ db, pool, mailer = smtpMailer(), google = googleAuth(), razorpay = razorpayGateway() }) {
+export function createApp({ db, pool, mailer = smtpMailer(), google = googleAuth(), razorpay = razorpayGateway(), storage = storageFromEnv() }) {
   const app = express();
   if (env.TRUST_PROXY) app.set('trust proxy', 1);
   app.disable('x-powered-by');
+
+  // Local-disk uploads: signed PUT target, signed private GETs and public files. They mount ahead of
+  // helmet/CORS so served images carry a cross-origin resource policy the web app can load.
+  if (storage.driver === 'local') app.use(localStorageRoutes(/** @type {any} */ (storage)));
 
   // The API only serves JSON (+ robots/sitemap), so a locked-down CSP is fine here; the web app sets its own.
   app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } } }));
@@ -74,6 +81,7 @@ export function createApp({ db, pool, mailer = smtpMailer(), google = googleAuth
   api.use(meRoutes({ db }));
   api.use(trainerRoutes({ db }));
   api.use(adminRoutes({ db, razorpay, mailer }));
+  api.use(uploadRoutes({ db, storage }));
   app.use('/api/v1', api);
 
   app.use(notFoundHandler);

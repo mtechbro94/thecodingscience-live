@@ -13,6 +13,13 @@ import { notify } from '../../lib/events.js';
 import { courseContent } from '../courses/content.js';
 import { courseWorkspaceRoutes } from '../courses/workspace.js';
 import { boolFilter, columnsFrom, crud, uniqueSlug } from './crud.js';
+import { assertMedia } from '../uploads/media.js';
+
+/** URL of a row's attached media. @param {import('knex').Knex} db @param {number} id @param {string} table @param {string} col */
+async function mediaUrl(db, id, table, col) {
+  const row = await db(`${table} as t`).join('media as m', 'm.id', `t.${col}`).where('t.id', id).first('m.url');
+  return row?.url ?? null;
+}
 
 /**
  * Admin catalog + content: courses (with modules, recordings, resources), tracks, combos, blogs,
@@ -44,13 +51,14 @@ export function adminCatalogRoutes({ db }) {
   // ---- Courses ----
   crud(r, db, {
     path: '/admin/courses', table: 'courses',
-    columns: ['id', 'slug', 'title', 'summary', 'description_md', 'duration', 'level', 'price_paise', 'trainer_id', 'status', 'featured', 'created_at', 'updated_at'],
+    columns: ['id', 'slug', 'title', 'summary', 'description_md', 'duration', 'level', 'price_paise', 'trainer_id', 'status', 'featured', 'cover_media_id', 'created_at', 'updated_at'],
     schema: courseSchema,
     search: ['title', 'slug'],
     filters: { status: z.enum(PUBLISH_STATUSES).optional(), trainerId: z.coerce.number().int().optional() },
     sort: { title: 'title', price: 'price_paise', created: 'created_at', updated: 'updated_at' },
     async toRow(b, ctx) {
       await assertTrainer(b.trainerId);
+      await assertMedia(db, b.coverMediaId, 'cover', { id: ctx.actorId, role: 'admin' }, 'coverMediaId');
       return columnsFrom({ ...b, slug: await withSlug('courses', b, ctx, 'title') });
     },
     async detail(id) {
@@ -58,7 +66,7 @@ export function adminCatalogRoutes({ db }) {
         content.load(id),
         db('enrollments').where({ course_id: id, status: 'active' }).count({ n: '*' }).first(),
       ]);
-      return { ...data, students: Number(students?.n ?? 0) };
+      return { ...data, students: Number(students?.n ?? 0), cover_url: await mediaUrl(db, id, 'courses', 'cover_media_id') };
     },
   });
 
@@ -87,11 +95,14 @@ export function adminCatalogRoutes({ db }) {
 
   crud(r, db, {
     path: '/admin/tracks', table: 'career_tracks',
-    columns: ['id', 'slug', 'name', 'summary', 'description', 'duration', 'price_paise', 'original_price_paise', 'badge', 'outcomes', 'requirements', 'is_featured', 'status', 'sort_order', 'created_at', 'updated_at'],
+    columns: ['id', 'slug', 'name', 'summary', 'description', 'duration', 'price_paise', 'original_price_paise', 'badge', 'outcomes', 'requirements', 'is_featured', 'status', 'sort_order', 'cover_media_id', 'created_at', 'updated_at'],
     schema: trackSchema, search: ['name', 'slug'], filters: { status: z.enum(PUBLISH_STATUSES).optional() },
     sort: { name: 'name', sort_order: 'sort_order', created: 'created_at' }, defaultSort: ['sort_order', 'asc'],
-    toRow: async (b, ctx) => columnsFrom({ ...b, slug: await withSlug('career_tracks', b, ctx, 'name') }),
-    detail: courseList('career_track_courses', 'track_id'),
+    async toRow(b, ctx) {
+      await assertMedia(db, b.coverMediaId, 'cover', { id: ctx.actorId, role: 'admin' }, 'coverMediaId');
+      return columnsFrom({ ...b, slug: await withSlug('career_tracks', b, ctx, 'name') });
+    },
+    detail: async (id) => ({ ...(await courseList('career_track_courses', 'track_id')(id)), cover_url: await mediaUrl(db, id, 'career_tracks', 'cover_media_id') }),
   });
 
   crud(r, db, {
@@ -132,11 +143,12 @@ export function adminCatalogRoutes({ db }) {
   // ---- Blogs (admins publish, including trainer drafts sent for review) ----
   crud(r, db, {
     path: '/admin/blogs', table: 'blogs',
-    columns: ['id', 'slug', 'title', 'excerpt', 'content_md', 'author_id', 'status', 'published_at', 'created_at', 'updated_at'],
+    columns: ['id', 'slug', 'title', 'excerpt', 'content_md', 'author_id', 'status', 'published_at', 'cover_media_id', 'created_at', 'updated_at'],
     schema: adminBlogSchema, search: ['title', 'slug'],
     filters: { status: z.enum(BLOG_STATUSES).optional(), authorId: z.coerce.number().int().optional() },
     sort: { title: 'title', published: 'published_at', updated: 'updated_at', created: 'created_at' }, defaultSort: ['updated_at', 'desc'],
     async toRow(b, ctx) {
+      await assertMedia(db, b.coverMediaId, 'cover', { id: ctx.actorId, role: 'admin' }, 'coverMediaId');
       const row = columnsFrom({ ...b, slug: await withSlug('blogs', b, ctx, 'title') });
       if (b.status === 'published' && !ctx.existing?.published_at) row.published_at = db.fn.now();
       if (!ctx.id) row.author_id = ctx.actorId;
@@ -148,7 +160,10 @@ export function adminCatalogRoutes({ db }) {
         await notify(db, [row.author_id], 'blog.published', { blogId: row.id, title: row.title, slug: row.slug });
       }
     },
-    detail: async (id) => db('blogs as b').leftJoin('users as u', 'u.id', 'b.author_id').where('b.id', id).first('u.name as author_name', 'u.role as author_role'),
+    detail: async (id) => ({
+      ...(await db('blogs as b').leftJoin('users as u', 'u.id', 'b.author_id').where('b.id', id).first('u.name as author_name', 'u.role as author_role')),
+      cover_url: await mediaUrl(db, id, 'blogs', 'cover_media_id'),
+    }),
   });
 
   // ---- Coupons ----
@@ -184,10 +199,14 @@ export function adminCatalogRoutes({ db }) {
 
   crud(r, db, {
     path: '/admin/stories', table: 'success_stories',
-    columns: ['id', 'name', 'title', 'body', 'rating', 'is_active', 'sort_order', 'created_at'],
+    columns: ['id', 'name', 'title', 'body', 'rating', 'is_active', 'sort_order', 'photo_media_id', 'created_at'],
     schema: storySchema, search: ['name', 'title'], filters: { isActive: boolFilter },
     sort: { sort_order: 'sort_order', created: 'created_at' }, defaultSort: ['sort_order', 'asc'],
-    toRow: (b) => columnsFrom(b),
+    async toRow(b, ctx) {
+      await assertMedia(db, b.photoMediaId, 'story', { id: ctx.actorId, role: 'admin' }, 'photoMediaId');
+      return columnsFrom(b);
+    },
+    detail: async (id) => ({ photo_url: await mediaUrl(db, id, 'success_stories', 'photo_media_id') }),
   });
 
   return r;

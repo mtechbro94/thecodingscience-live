@@ -9,6 +9,7 @@ import { publish } from '../../lib/events.js';
 import { courseContent } from '../courses/content.js';
 import { courseWorkspaceRoutes } from '../courses/workspace.js';
 import { uniqueSlug } from '../admin/crud.js';
+import { assertMedia } from '../uploads/media.js';
 
 /**
  * Trainer area (architecture §6 "Trainer"). A trainer only sees courses where trainer_id = me,
@@ -67,7 +68,7 @@ export function trainerRoutes({ db }) {
 
   // ---- Blogs: draft → review; admins publish. ----
   const myBlog = (/** @type {number} */ me, /** @type {number} */ id) => db('blogs').where({ id, author_id: me }).first();
-  const blogCols = ['id', 'slug', 'title', 'excerpt', 'content_md', 'status', 'published_at', 'created_at', 'updated_at'];
+  const blogCols = ['id', 'slug', 'title', 'excerpt', 'content_md', 'status', 'published_at', 'cover_media_id', 'created_at', 'updated_at'];
 
   r.get('/trainer/blogs', validate('query', listQuery), handle(async (_req, res) =>
     paginate(db('blogs').where({ author_id: res.locals.user.id }), res.locals.query, (q) => q.select(blogCols.filter((c) => c !== 'content_md')).orderBy('updated_at', 'desc'))));
@@ -80,9 +81,10 @@ export function trainerRoutes({ db }) {
 
   r.post('/trainer/blogs', validate('body', trainerBlogSchema), handle(async (_req, res) => {
     const b = res.locals.body;
+    await assertMedia(db, b.coverMediaId, 'cover', res.locals.user, 'coverMediaId');
     const [row] = await db('blogs').insert({
       slug: await uniqueSlug(db, 'blogs', slugify(b.title)), title: b.title, excerpt: b.excerpt, content_md: b.contentMd,
-      author_id: res.locals.user.id, status: b.submit ? 'review' : 'draft',
+      author_id: res.locals.user.id, status: b.submit ? 'review' : 'draft', cover_media_id: b.coverMediaId ?? null,
     }).returning(blogCols);
     if (row.status === 'review') publish('blog.review', ['role:admin'], { blogId: row.id, title: row.title });
     res.status(201);
@@ -100,6 +102,10 @@ export function trainerRoutes({ db }) {
     if (b.excerpt !== undefined) patch.excerpt = b.excerpt;
     if (b.contentMd !== undefined) patch.content_md = b.contentMd;
     if (b.submit !== undefined) patch.status = b.submit ? 'review' : 'draft';
+    if (b.coverMediaId !== undefined) {
+      await assertMedia(db, b.coverMediaId, 'cover', res.locals.user, 'coverMediaId');
+      patch.cover_media_id = b.coverMediaId;
+    }
     const [row] = await db('blogs').where({ id: blog.id }).update(patch).returning(blogCols);
     if (row.status === 'review' && blog.status !== 'review') publish('blog.review', ['role:admin'], { blogId: row.id, title: row.title });
     return { data: row };
