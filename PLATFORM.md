@@ -61,7 +61,7 @@ pnpm typecheck
 | Platform · email jobs | pg-boss `email` queue with retries, en/hi templates, inline or separate worker (`WORKER=separate`, `pnpm --filter api worker`) | ✅ |
 | Platform · uploads | Presigned uploads to local disk or R2, `media` rows, avatars, covers, story photos, course files, private résumés with signed links | ✅ |
 | Platform · Hindi | `/hi/…` versions of every public page, i18next UI strings (`apps/web/app/i18n`), hreflang + canonical, `?locale=hi` API overlay from `translations` with English fallback, admin "Hindi version" editors | ✅ |
-| Platform · ETL | MySQL → Postgres data migration script | next |
+| Platform · ETL | MySQL → Postgres import (`db:import-legacy`), dry run, re-runnable with `--reset`, image copy | ✅ |
 
 ## Auth setup notes
 
@@ -80,6 +80,21 @@ which also gives `lp(path)` to keep links in the current language. Loaders wrap 
 `withLocale(path, request)` so the API overlays Hindi fields from the `translations` table, falling back to
 English per field. Admins fill those in from the "Hindi version" panel on courses, tracks, combos, posts,
 internships, positions and stories. Dashboards, checkout and auth pages stay English for now.
+
+## Importing the live MySQL data
+
+```bash
+LEGACY_MYSQL_URL=mysql://user:pass@host:3306/db pnpm --filter @tcs/api db:import-legacy -- --dry-run
+LEGACY_MYSQL_URL=... pnpm --filter @tcs/api db:import-legacy -- --images ../../assets/images
+```
+
+It runs in one transaction and prints counts, skipped rows and warnings. `--dry-run` rolls back at the end;
+`--reset` replaces earlier imported data (users are kept and matched by email). Mapping notes:
+each old `enrollments` row becomes an order, a payment and (if paid) an enrollment; prices become paise;
+students lose their password hash (Google sign-in only), staff keep theirs (`$2y$` verifies and is re-hashed on
+login); duplicate emails merge into one account; pending UPI payments with a UTR land in the verify queue;
+contact messages arrive as "read". Résumé files and old coupon use counts are not carried over (the report
+says so). Old MySQL times are read as IST.
 
 ## Uploads
 
