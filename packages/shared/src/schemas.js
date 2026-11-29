@@ -1,22 +1,22 @@
 import { z } from 'zod';
 
 /** Request schemas shared by react-hook-form on the web and zod validation on the API. */
-const email = z.email().max(254).transform((s) => s.toLowerCase());
+const email = z.email('Enter a valid email address').max(254).transform((s) => s.toLowerCase());
 const phone = z.string().trim().regex(/^[+0-9 ()-]{7,20}$/, 'Enter a valid phone number');
 
 export const contactSchema = z.object({
-  name: z.string().trim().min(2).max(120),
+  name: z.string().trim().min(2, 'Enter your name').max(120),
   email,
   phone: phone.optional().or(z.literal('')),
   subject: z.string().trim().max(200).optional().or(z.literal('')),
-  message: z.string().trim().min(10).max(5000),
+  message: z.string().trim().min(10, 'Please write at least 10 characters').max(5000),
 });
 
 export const newsletterSchema = z.object({ email });
 
 export const passwordLoginSchema = z.object({
   email,
-  password: z.string().min(1).max(200),
+  password: z.string().min(1, 'Enter your password').max(200),
 });
 
 export const otpVerifySchema = z.object({ code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code') });
@@ -24,8 +24,8 @@ export const otpVerifySchema = z.object({ code: z.string().regex(/^\d{6}$/, 'Ent
 export const forgotPasswordSchema = z.object({ email });
 
 export const resetPasswordSchema = z.object({
-  token: z.string().min(20).max(200),
-  password: z.string().min(8).max(200),
+  token: z.string().min(20, 'This reset link is invalid').max(200),
+  password: z.string().min(8, 'Use at least 8 characters').max(200),
 });
 
 export const profileSchema = z.object({

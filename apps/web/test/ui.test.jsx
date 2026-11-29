@@ -32,3 +32,20 @@ describe('legacy redirects', () => {
     expect(Object.keys(LEGACY_REDIRECTS)).toContain('/student-login');
   });
 });
+
+describe('auth guard', () => {
+  it('sends signed-out visitors to the right login page with ?next', async () => {
+    const { requireRole } = await import('~/features/auth/session');
+    globalThis.fetch = async () => new Response(JSON.stringify({ data: { user: null, csrfToken: 't', otpPending: false } }), { status: 200 });
+    const err = await requireRole('trainer', new Request('https://x.test/trainer/courses/3')).catch((e) => e);
+    expect(err.status).toBe(302);
+    expect(err.headers.get('Location')).toBe('/login/trainer?next=%2Ftrainer%2Fcourses%2F3');
+  });
+
+  it('sends a signed-in user of another role to their own home', async () => {
+    const { requireRole } = await import('~/features/auth/session');
+    globalThis.fetch = async () => new Response(JSON.stringify({ data: { user: { id: 1, role: 'student' }, csrfToken: 't' } }), { status: 200 });
+    const err = await requireRole('admin', new Request('https://x.test/admin')).catch((e) => e);
+    expect(err.headers.get('Location')).toBe('/dashboard');
+  });
+});

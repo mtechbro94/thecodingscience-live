@@ -8,7 +8,9 @@ export const LEGACY_REDIRECTS = {
   '/blogs': '/blog',
   '/career': '/careers',
   '/student-login': '/login',
+  '/student_login': '/login',
   '/trainer-login': '/login/trainer',
+  '/trainer_login': '/login/trainer',
   '/profile': '/dashboard/profile',
   '/trainer-dashboard': '/trainer',
 };

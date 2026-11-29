@@ -8,5 +8,7 @@ declare module 'express-session' {
     csrfToken?: string;
     /** Trainer who passed the password step but not yet the OTP step. */
     pendingOtpUserId?: number;
+    /** In-flight Google OAuth request. */
+    oauth?: { state: string; codeVerifier: string; next?: string };
   }
 }

@@ -52,12 +52,21 @@ pnpm typecheck
 | Phase | Scope | Status |
 |---|---|---|
 | 1 · Foundation | Monorepo, API skeleton, web skeleton, full Postgres schema, CI | ✅ |
-| 3a · Auth | Google OAuth (students), trainer password + OTP, admin login, password reset | next |
-| 3b · Catalog | Courses, tracks, combos, blogs, search, public forms, sitemap, id→slug 301s | |
+| 3a · Auth | Google OAuth (students), trainer password + OTP, admin login, password reset, login pages, role-guarded dashboard shells | ✅ |
+| 3b · Catalog | Courses, tracks, combos, blogs, search, public forms, sitemap, id→slug 301s | next |
 | 3c · Checkout | Quote, orders, Razorpay verify + webhook, UPI QR + UTR matching | |
 | 3d · Dashboards API | Student, trainer and admin endpoints, audit log | |
 | 4 · Frontend | Public pages, auth, checkout, dashboards, admin resource tables | |
 | Platform | CMS blocks, i18n (en/hi), realtime, uploads, email jobs, MySQL → Postgres ETL | |
+
+## Auth setup notes
+
+- **Google (students):** create an OAuth client and register `${API_ORIGIN}/api/v1/auth/google/callback` as the redirect URI
+  (locally `http://localhost:4000/api/v1/auth/google/callback`). Put the id/secret in `apps/api/.env`.
+- **Trainer OTP and reset emails** go to SMTP. Locally that's Mailpit (`docker compose up`, inbox at http://localhost:8025).
+- **Seeded logins (dev only):** admin from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`; trainer `trainer@example.com` / `trainer-demo`.
+- In production the web app reaches the API at `VITE_API_URL` (e.g. `https://api.thecodingscience.com/api/v1`) with
+  `COOKIE_DOMAIN=.thecodingscience.com`; in dev Vite proxies `/api` so everything is same-origin.
 
 ## Open decisions (defaults in use)
 

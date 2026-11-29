@@ -12,11 +12,16 @@ import { errorHandler, notFoundHandler } from './middleware/errors.js';
 import { healthRoutes } from './modules/health/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { platformRoutes } from './modules/platform/routes.js';
+import { loadUser } from './middleware/loadUser.js';
+import { smtpMailer } from './services/mailer.js';
+import { googleAuth } from './services/google.js';
 
 /**
  * @typedef {object} AppDeps
  * @property {import('knex').Knex} db
  * @property {import('pg').Pool} pool
+ * @property {import('./services/mailer.js').Mailer} [mailer]
+ * @property {import('./services/google.js').GoogleAuth} [google]
  */
 
 /**
@@ -24,7 +29,7 @@ import { platformRoutes } from './modules/platform/routes.js';
  * helmet → cors → pino-http → json/cookie → session(pg) → csrf → rateLimit → router → validate → requireRole → controller → errorHandler
  * @param {AppDeps} deps
  */
-export function createApp({ db, pool }) {
+export function createApp({ db, pool, mailer = smtpMailer(), google = googleAuth() }) {
   const app = express();
   if (env.TRUST_PROXY) app.set('trust proxy', 1);
   app.disable('x-powered-by');
@@ -43,9 +48,10 @@ export function createApp({ db, pool }) {
 
   const api = Router();
   api.use(sessionMiddleware(pool));
+  api.use(loadUser(db));
   api.use(csrfProtection({ skip: (req) => req.path.startsWith('/webhooks/') }));
   api.use(limiter(db, 'api', { windowMs: 60_000, limit: 300 }));
-  api.use('/auth', authRoutes());
+  api.use('/auth', authRoutes({ db, mailer, google }));
   app.use('/api/v1', api);
 
   app.use(notFoundHandler);
