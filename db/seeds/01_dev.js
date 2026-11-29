@@ -39,7 +39,7 @@ export async function seed(knex) {
     tools: ['Python', 'VS Code', 'Git', 'Jupyter'],
     projects: ['Expense tracker', 'Weather dashboard using a public API'],
     schedule: 'Mon–Fri, 7–9 PM IST',
-    next_batch_at: knex.raw("date_trunc('day', now()) + interval '16 days 19 hours' - interval '5 hours 30 minutes'"),
+    next_batch_at: knex.raw("(date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') + interval '16 days 19 hours') AT TIME ZONE 'Asia/Kolkata'"), // 7 PM IST whatever the server zone,
     seats_left: 12,
     faq_md: 'Do I need prior coding experience?\nNo. We start from the basics.\n\nWhat if I miss a class?\nEvery class is recorded and added to your dashboard.',
   });
