@@ -54,6 +54,12 @@ export function errorHandler(err, req, res, _next) {
   } else if (err instanceof ZodError) {
     status = 422;
     body = { error: { code: 'validation_failed', message: 'Some fields are invalid', fields: zodFields(err) } };
+  } else if (err?.code === '23505' || err?.code === '23503') {
+    // Postgres unique / foreign-key violations that a service didn't pre-check.
+    status = 409;
+    const column = /\((\w+)\)=/.exec(err.detail ?? '')?.[1];
+    const message = err.code === '23505' ? `That ${column ?? 'value'} is already taken` : 'This record is still in use elsewhere';
+    body = { error: { code: 'conflict', message, ...(column && err.code === '23505' ? { fields: { [snakeToCamel(column)]: [message] } } : {}) } };
   } else if (err?.type === 'entity.parse.failed') {
     status = 400;
     body = { error: { code: 'bad_request', message: 'Malformed JSON body' } };
@@ -64,3 +70,6 @@ export function errorHandler(err, req, res, _next) {
   }
   res.status(status).json(body);
 }
+
+/** @param {string} s */
+const snakeToCamel = (s) => s.replace(/_([a-z])/g, (_m, c) => c.toUpperCase());

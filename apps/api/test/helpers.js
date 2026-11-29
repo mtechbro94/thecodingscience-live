@@ -61,3 +61,49 @@ export async function resetDb() {
 export async function closeAll() {
   await Promise.allSettled([db.destroy(), pgPool.end()]);
 }
+
+/**
+ * A signed-in client with JSON helpers. Roles sign in through their real flows
+ * (admin password, trainer password + OTP from the memory mailer, student via stubbed Google).
+ * @param {'student'|'trainer'|'admin'} role @param {string} email
+ */
+export async function signIn(role, email) {
+  const { agent, csrf } = await agentWithCsrf();
+  if (role === 'admin') {
+    await createUser({ email, role, password: 'admin-pass-123' });
+    await agent.post('/api/v1/auth/admin/login').set('X-CSRF-Token', csrf).send({ email, password: 'admin-pass-123' }).expect(200);
+  } else if (role === 'trainer') {
+    await createUser({ email, role, password: 'trainer-pass-123' });
+    const login = await agent.post('/api/v1/auth/trainer/login').set('X-CSRF-Token', csrf).send({ email, password: 'trainer-pass-123' }).expect(200);
+    const code = mailer.sent.filter((m) => m.to === email).at(-1)?.text.match(/\b(\d{6})\b/)?.[1];
+    await agent.post('/api/v1/auth/trainer/verify-otp').set('X-CSRF-Token', login.body.data.csrfToken).send({ code }).expect(200);
+  } else {
+    google.next = { sub: `g-${email}`, email, emailVerified: true, name: email.split('@')[0] };
+    await agent.get('/api/v1/auth/google');
+    await agent.get('/api/v1/auth/google/callback?code=c&state=state-123');
+  }
+  const me = await agent.get('/api/v1/auth/me');
+  const token = me.body.data.csrfToken;
+  const userId = me.body.data.user.id;
+  /** @param {'get'|'post'|'patch'|'put'|'delete'} method @param {string} path @param {object} [body] */
+  const call = (method, path, body) => {
+    const req = agent[method](`/api/v1${path}`);
+    return method === 'get' ? req : req.set('X-CSRF-Token', token).send(body ?? {});
+  };
+  return {
+    agent, userId,
+    get: (/** @type {string} */ p) => call('get', p),
+    post: (/** @type {string} */ p, /** @type {object} */ b) => call('post', p, b),
+    patch: (/** @type {string} */ p, /** @type {object} */ b) => call('patch', p, b),
+    put: (/** @type {string} */ p, /** @type {object} */ b) => call('put', p, b),
+    del: (/** @type {string} */ p) => call('delete', p),
+  };
+}
+
+/** Truncate everything the dashboard tests touch. */
+export async function resetAll() {
+  await db.raw(`TRUNCATE users, courses, career_tracks, combo_programs, coupons, orders, unclaimed_payments, blogs,
+    content_blocks, settings, success_stories, internships, trainer_positions, internship_applications, trainer_applications,
+    contact_messages, newsletter_subscribers, notifications, rate_limits, sessions, audit_log RESTART IDENTITY CASCADE`);
+  mailer.sent.length = 0;
+}

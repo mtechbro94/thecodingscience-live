@@ -1,0 +1,197 @@
+import { z } from 'zod';
+import {
+  APPLICATION_STATUSES, BLOG_STATUSES, COUPON_TYPES, COURSE_LEVELS, ENROLLMENT_STATUSES, INTERNSHIP_CATEGORIES,
+  LOCALES, MESSAGE_STATUSES, PUBLISH_STATUSES, REVIEW_STATUSES,
+} from './enums.js';
+import { ROLES, USER_STATUSES } from './roles.js';
+
+/**
+ * Schemas for the student, trainer and admin write endpoints. Admin "update" schemas are the create
+ * schema made `.partial()`, so a PATCH only touches the fields it sends.
+ */
+const text = (max = 200) => z.string().trim().max(max);
+const optText = (max = 200) => text(max).optional().or(z.literal('')).transform((v) => v || null);
+const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and dashes').max(100);
+const url = z.url('Enter a full URL (https://…)').max(500);
+const paise = z.coerce.number().int().min(0).max(10_000_000_00);
+const id = z.coerce.number().int().positive();
+const list = (max = 30) => z.array(text(200).min(1)).max(max);
+
+export const idParam = z.object({ id });
+export const childParam = z.object({ id, rid: id });
+
+// ---------- Student ----------
+export const reviewSchema = z.object({
+  rating: z.coerce.number().int().min(1, 'Pick a rating').max(5),
+  body: text(2000).optional().or(z.literal('')),
+});
+
+export const progressSchema = z.object({
+  recordingId: id,
+  done: z.boolean(),
+});
+
+// ---------- Trainer (also used by admin) ----------
+export const recordingSchema = z.object({
+  title: text().min(2, 'Give the recording a title'),
+  url,
+  provider: z.enum(['youtube', 'vimeo', 'drive', 'zoom', 'other']).default('youtube'),
+  position: z.coerce.number().int().min(0).max(10_000).optional(),
+});
+
+export const resourceSchema = z.object({
+  title: text().min(2, 'Give the resource a title'),
+  url,
+  fileType: optText(40),
+});
+
+export const announcementSchema = z.object({
+  title: text().min(2, 'Add a title'),
+  body: text(5000).min(2, 'Write the announcement'),
+});
+
+export const trainerBlogSchema = z.object({
+  title: text().min(4, 'Add a title'),
+  excerpt: optText(500),
+  contentMd: z.string().max(100_000).default(''),
+  submit: z.boolean().optional(),
+});
+
+// ---------- Admin ----------
+export const adminUserCreateSchema = z.object({
+  email: z.email('Enter a valid email address').max(254).transform((s) => s.toLowerCase()),
+  name: text(120).min(2, 'Enter a name'),
+  role: z.enum(ROLES),
+  phone: optText(20),
+  password: z.string().min(8, 'Use at least 8 characters').max(200).optional(),
+});
+export const adminUserUpdateSchema = z.object({
+  name: text(120).min(2).optional(),
+  phone: optText(20).optional(),
+  role: z.enum(ROLES).optional(),
+  status: z.enum(USER_STATUSES).optional(),
+  password: z.string().min(8, 'Use at least 8 characters').max(200).optional(),
+  trainerApproved: z.boolean().optional(),
+});
+
+export const courseSchema = z.object({
+  title: text().min(3, 'Add a title'),
+  slug: slug.optional(),
+  summary: optText(500),
+  descriptionMd: z.string().max(100_000).optional(),
+  duration: optText(60),
+  level: z.enum(COURSE_LEVELS).default('all'),
+  pricePaise: paise,
+  trainerId: id.nullable().optional(),
+  status: z.enum(PUBLISH_STATUSES).default('draft'),
+  featured: z.boolean().default(false),
+});
+
+export const modulesSchema = z.object({
+  modules: z.array(z.object({ title: text().min(1), lessons: list(100).default([]) })).max(100),
+});
+
+export const trackSchema = z.object({
+  name: text().min(3, 'Add a name'),
+  slug: slug.optional(),
+  summary: optText(500),
+  description: z.string().max(20_000).optional(),
+  duration: optText(60),
+  pricePaise: paise,
+  originalPricePaise: paise.nullable().optional(),
+  badge: optText(40),
+  outcomes: list().default([]),
+  requirements: list().default([]),
+  isFeatured: z.boolean().default(false),
+  status: z.enum(PUBLISH_STATUSES).default('draft'),
+  sortOrder: z.coerce.number().int().default(0),
+});
+
+export const comboSchema = z.object({
+  name: text().min(3, 'Add a name'),
+  slug: slug.optional(),
+  description: z.string().max(20_000).optional(),
+  pricePaise: paise,
+  originalPricePaise: paise.nullable().optional(),
+  badge: optText(40),
+  status: z.enum(PUBLISH_STATUSES).default('draft'),
+  sortOrder: z.coerce.number().int().default(0),
+});
+
+/** Ordered course list for a track or combo. */
+export const courseListSchema = z.object({
+  courses: z.array(z.object({ courseId: id, isRequired: z.boolean().default(true) })).max(50),
+});
+
+export const adminBlogSchema = z.object({
+  title: text().min(4, 'Add a title'),
+  slug: slug.optional(),
+  excerpt: optText(500),
+  contentMd: z.string().max(100_000).default(''),
+  status: z.enum(BLOG_STATUSES).default('draft'),
+});
+
+export const couponBaseSchema = z.object({
+  code: z.string().trim().toUpperCase().regex(/^[A-Z0-9_-]{3,40}$/, 'Use 3–40 letters, numbers, - or _'),
+  type: z.enum(COUPON_TYPES),
+  value: z.coerce.number().int().positive(),
+  minPurchasePaise: paise.default(0),
+  maxUses: z.coerce.number().int().positive().nullable().optional(),
+  validFrom: z.coerce.date().nullable().optional(),
+  validUntil: z.coerce.date().nullable().optional(),
+  isActive: z.boolean().default(true),
+});
+export const couponSchema = couponBaseSchema.refine((c) => c.type !== 'pct' || c.value <= 100, { path: ['value'], message: 'A percentage cannot be over 100' });
+
+export const internshipSchema = z.object({
+  title: text().min(3, 'Add a title'),
+  description: z.string().max(20_000).optional(),
+  duration: optText(60),
+  skills: list().default([]),
+  category: z.enum(INTERNSHIP_CATEGORIES).default('industrial'),
+  externalFormUrl: url.nullable().optional().or(z.literal('').transform(() => null)),
+  isActive: z.boolean().default(true),
+});
+
+export const positionSchema = z.object({
+  title: text().min(3, 'Add a title'),
+  description: z.string().max(20_000).optional(),
+  expertiseRequired: optText(500),
+  minExperience: z.coerce.number().int().min(0).max(60).nullable().optional(),
+  location: optText(120),
+  employmentType: optText(60),
+  stipendInfo: optText(200),
+  applicationUrl: url.nullable().optional().or(z.literal('').transform(() => null)),
+  isActive: z.boolean().default(true),
+});
+
+export const storySchema = z.object({
+  name: text(120).min(2, 'Enter a name'),
+  title: optText(200),
+  body: text(3000).min(10, 'Write at least 10 characters'),
+  rating: z.coerce.number().int().min(1).max(5).nullable().optional(),
+  isActive: z.boolean().default(true),
+  sortOrder: z.coerce.number().int().default(0),
+});
+
+export const paymentDecisionSchema = z.object({
+  action: z.enum(['verify', 'reject']),
+  note: text(500).optional(),
+});
+
+export const enrollmentGrantSchema = z.object({ userId: id, courseId: id });
+export const enrollmentPatchSchema = z.object({ status: z.enum(ENROLLMENT_STATUSES) });
+export const applicationPatchSchema = z.object({ kind: z.enum(['internship', 'trainer']), status: z.enum(APPLICATION_STATUSES) });
+export const messagePatchSchema = z.object({ status: z.enum(MESSAGE_STATUSES) });
+export const reviewPatchSchema = z.object({ status: z.enum(REVIEW_STATUSES) });
+export const unclaimedPaymentSchema = z.object({
+  utr: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{10,22}$/, 'Enter the UTR from the bank statement'),
+  amountPaise: z.coerce.number().int().positive(),
+  sender: optText(200),
+});
+
+export const contentPutSchema = z.object({
+  locale: z.enum(LOCALES).default('en'),
+  blocks: z.record(z.string().regex(/^[a-z0-9_.-]{1,60}$/), z.unknown()),
+});
+export const settingsPutSchema = z.record(z.string().regex(/^[a-z0-9_]{1,60}$/), z.unknown());
