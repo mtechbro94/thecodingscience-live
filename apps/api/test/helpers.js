@@ -109,7 +109,7 @@ export async function signIn(role, email) {
 /** Truncate everything the dashboard tests touch. */
 export async function resetAll() {
   await db.raw(`TRUNCATE users, media, courses, career_tracks, combo_programs, coupons, orders, unclaimed_payments, blogs,
-    content_blocks, settings, success_stories, internships, trainer_positions, internship_applications, trainer_applications,
+    content_blocks, settings, translations, success_stories, internships, trainer_positions, internship_applications, trainer_applications,
     contact_messages, newsletter_subscribers, notifications, rate_limits, sessions, audit_log RESTART IDENTITY CASCADE`);
   mailer.sent.length = 0;
 }

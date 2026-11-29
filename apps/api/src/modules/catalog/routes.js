@@ -7,6 +7,7 @@ import { cache, handle } from '../../lib/http.js';
 import { paginate, sortSpec } from '../../lib/paginate.js';
 import { renderMarkdown } from '../../lib/markdown.js';
 import { catalogRepo } from './repo.js';
+import { reqLocale, translate, translateOne } from '../../lib/translate.js';
 
 const slugParam = z.object({ slug: z.string().regex(/^[a-z0-9-]{1,100}$/) });
 const courseList = listQuery.extend({
@@ -22,10 +23,12 @@ export function catalogRoutes({ db }) {
   const r = Router();
   const repo = catalogRepo(db);
 
-  r.get('/courses', cache(300), validate('query', courseList), handle(async (_req, res) => {
+  r.get('/courses', cache(300), validate('query', courseList), handle(async (req, res) => {
     const f = res.locals.query;
     const [col, dir] = sortSpec(f.sort, { price: 'c.price_paise', title: 'c.title', newest: 'c.created_at' }, ['c.featured', 'desc']);
-    return paginate(repo.coursesQuery(f), f, (q) => repo.courseCard(q).orderBy([{ column: col, order: dir }, { column: 'c.id', order: 'desc' }]));
+    const page = await paginate(repo.coursesQuery(f), f, (q) => repo.courseCard(q).orderBy([{ column: col, order: dir }, { column: 'c.id', order: 'desc' }]));
+    await translate(db, 'course', page.data, reqLocale(req));
+    return page;
   }));
 
   // Legacy /course/:id → slug, used by the web app's 301 redirects.
@@ -35,8 +38,8 @@ export function catalogRoutes({ db }) {
     return { data: { slug: row.slug } };
   }));
 
-  r.get('/courses/:slug', cache(300), validate('params', slugParam), handle(async (_req, res) => {
-    const course = await repo.courseBySlug(res.locals.params.slug);
+  r.get('/courses/:slug', cache(300), validate('params', slugParam), handle(async (req, res) => {
+    const course = await translateOne(db, 'course', await repo.courseBySlug(res.locals.params.slug), reqLocale(req));
     if (!course) throw notFound('Course');
     const [modules, trainer] = await Promise.all([repo.modules(course.id), course.trainer_id ? repo.trainer(course.trainer_id) : null]);
     const { description_md: md, trainer_id: _t, ...rest } = course;
@@ -50,20 +53,22 @@ export function catalogRoutes({ db }) {
       q.select('r.id', 'r.rating', 'r.body', 'r.created_at', 'u.name as author').orderBy('r.created_at', 'desc'));
   }));
 
-  r.get('/tracks', cache(300), handle(async () => ({
-    data: await repo.trackCard(repo.tracksQuery()).orderBy([{ column: 't.sort_order' }, { column: 't.id' }]),
+  r.get('/tracks', cache(300), handle(async (req) => ({
+    data: await translate(db, 'track', await repo.trackCard(repo.tracksQuery()).orderBy([{ column: 't.sort_order' }, { column: 't.id' }]), reqLocale(req)),
   })));
 
-  r.get('/tracks/:slug', cache(300), validate('params', slugParam), handle(async (_req, res) => {
-    const track = await repo.trackBySlug(res.locals.params.slug);
+  r.get('/tracks/:slug', cache(300), validate('params', slugParam), handle(async (req, res) => {
+    const locale = reqLocale(req);
+    const track = await translateOne(db, 'track', await repo.trackBySlug(res.locals.params.slug), locale);
     if (!track) throw notFound('Career track');
     const { search: _s, cover_media_id: _c, ...rest } = track;
-    return { data: { ...rest, courses: await repo.trackCourses(track.id) } };
+    return { data: { ...rest, courses: await translate(db, 'course', await repo.trackCourses(track.id), locale) } };
   }));
 
-  r.get('/combos', cache(300), handle(async () => {
-    const combos = await repo.combos();
-    const courses = combos.length ? await repo.comboCourses(combos.map((c) => c.id)) : [];
+  r.get('/combos', cache(300), handle(async (req) => {
+    const locale = reqLocale(req);
+    const combos = await translate(db, 'combo', await repo.combos(), locale);
+    const courses = combos.length ? await translate(db, 'course', await repo.comboCourses(combos.map((c) => c.id)), locale) : [];
     return {
       data: combos.map((c) => ({ ...c, courses: courses.filter((x) => x.program_id === c.id).map(({ program_id: _p, ...x }) => x) })),
     };

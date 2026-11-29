@@ -3,7 +3,7 @@ import { z } from 'zod';
 import {
   adminUserCreateSchema, adminUserUpdateSchema, applicationPatchSchema, contentPutSchema, enrollmentGrantSchema,
   enrollmentPatchSchema, idParam, listQuery, messagePatchSchema, paymentDecisionSchema, reviewPatchSchema,
-  settingsPutSchema, unclaimedPaymentSchema,
+  settingsPutSchema, unclaimedPaymentSchema, translationParams, translationPutSchema, TRANSLATABLE,
   APPLICATION_STATUSES, ENROLLMENT_STATUSES, LOCALES, MESSAGE_STATUSES, ORDER_STATUSES, PAYMENT_METHODS,
   PAYMENT_STATUSES, REVIEW_STATUSES, ROLES, USER_STATUSES,
 } from '@tcs/shared';
@@ -360,6 +360,37 @@ export function adminRoutes(deps) {
 
   // ---------- CMS content + settings ----------
   const pageParam = z.object({ page: z.string().regex(/^[a-z0-9-]{1,50}$/) });
+
+  // Hindi (and later other) versions of catalog content; public reads fall back to English per field.
+  const TRANSLATION_TABLE = /** @type {const} */ ({
+    course: 'courses', track: 'career_tracks', combo: 'combo_programs', blog: 'blogs',
+    story: 'success_stories', internship: 'internships', position: 'trainer_positions',
+  });
+  r.get('/admin/translations/:type/:id', validate('params', translationParams), validate('query', z.object({ locale: z.enum(['hi']).default('hi') })), handle(async (_req, res) => {
+    const { type, id } = res.locals.params;
+    const rows = await db('translations').where({ entity_type: type, entity_id: id, locale: res.locals.query.locale }).select('field', 'value');
+    return { data: { fields: TRANSLATABLE[/** @type {keyof typeof TRANSLATABLE} */ (type)], values: Object.fromEntries(rows.map((t) => [t.field, t.value])) } };
+  }));
+  r.put('/admin/translations/:type/:id', validate('params', translationParams), validate('body', translationPutSchema), handle(async (_req, res) => {
+    const { type, id } = res.locals.params;
+    const t = /** @type {keyof typeof TRANSLATABLE} */ (type);
+    const { locale, fields } = res.locals.body;
+    /** @type {readonly string[]} */
+    const allowed = TRANSLATABLE[t];
+    const bad = Object.keys(fields).filter((f) => !allowed.includes(f));
+    if (bad.length) throw new AppError('validation_failed', 'Some fields cannot be translated', Object.fromEntries(bad.map((f) => [`fields.${f}`, ['Not a translatable field']])));
+    if (!(await db(TRANSLATION_TABLE[t]).where({ id }).first('id'))) throw notFound('Item');
+    await db.transaction(async (trx) => {
+      for (const [field, value] of Object.entries(fields)) {
+        const key = { entity_type: t, entity_id: id, field, locale };
+        if (value.trim() === '') await trx('translations').where(key).del();
+        else await trx('translations').insert({ ...key, value }).onConflict(['entity_type', 'entity_id', 'field', 'locale']).merge({ value });
+      }
+    });
+    await log(res, 'translation.update', TRANSLATION_TABLE[t], id, { locale, fields: Object.keys(fields) });
+    const rows = await db('translations').where({ entity_type: t, entity_id: id, locale }).select('field', 'value');
+    return { data: { fields: allowed, values: Object.fromEntries(rows.map((x) => [x.field, x.value])) } };
+  }));
 
   r.get('/admin/content/:page', validate('params', pageParam), validate('query', z.object({ locale: z.enum(LOCALES).default('en') })), handle(async (_req, res) => {
     const rows = await db('content_blocks').where({ page: res.locals.params.page, locale: res.locals.query.locale }).select('key', 'value', 'updated_at');

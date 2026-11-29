@@ -4,6 +4,10 @@ import {
 import { StatusBadge } from '~/components/dash';
 import { formatDate, formatINR, levelLabel } from '~/lib/format';
 import { CourseListEditor, UserAccess } from './editors.jsx';
+import { TranslationEditor } from './TranslationEditor.jsx';
+
+/** @param {import('@tcs/shared').TranslatableType} type */
+const hindi = (type) => (/** @type {any} */ row) => <TranslationEditor key={`hi-${row.id}`} type={type} id={row.id} source={row} card={false} />;
 
 const yesNo = (/** @type {boolean} */ v) => (v ? 'Yes' : 'No');
 const levels = /** @type {[string, string][]} */ (COURSE_LEVELS.map((l) => [l, levelLabel(l)]));
@@ -76,7 +80,7 @@ export const RESOURCES = {
       { name: 'isFeatured', label: 'Feature on the home page', type: 'checkbox' },
       { name: 'sortOrder', label: 'Sort order', type: 'number' },
     ],
-    extra: (row, reload) => <CourseListEditor key={row.id} api="/admin/tracks" id={row.id} courses={row.courses} withRequired onSaved={reload} />,
+    extra: (row, reload) => <div className="space-y-6"><CourseListEditor key={row.id} api="/admin/tracks" id={row.id} courses={row.courses} withRequired onSaved={reload} />{hindi('track')(row)}</div>,
   },
   combos: {
     title: 'Combo programs', singular: 'combo', subtitle: 'Discounted course bundles.', api: '/admin/combos', wide: true,
@@ -97,7 +101,7 @@ export const RESOURCES = {
       { name: 'status', label: 'Status', type: 'select', options: [...PUBLISH_STATUSES], required: true },
       { name: 'sortOrder', label: 'Sort order', type: 'number' },
     ],
-    extra: (row, reload) => <CourseListEditor key={row.id} api="/admin/combos" id={row.id} courses={row.courses} onSaved={reload} />,
+    extra: (row, reload) => <div className="space-y-6"><CourseListEditor key={row.id} api="/admin/combos" id={row.id} courses={row.courses} onSaved={reload} />{hindi('combo')(row)}</div>,
   },
   blog: {
     title: 'Blog', singular: 'post', subtitle: 'Publish posts, including trainer posts sent for review.', api: '/admin/blogs', wide: true,
@@ -116,6 +120,7 @@ export const RESOURCES = {
       { name: 'contentMd', label: 'Post (Markdown)', type: 'markdown', from: 'content_md' },
       { name: 'status', label: 'Status', type: 'select', options: [...BLOG_STATUSES], required: true },
     ],
+    extra: hindi('blog'),
   },
   coupons: {
     title: 'Coupons', singular: 'coupon', subtitle: 'Discount codes applied at checkout.', api: '/admin/coupons',
@@ -157,6 +162,7 @@ export const RESOURCES = {
       { name: 'externalFormUrl', label: 'External form link', type: 'url', nullable: true, hint: 'Optional. Leave empty to use the built-in application form.' },
       { name: 'isActive', label: 'Active', type: 'checkbox' },
     ],
+    extra: hindi('internship'),
   },
   positions: {
     title: 'Trainer openings', singular: 'opening', subtitle: 'Shown on the careers page.', api: '/admin/positions',
@@ -177,6 +183,7 @@ export const RESOURCES = {
       { name: 'applicationUrl', label: 'External application link', type: 'url', nullable: true },
       { name: 'isActive', label: 'Active', type: 'checkbox' },
     ],
+    extra: hindi('position'),
   },
   stories: {
     title: 'Success stories', singular: 'story', subtitle: 'Testimonials on the home page.', api: '/admin/stories',
@@ -196,5 +203,6 @@ export const RESOURCES = {
       { name: 'isActive', label: 'Show on the site', type: 'checkbox' },
       { name: 'sortOrder', label: 'Sort order', type: 'number' },
     ],
+    extra: hindi('story'),
   },
 };

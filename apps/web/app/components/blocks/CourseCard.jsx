@@ -1,16 +1,18 @@
 import { Link } from 'react-router';
 import { Badge } from '~/components/ui';
-import { formatINR, levelLabel } from '~/lib/format';
+import { formatINR } from '~/lib/format';
+import { useI18n } from '~/i18n';
 import { Cover } from './Cover.jsx';
 
 /** @param {{ course: any }} props */
 export function CourseCard({ course }) {
+  const { t, lp } = useI18n();
   return (
-    <Link to={`/courses/${course.slug}`} className="group flex flex-col overflow-hidden rounded-card bg-white shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-lg dark:bg-slate-900 dark:ring-slate-800">
+    <Link to={lp(`/courses/${course.slug}`)} className="group flex flex-col overflow-hidden rounded-card bg-white shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-lg dark:bg-slate-900 dark:ring-slate-800">
       <Cover src={course.cover_url} title={course.title} />
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap gap-2">
-          <Badge tone="neutral">{levelLabel(course.level)}</Badge>
+          <Badge tone="neutral">{t(`level.${course.level}`)}</Badge>
           {course.duration && <Badge tone="neutral">{course.duration}</Badge>}
         </div>
         <h3 className="mt-3 text-lg font-bold group-hover:text-brand-600">{course.title}</h3>

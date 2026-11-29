@@ -1,23 +1,33 @@
 import { index, layout, prefix, route } from '@react-router/dev/routes';
 
+/** Public pages, built once per locale. English ids are the defaults; Hindi ones get a "hi-" prefix. @param {string} id */
+function publicRoutes(id) {
+  const o = (/** @type {string} */ name) => (id ? { id: `${id}${name}` } : {});
+  return [
+    index('routes/public/home.jsx', o('home')),
+    route('courses', 'routes/public/courses.jsx', o('courses')),
+    route('courses/:slug', 'routes/public/course-detail.jsx', o('course')),
+    route('career-tracks/:slug', 'routes/public/track-detail.jsx', o('track')),
+    route('programs', 'routes/public/programs.jsx', o('programs')),
+    route('blog', 'routes/public/blog.jsx', o('blog')),
+    route('blog/:slug', 'routes/public/blog-post.jsx', o('blog-post')),
+    route('internships', 'routes/public/internships.jsx', o('internships')),
+    route('careers', 'routes/public/careers.jsx', o('careers')),
+    route('about', 'routes/public/about.jsx', o('about')),
+    route('contact', 'routes/public/contact.jsx', o('contact')),
+    route('search', 'routes/public/search.jsx', o('search')),
+  ];
+}
+
 /**
  * Route config (architecture §4). Public pages, checkout and dashboards are filled in phase by phase;
  * legacy Flask URLs get 301s in routes/legacy-redirects.jsx.
  */
 export default [
   layout('components/layout/SiteLayout.jsx', [
-    index('routes/public/home.jsx'),
-    route('courses', 'routes/public/courses.jsx'),
-    route('courses/:slug', 'routes/public/course-detail.jsx'),
-    route('career-tracks/:slug', 'routes/public/track-detail.jsx'),
-    route('programs', 'routes/public/programs.jsx'),
-    route('blog', 'routes/public/blog.jsx'),
-    route('blog/:slug', 'routes/public/blog-post.jsx'),
-    route('internships', 'routes/public/internships.jsx'),
-    route('careers', 'routes/public/careers.jsx'),
-    route('about', 'routes/public/about.jsx'),
-    route('contact', 'routes/public/contact.jsx'),
-    route('search', 'routes/public/search.jsx'),
+    ...publicRoutes(''),
+    // Hindi versions of every public page (same files, ids prefixed so they stay unique).
+    ...prefix('hi', publicRoutes('hi-')),
     route('newsletter/confirm', 'routes/public/newsletter-confirm.jsx'),
   ]),
 

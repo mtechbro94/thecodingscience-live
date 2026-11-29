@@ -1,0 +1,74 @@
+import { createInstance } from 'i18next';
+import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router';
+import en from './en.js';
+import hi from './hi.js';
+
+/**
+ * Public-site i18n (architecture §4): English has no prefix, Hindi lives under /hi/…
+ * One i18next instance per locale, created synchronously so SSR and hydration render the same text.
+ */
+
+/** @typedef {'en' | 'hi'} Locale */
+
+/** Paths that have a Hindi version. Dashboards, checkout and auth stay unprefixed. */
+const PUBLIC = ['/courses', '/career-tracks', '/programs', '/blog', '/internships', '/careers', '/about', '/contact', '/search'];
+
+/** @param {string} pathname @returns {Locale} */
+export const localeFromPath = (pathname) => (pathname === '/hi' || pathname.startsWith('/hi/') ? 'hi' : 'en');
+
+/** Drop a leading /hi. @param {string} pathname */
+export const stripLocale = (pathname) => (localeFromPath(pathname) === 'hi' ? pathname.slice(3) || '/' : pathname);
+
+/** @param {string} path */
+const isPublic = (path) => {
+  const p = path.split(/[?#]/)[0];
+  return p === '/' || PUBLIC.some((x) => p === x || p.startsWith(`${x}/`));
+};
+
+/** Prefix a public path for the locale; other paths (checkout, login, query-only links) pass through. @param {Locale} locale @param {string} path */
+export function localePath(locale, path) {
+  if (locale === 'en' || !path.startsWith('/') || !isPublic(path)) return path;
+  return path === '/' ? '/hi' : `/hi${path}`;
+}
+
+/** The same page in the other language, keeping the query string. @param {string} pathname @param {string} search */
+export function alternatePath(pathname, search = '') {
+  const base = stripLocale(pathname);
+  return (localeFromPath(pathname) === 'hi' ? base : localePath('hi', base)) + search;
+}
+
+/** @type {Partial<Record<Locale, import('i18next').i18n>>} */
+const instances = {};
+
+/** @param {Locale} locale */
+export function i18nFor(locale) {
+  let inst = instances[locale];
+  if (!inst) {
+    inst = createInstance();
+    void inst.init({
+      lng: locale, fallbackLng: 'en', initAsync: false, interpolation: { escapeValue: false },
+      resources: { en: { translation: en }, hi: { translation: hi } },
+    });
+    instances[locale] = inst;
+  }
+  return inst;
+}
+
+/** Translate outside React (meta functions). @param {Locale} locale */
+export const tFor = (locale) => i18nFor(locale).t;
+
+/** Locale-aware helpers for public components: t(), the locale and a path prefixer. */
+export function useI18n() {
+  const { pathname } = useLocation();
+  const locale = localeFromPath(pathname);
+  const { t } = useTranslation();
+  return { t, locale, lp: (/** @type {string} */ path) => localePath(locale, path) };
+}
+
+/** Append ?locale=hi to an API path when the page is Hindi. @param {string} path @param {Request | string} from request or pathname */
+export function withLocale(path, from) {
+  const pathname = typeof from === 'string' ? from : new URL(from.url).pathname;
+  if (localeFromPath(pathname) === 'en') return path;
+  return `${path}${path.includes('?') ? '&' : '?'}locale=hi`;
+}

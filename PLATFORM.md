@@ -60,7 +60,8 @@ pnpm typecheck
 | Platform · realtime | Socket.IO relay on the session cookie, rooms per user/role/course, notification bell, live admin queues | ✅ |
 | Platform · email jobs | pg-boss `email` queue with retries, en/hi templates, inline or separate worker (`WORKER=separate`, `pnpm --filter api worker`) | ✅ |
 | Platform · uploads | Presigned uploads to local disk or R2, `media` rows, avatars, covers, story photos, course files, private résumés with signed links | ✅ |
-| Platform · rest | i18n (en/hi) routing, MySQL → Postgres ETL | next |
+| Platform · Hindi | `/hi/…` versions of every public page, i18next UI strings (`apps/web/app/i18n`), hreflang + canonical, `?locale=hi` API overlay from `translations` with English fallback, admin "Hindi version" editors | ✅ |
+| Platform · ETL | MySQL → Postgres data migration script | next |
 
 ## Auth setup notes
 
@@ -70,6 +71,15 @@ pnpm typecheck
 - **Seeded logins (dev only):** admin from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`; trainer `trainer@example.com` / `trainer-demo`.
 - In production the web app reaches the API at `VITE_API_URL` (e.g. `https://api.thecodingscience.com/api/v1`) with
   `COOKIE_DOMAIN=.thecodingscience.com`; in dev Vite proxies `/api` so everything is same-origin.
+
+## Hindi (i18n)
+
+English has no prefix; every public page also exists under `/hi` (registered twice in `app/routes.js`).
+UI text comes from `app/i18n/en.js` and `hi.js` (same keys; a test checks they match) through `useI18n()`,
+which also gives `lp(path)` to keep links in the current language. Loaders wrap API paths in
+`withLocale(path, request)` so the API overlays Hindi fields from the `translations` table, falling back to
+English per field. Admins fill those in from the "Hindi version" panel on courses, tracks, combos, posts,
+internships, positions and stories. Dashboards, checkout and auth pages stay English for now.
 
 ## Uploads
 

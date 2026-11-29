@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router';
 import { COURSE_LEVELS, PUBLISH_STATUSES } from '@tcs/shared';
 import { Card } from '~/components/ui';
 import { DashHeader, DataState, FieldForm, StatusBadge } from '~/components/dash';
+import { TranslationEditor } from '~/features/admin/TranslationEditor';
 import { mutate, useApi } from '~/features/dash/useApi';
 import { CourseWorkspace } from '~/features/dash/CourseWorkspace';
 import { ModulesEditor } from '~/features/admin/editors';
@@ -45,6 +46,7 @@ export default function AdminCourse() {
               ]} />
             </Card>
             <ModulesEditor key={`m-${c.id}`} courseId={c.id} modules={c.modules} onSaved={reload} />
+            <TranslationEditor type="course" id={c.id} source={c} />
           </div>
           <h2 className="mb-3 mt-8 text-lg font-bold">Content</h2>
           <CourseWorkspace base={`/admin/courses/${id}`} course={c} onChange={reload} />

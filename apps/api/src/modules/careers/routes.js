@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { reqLocale, translate } from '../../lib/translate.js';
 import { z } from 'zod';
 import { INTERNSHIP_CATEGORIES, internshipApplicationSchema, trainerApplicationSchema } from '@tcs/shared';
 import { validate } from '../../middleware/validate.js';
@@ -27,16 +28,16 @@ export function careersRoutes({ db, mailer }) {
   }
   const formLimit = limiter(db, 'apply', { windowMs: 60 * 60_000, limit: 5 });
 
-  r.get('/internships', validate('query', z.object({ category: z.enum(INTERNSHIP_CATEGORIES).optional() })), handle(async (_req, res) => {
+  r.get('/internships', validate('query', z.object({ category: z.enum(INTERNSHIP_CATEGORIES).optional() })), handle(async (req, res) => {
     const q = db('internships').where({ is_active: true }).orderBy('created_at', 'desc')
       .select('id', 'title', 'description', 'duration', 'skills', 'category', 'external_form_url');
     if (res.locals.query.category) q.where({ category: res.locals.query.category });
-    return { data: await q };
+    return { data: await translate(db, 'internship', await q, reqLocale(req)) };
   }));
 
-  r.get('/careers/positions', handle(async () => ({
-    data: await db('trainer_positions').where({ is_active: true }).orderBy('created_at', 'desc')
-      .select('id', 'title', 'description', 'expertise_required', 'min_experience', 'location', 'employment_type', 'stipend_info', 'application_url'),
+  r.get('/careers/positions', handle(async (req) => ({
+    data: await translate(db, 'position', await db('trainer_positions').where({ is_active: true }).orderBy('created_at', 'desc')
+      .select('id', 'title', 'description', 'expertise_required', 'min_experience', 'location', 'employment_type', 'stipend_info', 'application_url'), reqLocale(req)),
   })));
 
   r.post('/internships/:id/applications', formLimit, validate('params', idParam), validate('body', internshipApplicationSchema), handle(async (req, res) => {

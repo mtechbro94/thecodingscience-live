@@ -7,6 +7,7 @@ import { limiter } from '../../middleware/rateLimit.js';
 import { cache, handle } from '../../lib/http.js';
 import { hashToken, randomToken } from '../../lib/tokens.js';
 import { publish } from '../../lib/events.js';
+import { reqLocale, translate } from '../../lib/translate.js';
 import { adminAlertEmail, newsletterConfirmEmail } from '../../emails/index.js';
 
 /**
@@ -49,9 +50,9 @@ export function engagementRoutes({ db, mailer }) {
     return { data: { confirmed: n > 0 } };
   }));
 
-  r.get('/stories', cache(600), handle(async () => ({
-    data: await db('success_stories as s').where('s.is_active', true).orderBy([{ column: 's.sort_order' }, { column: 's.id' }])
-      .select('s.id', 's.name', 's.title', 's.body', 's.rating', db.raw('(select url from media m where m.id = s.photo_media_id) as photo_url')),
+  r.get('/stories', cache(600), handle(async (req) => ({
+    data: await translate(db, 'story', await db('success_stories as s').where('s.is_active', true).orderBy([{ column: 's.sort_order' }, { column: 's.id' }])
+      .select('s.id', 's.name', 's.title', 's.body', 's.rating', db.raw('(select url from media m where m.id = s.photo_media_id) as photo_url')), reqLocale(req)),
   })));
 
   // CMS blocks for a page, falling back to English per key.
