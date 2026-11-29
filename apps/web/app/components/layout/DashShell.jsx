@@ -5,6 +5,7 @@ import { api } from '~/lib/api';
 import { Button } from '~/components/ui';
 import { logout } from '~/features/auth/session';
 import { cn } from '~/lib/cn';
+import { closeSocket, useLiveEvent } from '~/features/realtime/socket';
 
 /**
  * Shared shell for the student, trainer and admin areas: sidebar nav + top bar.
@@ -14,6 +15,7 @@ export function DashShell({ user, title, nav }) {
   const navigate = useNavigate();
   const signOut = async () => {
     await logout().catch(() => {});
+    closeSocket();
     navigate('/', { replace: true });
   };
   return (
@@ -50,19 +52,19 @@ export function DashLoading() {
 }
 
 /**
- * Unread count, refreshed on navigation and every minute (live socket push arrives with the realtime phase).
+ * Unread count: refreshed on navigation, bumped live by notification.new over the socket.
  * @param {{ href: string }} props
  */
 function NotificationBell({ href }) {
   const [unread, setUnread] = useState(0);
   const { pathname } = useLocation();
+  const check = () => api('/me/notifications?unread=true&limit=1').then((r) => setUnread(r?.meta?.unread ?? 0)).catch(() => {});
   useEffect(() => {
-    let alive = true;
-    const check = () => api('/me/notifications?unread=true&limit=1').then((r) => alive && setUnread(r?.meta?.unread ?? 0)).catch(() => {});
     void check();
-    const t = setInterval(check, 60_000);
-    return () => { alive = false; clearInterval(t); };
+    const t = setInterval(check, 5 * 60_000); // fallback if the socket is down
+    return () => clearInterval(t);
   }, [pathname]);
+  useLiveEvent('notification.new', () => setUnread((n) => n + 1));
   return (
     <Link to={href} className="relative grid size-9 place-items-center rounded-full text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
       aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}>

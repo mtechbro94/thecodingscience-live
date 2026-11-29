@@ -5,6 +5,7 @@ import { Alert, Button, Card, Input } from '~/components/ui';
 import { useApiForm } from '~/features/auth/useApiForm';
 import { api } from '~/lib/api';
 import { formatINR } from '~/lib/format';
+import { useLiveEvent } from '~/features/realtime/socket';
 
 /** @param {{ params: { id: string } }} args */
 export async function clientLoader({ params }) {
@@ -15,6 +16,7 @@ export default function UpiPayment() {
   const order = useLoaderData();
   const navigate = useNavigate();
   const [submitted, setSubmitted] = useState(order.payment?.status === 'submitted');
+  useLiveEvent('payment.verified', (p) => { if (p.orderId === order.id) navigate(`/checkout/orders/${order.id}/success`); });
   const [copied, setCopied] = useState(false);
   const { form, onSubmit, formError, fieldError, submitting } = useApiForm(upiSubmitSchema, async (values) => {
     const res = await api(`/checkout/orders/${order.id}/upi`, { body: values });

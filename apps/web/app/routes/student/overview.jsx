@@ -3,10 +3,12 @@ import { Button, Card } from '~/components/ui';
 import { DashHeader, DataState, Progress, StatusBadge } from '~/components/dash';
 import { useApi } from '~/features/dash/useApi';
 import { formatDate, formatINR } from '~/lib/format';
+import { useLiveEvent } from '~/features/realtime/socket';
 
 /** Student home: enrolled courses with progress, latest announcements, recent orders. */
 export default function StudentOverview() {
   const { data, loading, error, reload } = useApi('/me/dashboard');
+  useLiveEvent(['enrollment.activated', 'course.announcement', 'payment.verified'], () => { void reload(); });
   /** @type {any} */
   const d = data;
   return (

@@ -3,22 +3,24 @@ import { Link, useLoaderData, useLocation, useRevalidator } from 'react-router';
 import { Alert, Button, Card } from '~/components/ui';
 import { api } from '~/lib/api';
 import { formatINR } from '~/lib/format';
+import { useLiveEvent } from '~/features/realtime/socket';
 
 /** @param {{ params: { id: string } }} args */
 export async function clientLoader({ params }) {
   return (await api(`/checkout/orders/${params.id}`)).data;
 }
 
-/** Success and failure pages for an order. Polls until the order is paid (live socket updates come later). */
+/** Success and failure pages for an order. Updates live on payment.verified, with a slow poll as fallback. */
 export default function OrderResult() {
   const order = useLoaderData();
   const failed = useLocation().pathname.endsWith('/failed');
   const { revalidate } = useRevalidator();
   const waiting = order.status === 'pending' && !failed;
 
+  useLiveEvent('payment.verified', (p) => { if (p.orderId === order.id) revalidate(); });
   useEffect(() => {
     if (!waiting) return;
-    const t = setInterval(revalidate, 5000);
+    const t = setInterval(revalidate, 15000); // fallback when the socket is unavailable
     return () => clearInterval(t);
   }, [waiting, revalidate]);
 

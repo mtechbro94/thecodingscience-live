@@ -9,6 +9,7 @@ import { useApiForm } from '~/features/auth/useApiForm';
 import { embedUrl } from '~/lib/embed';
 import { formatDate } from '~/lib/format';
 import { cn } from '~/lib/cn';
+import { useLiveEvent } from '~/features/realtime/socket';
 
 /** Student course space: recording player, curriculum, resources, announcements, review. */
 export default function StudentCourse() {
@@ -19,6 +20,7 @@ export default function StudentCourse() {
   const [current, setCurrent] = useState(/** @type {number | null} */ (null));
   const [completed, setCompleted] = useState(/** @type {number[]} */ ([]));
   const [tab, setTab] = useState('curriculum');
+  useLiveEvent(['course.recording.added', 'course.announcement'], (p) => { if (String(p.courseId) === id) void reload(); });
 
   useEffect(() => {
     if (!c) return;

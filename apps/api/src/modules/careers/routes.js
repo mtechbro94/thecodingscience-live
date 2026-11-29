@@ -5,6 +5,7 @@ import { validate } from '../../middleware/validate.js';
 import { notFound } from '../../middleware/errors.js';
 import { limiter } from '../../middleware/rateLimit.js';
 import { handle } from '../../lib/http.js';
+import { publish } from '../../lib/events.js';
 
 const idParam = z.object({ id: z.coerce.number().int().positive() });
 const blankToNull = (/** @type {unknown} */ v) => (v === '' || v === undefined ? null : v);
@@ -35,6 +36,7 @@ export function careersRoutes({ db }) {
       name: b.name, email: b.email, phone: blankToNull(b.phone), college: blankToNull(b.college), year: blankToNull(b.year),
       skills: blankToNull(b.skills), github: blankToNull(b.github), linkedin: blankToNull(b.linkedin), cover_letter: blankToNull(b.coverLetter),
     }).returning('id');
+    publish('application.new', ['role:admin'], { kind: 'internship', id: row.id, name: b.name });
     res.status(201);
     return { data: { id: row.id, message: 'Application received. We will get back to you by email.' } };
   }));
@@ -48,6 +50,7 @@ export function careersRoutes({ db }) {
       experience_years: b.experienceYears ?? null, education: blankToNull(b.education), expertise: blankToNull(b.expertise),
       portfolio_url: blankToNull(b.portfolioUrl),
     }).returning('id');
+    publish('application.new', ['role:admin'], { kind: 'trainer', id: row.id, name: b.name });
     res.status(201);
     return { data: { id: row.id, message: 'Thanks for applying. Our team will review your profile.' } };
   }));

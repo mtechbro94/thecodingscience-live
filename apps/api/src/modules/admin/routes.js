@@ -15,7 +15,7 @@ import { paginate, sortSpec } from '../../lib/paginate.js';
 import { audit } from '../../lib/audit.js';
 import { hashPassword } from '../../lib/passwords.js';
 import { destroyUserSessions } from '../../lib/session.js';
-import { notify } from '../../lib/events.js';
+import { notify, publish } from '../../lib/events.js';
 import { checkoutService } from '../checkout/service.js';
 import { adminCatalogRoutes } from './catalog.js';
 
@@ -274,6 +274,7 @@ export function adminRoutes(deps) {
       .onConflict(['user_id', 'course_id']).merge({ status: 'active' }).returning(['id', 'status', 'source', 'enrolled_at']);
     await log(res, 'enrollments.grant', 'enrollments', row.id, { userId, courseId });
     await notify(db, [userId], 'enrollment.activated', { courseId, courseTitle: course.title });
+    publish('enrollment.activated', [`user:${userId}`], { userId, courseIds: [courseId] });
     res.status(201);
     return { data: row };
   }));

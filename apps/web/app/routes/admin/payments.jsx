@@ -4,6 +4,7 @@ import { Alert, Button, Card } from '~/components/ui';
 import { DashHeader, DataState, DataTable, FieldForm, Pager, Tabs } from '~/components/dash';
 import { mutate, qs, useApi } from '~/features/dash/useApi';
 import { formatDate, formatINR } from '~/lib/format';
+import { useLiveEvent } from '~/features/realtime/socket';
 
 /** UPI verification queue + bank statement entries (auto-matched against submitted UTRs). */
 export default function AdminPayments() {
@@ -25,6 +26,7 @@ export default function AdminPayments() {
     }
   }
 
+  useLiveEvent(['upi.submitted', 'payment.verified'], () => { void queue.reload(); });
   /** @type {any[]} */
   const rows = /** @type {any} */ (queue.data) ?? [];
   /** @type {any[]} */

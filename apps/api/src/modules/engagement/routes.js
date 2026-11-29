@@ -6,6 +6,7 @@ import { validate } from '../../middleware/validate.js';
 import { limiter } from '../../middleware/rateLimit.js';
 import { cache, handle } from '../../lib/http.js';
 import { hashToken, randomToken } from '../../lib/tokens.js';
+import { publish } from '../../lib/events.js';
 
 /**
  * Contact form, newsletter (double opt-in), success stories, CMS content blocks.
@@ -17,7 +18,8 @@ export function engagementRoutes({ db, mailer }) {
 
   r.post('/contact', formLimit, validate('body', contactSchema), handle(async (_req, res) => {
     const b = res.locals.body;
-    await db('contact_messages').insert({ name: b.name, email: b.email, phone: b.phone || null, subject: b.subject || null, message: b.message });
+    const [msg] = await db('contact_messages').insert({ name: b.name, email: b.email, phone: b.phone || null, subject: b.subject || null, message: b.message }).returning(['id']);
+    publish('message.new', ['role:admin'], { id: msg.id, name: b.name, subject: b.subject || null });
     res.status(201);
     return { data: { message: "Thanks for reaching out. We'll reply within one working day." } };
   }));

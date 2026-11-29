@@ -4,6 +4,7 @@ import { env } from '../../config/env.js';
 import { AppError, notFound } from '../../middleware/errors.js';
 import { audit } from '../../lib/audit.js';
 import { logger } from '../../lib/logger.js';
+import { publish } from '../../lib/events.js';
 
 /** @typedef {import('@tcs/shared').OrderItemType} ItemType */
 
@@ -110,6 +111,8 @@ export function checkoutService({ db, razorpay, mailer }) {
       return { order, item };
     });
     if (!result) return false;
+    publish('payment.verified', [`user:${result.order.user_id}`, 'role:admin'], { orderId, status: 'paid' });
+    publish('enrollment.activated', [`user:${result.order.user_id}`], { userId: result.order.user_id, courseIds: result.item.courseIds, orderId });
     // After commit: receipt email (best-effort; moves onto the job queue in the platform phase).
     const user = await db('users').where({ id: result.order.user_id }).first('email', 'name');
     mailer.send({
@@ -215,6 +218,7 @@ export function checkoutService({ db, razorpay, mailer }) {
         await fulfill(orderId, { paymentId: payment.id, status: 'verified' });
         return { status: 'paid' };
       }
+      publish('upi.submitted', ['role:admin'], { orderId, paymentId: payment.id, utr, amountPaise: payment.amount_paise });
       return { status: 'submitted' };
     },
 

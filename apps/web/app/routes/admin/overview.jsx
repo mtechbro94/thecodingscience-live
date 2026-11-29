@@ -3,10 +3,12 @@ import { Card } from '~/components/ui';
 import { DashHeader, DataState, Stat } from '~/components/dash';
 import { useApi } from '~/features/dash/useApi';
 import { formatDate, formatINR } from '~/lib/format';
+import { useLiveEvent } from '~/features/realtime/socket';
 
 /** Admin home: KPIs, 30-day revenue, work queues, top courses. */
 export default function AdminOverview() {
   const { data, loading, error, reload } = useApi('/admin/stats');
+  useLiveEvent(['upi.submitted', 'payment.verified', 'message.new', 'application.new', 'review.pending', 'blog.review'], () => { void reload(); });
   /** @type {any} */
   const d = data;
   return (
