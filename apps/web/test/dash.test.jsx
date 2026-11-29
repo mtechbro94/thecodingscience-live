@@ -1,0 +1,62 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+afterEach(cleanup);
+import { FieldForm, StatusBadge } from '~/components/dash';
+import { ApiRequestError } from '~/lib/api';
+import { embedUrl } from '~/lib/embed';
+import { describeNotification } from '~/routes/shared/notifications.jsx';
+
+describe('FieldForm', () => {
+  const fields = /** @type {import('~/components/dash/FieldForm').Field[]} */ ([
+    { name: 'title', label: 'Title' },
+    { name: 'pricePaise', label: 'Price', type: 'money' },
+    { name: 'outcomes', label: 'Outcomes', type: 'list' },
+    { name: 'featured', label: 'Featured', type: 'checkbox' },
+  ]);
+
+  it('converts rupees to paise and lines to arrays, leaving empty fields to API defaults on create', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(<FieldForm fields={fields} onSubmit={onSubmit} />);
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'ML' } });
+    fireEvent.change(screen.getByLabelText(/Price/), { target: { value: '4499.10' } });
+    fireEvent.change(screen.getByLabelText('Outcomes'), { target: { value: 'SQL\n\n Python ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).toEqual({ title: 'ML', pricePaise: 449910, outcomes: ['SQL', 'Python'], featured: false });
+  });
+
+  it('sends only changed fields when editing and shows API field errors', async () => {
+    const onSubmit = vi.fn().mockRejectedValue(new ApiRequestError(422, { code: 'validation_failed', message: 'Some fields are invalid', fields: { title: ['Too short'] } }));
+    render(<FieldForm fields={fields} row={{ title: 'Old', price_paise: 100000, outcomes: ['A'], featured: true }} onSubmit={onSubmit} />);
+    expect(/** @type {HTMLInputElement} */ (screen.getByLabelText(/Price/)).value).toBe('1000');
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'X' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText('Too short');
+    expect(onSubmit.mock.calls[0][0]).toEqual({ title: 'X' });
+    expect(screen.getByLabelText('Title').getAttribute('aria-invalid')).toBe('true');
+  });
+});
+
+describe('dashboard helpers', () => {
+  it('embeds YouTube, Vimeo and Drive links, and leaves others as links', () => {
+    expect(embedUrl('https://youtu.be/abc123')).toBe('https://www.youtube-nocookie.com/embed/abc123');
+    expect(embedUrl('https://www.youtube.com/watch?v=abc123&t=4')).toBe('https://www.youtube-nocookie.com/embed/abc123');
+    expect(embedUrl('https://vimeo.com/76979871')).toBe('https://player.vimeo.com/video/76979871');
+    expect(embedUrl('https://drive.google.com/file/d/XYZ/view')).toBe('https://drive.google.com/file/d/XYZ/preview');
+    expect(embedUrl('https://zoom.us/rec/share/abc')).toBeNull();
+    expect(embedUrl('not a url')).toBeNull();
+  });
+
+  it('describes notifications with a link', () => {
+    expect(describeNotification({ type: 'payment.rejected', payload: { orderId: 4, note: 'Wrong UTR' } }))
+      .toEqual({ text: expect.stringContaining('Wrong UTR'), to: '/checkout/orders/4/upi' });
+    expect(describeNotification({ type: 'course.recording', payload: { courseId: 2, courseTitle: 'Python', title: 'Loops' } }).to).toBe('/dashboard/courses/2');
+  });
+
+  it('colours statuses', () => {
+    render(<><StatusBadge status="paid" /><StatusBadge status="submitted" /></>);
+    expect(screen.getByText('paid').className).toContain('emerald');
+    expect(screen.getByText('submitted').className).toContain('amber');
+  });
+});

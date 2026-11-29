@@ -63,6 +63,10 @@ export function meRoutes({ db }) {
     };
   }));
 
+  r.get('/me/profile', requireAuth, handle(async (_req, res) => ({
+    data: await db('users').where({ id: res.locals.user.id }).first('id', 'email', 'name', 'phone', 'role', 'locale'),
+  })));
+
   r.patch('/me/profile', requireAuth, validate('body', profileSchema), handle(async (_req, res) => {
     const b = res.locals.body;
     /** @type {Record<string, unknown>} */

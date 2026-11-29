@@ -40,9 +40,35 @@ export default [
   ]),
 
   // Client-rendered dashboards, each behind a role guard.
-  ...prefix('dashboard', [layout('routes/dashboard/student-layout.jsx', [index('routes/dashboard/welcome.jsx', { id: 'student-home' })])]),
-  ...prefix('trainer', [layout('routes/dashboard/trainer-layout.jsx', [index('routes/dashboard/welcome.jsx', { id: 'trainer-home' })])]),
-  ...prefix('admin', [layout('routes/dashboard/admin-layout.jsx', [index('routes/dashboard/welcome.jsx', { id: 'admin-home' })])]),
+  ...prefix('dashboard', [layout('routes/dashboard/student-layout.jsx', [
+    index('routes/student/overview.jsx'),
+    route('courses/:id', 'routes/student/course.jsx'),
+    route('orders', 'routes/student/orders.jsx'),
+    route('notifications', 'routes/shared/notifications.jsx', { id: 'student-notifications' }),
+    route('profile', 'routes/shared/profile.jsx', { id: 'student-profile' }),
+  ])]),
+  ...prefix('trainer', [layout('routes/dashboard/trainer-layout.jsx', [
+    index('routes/trainer/overview.jsx'),
+    route('courses/:id', 'routes/trainer/course.jsx'),
+    route('blog', 'routes/trainer/blogs.jsx'),
+    route('blog/new', 'routes/trainer/blog-edit.jsx', { id: 'trainer-blog-new' }),
+    route('blog/:id', 'routes/trainer/blog-edit.jsx', { id: 'trainer-blog-edit' }),
+    route('notifications', 'routes/shared/notifications.jsx', { id: 'trainer-notifications' }),
+    route('profile', 'routes/shared/profile.jsx', { id: 'trainer-profile' }),
+  ])]),
+  ...prefix('admin', [layout('routes/dashboard/admin-layout.jsx', [
+    index('routes/admin/overview.jsx'),
+    route('payments', 'routes/admin/payments.jsx'),
+    route('orders', 'routes/admin/orders.jsx'),
+    route('courses/:id', 'routes/admin/course.jsx'),
+    ...['users', 'courses', 'tracks', 'combos', 'blog', 'coupons', 'internships', 'positions', 'stories']
+      .map((r) => route(r, 'routes/admin/resource.jsx', { id: `admin-${r}` })),
+    route('inbox', 'routes/admin/inbox.jsx'),
+    route('content', 'routes/admin/content.jsx'),
+    route('settings', 'routes/admin/settings.jsx'),
+    route('audit-log', 'routes/admin/audit.jsx'),
+    route('profile', 'routes/shared/profile.jsx', { id: 'admin-profile' }),
+  ])]),
 
   // Legacy URLs → new paths (permanent redirects keep rankings and shared links working).
   route('course/:id', 'routes/public/legacy-course.jsx', { id: 'legacy-course' }),

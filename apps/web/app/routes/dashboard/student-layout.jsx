@@ -11,7 +11,9 @@ export async function clientLoader({ request }) {
 
 export const HydrateFallback = DashLoading;
 
+const NAV = [{ to: '/dashboard', label: 'My learning', end: true }, { to: '/dashboard/orders', label: 'Orders' }, { to: '/dashboard/notifications', label: 'Notifications' }, { to: '/dashboard/profile', label: 'Profile' }];
+
 export default function StudentLayout() {
   const { user } = useLoaderData();
-  return <DashShell user={user} title="My learning" nav={[{ to: '/dashboard', label: 'Overview', end: true }, { to: '/dashboard/orders', label: 'Orders' }, { to: '/dashboard/profile', label: 'Profile' }]} />;
+  return <DashShell user={user} title="My learning" nav={NAV} />;
 }

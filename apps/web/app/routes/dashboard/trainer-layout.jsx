@@ -11,7 +11,9 @@ export async function clientLoader({ request }) {
 
 export const HydrateFallback = DashLoading;
 
+const NAV = [{ to: '/trainer', label: 'Dashboard', end: true }, { to: '/trainer/blog', label: 'My posts' }, { to: '/trainer/notifications', label: 'Notifications' }, { to: '/trainer/profile', label: 'Profile' }];
+
 export default function TrainerLayout() {
   const { user } = useLoaderData();
-  return <DashShell user={user} title="Trainer" nav={[{ to: '/trainer', label: 'Dashboard', end: true }, { to: '/trainer/blog', label: 'My posts' }, { to: '/trainer/profile', label: 'Profile' }]} />;
+  return <DashShell user={user} title="Trainer" nav={NAV} />;
 }

@@ -1,4 +1,7 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { ROLE_HOME } from '@tcs/shared';
+import { api } from '~/lib/api';
 import { Button } from '~/components/ui';
 import { logout } from '~/features/auth/session';
 import { cn } from '~/lib/cn';
@@ -30,12 +33,13 @@ export function DashShell({ user, title, nav }) {
           ))}
         </nav>
       </aside>
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-end gap-3 border-b border-slate-200 bg-white px-4 sm:px-6 dark:border-slate-800 dark:bg-slate-900">
+          {user.role !== 'admin' && <NotificationBell href={`${ROLE_HOME[user.role]}/notifications`} />}
           <span className="truncate text-sm text-slate-600 dark:text-slate-400">{user.name}</span>
           <Button variant="secondary" size="sm" onClick={signOut}>Sign out</Button>
         </header>
-        <main className="flex-1 p-4 sm:p-6"><Outlet context={{ user }} /></main>
+        <main className="min-w-0 flex-1 p-4 sm:p-6"><Outlet context={{ user }} /></main>
       </div>
     </div>
   );
@@ -43,4 +47,29 @@ export function DashShell({ user, title, nav }) {
 
 export function DashLoading() {
   return <div className="grid min-h-dvh place-items-center text-sm text-slate-500" role="status">Loading…</div>;
+}
+
+/**
+ * Unread count, refreshed on navigation and every minute (live socket push arrives with the realtime phase).
+ * @param {{ href: string }} props
+ */
+function NotificationBell({ href }) {
+  const [unread, setUnread] = useState(0);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    let alive = true;
+    const check = () => api('/me/notifications?unread=true&limit=1').then((r) => alive && setUnread(r?.meta?.unread ?? 0)).catch(() => {});
+    void check();
+    const t = setInterval(check, 60_000);
+    return () => { alive = false; clearInterval(t); };
+  }, [pathname]);
+  return (
+    <Link to={href} className="relative grid size-9 place-items-center rounded-full text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+      aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+      </svg>
+      {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">{unread > 99 ? '99+' : unread}</span>}
+    </Link>
+  );
 }

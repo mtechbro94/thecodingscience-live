@@ -11,7 +11,16 @@ export async function clientLoader({ request }) {
 
 export const HydrateFallback = DashLoading;
 
+const NAV = [
+    { to: '/admin', label: 'Overview', end: true }, { to: '/admin/payments', label: 'Payments' }, { to: '/admin/orders', label: 'Orders' },
+    { to: '/admin/users', label: 'Users' }, { to: '/admin/courses', label: 'Courses' }, { to: '/admin/tracks', label: 'Career tracks' },
+    { to: '/admin/combos', label: 'Combos' }, { to: '/admin/coupons', label: 'Coupons' }, { to: '/admin/blog', label: 'Blog' },
+    { to: '/admin/inbox', label: 'Inbox' }, { to: '/admin/internships', label: 'Internships' }, { to: '/admin/positions', label: 'Trainer openings' },
+    { to: '/admin/stories', label: 'Stories' }, { to: '/admin/content', label: 'Site content' }, { to: '/admin/settings', label: 'Settings' },
+    { to: '/admin/audit-log', label: 'Audit log' },
+  ];
+
 export default function AdminLayout() {
   const { user } = useLoaderData();
-  return <DashShell user={user} title="Admin" nav={[{ to: '/admin', label: 'Overview', end: true }, { to: '/admin/users', label: 'Users' }, { to: '/admin/courses', label: 'Courses' }, { to: '/admin/orders', label: 'Orders' }, { to: '/admin/blog', label: 'Blog' }, { to: '/admin/settings', label: 'Settings' }]} />;
+  return <DashShell user={user} title="Admin" nav={NAV} />;
 }

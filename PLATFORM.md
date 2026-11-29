@@ -56,8 +56,8 @@ pnpm typecheck
 | 3b · Catalog | Courses, tracks, combos, blogs, search, public forms, sitemap, id→slug 301s, all public pages | ✅ |
 | 3c · Checkout | Quote, orders, Razorpay verify + webhook, UPI QR + UTR matching | ✅ |
 | 3d · Dashboards API | Student (`/me/*`), trainer (`/trainer/*`) and admin (`/admin/*`) endpoints, generic admin CRUD, UPI verify queue, CMS + settings, audit log | ✅ |
-| 4 · Frontend | Public pages, auth, checkout, dashboards, admin resource tables | next |
-| Platform | CMS blocks, i18n (en/hi), realtime, uploads, email jobs, MySQL → Postgres ETL | |
+| 4 · Frontend | Public pages, auth, checkout; student course space (player, progress, reviews), trainer course + blog tools, admin overview, UPI queue, orders, generic resource tables with drawer editors, inbox, CMS, settings, audit log | ✅ |
+| Platform | i18n (en/hi) routing, realtime, uploads, email jobs, MySQL → Postgres ETL | next |
 
 ## Auth setup notes
 
