@@ -5,7 +5,7 @@ import { z } from 'zod';
  * the `translations` table. The API overlays them on public reads; missing ones fall back to English.
  */
 export const TRANSLATABLE = /** @type {const} */ ({
-  course: ['title', 'summary', 'description_md', 'duration'],
+  course: ['title', 'summary', 'description_md', 'duration', 'schedule', 'faq_md'],
   track: ['name', 'summary', 'description', 'duration', 'badge'],
   combo: ['name', 'description', 'badge'],
   blog: ['title', 'excerpt', 'content_md'],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyDiscount, can, contactSchema, formatINR, rupeesToPaise, slugify } from '../src/index.js';
+import { applyDiscount, can, contactSchema, formatINR, parseFaq, rupeesToPaise, slugify } from '../src/index.js';
 
 describe('money', () => {
   it('converts rupees (incl. MySQL decimal strings) to integer paise', () => {
@@ -34,5 +34,14 @@ describe('schemas + slug', () => {
   it('slugifies course names', () => {
     expect(slugify('Full Stack Development & DevOps')).toBe('full-stack-development-and-devops');
     expect(slugify('***')).toBe('item');
+  });
+});
+
+describe('parseFaq', () => {
+  it('splits question/answer blocks and drops incomplete ones', () => {
+    expect(parseFaq('Q: Online?\nA: Yes, live.\n\nNo answer here\n\n## Fees?\nPay in two parts.\nOr at once.')).toEqual([
+      { q: 'Online?', a: 'Yes, live.' }, { q: 'Fees?', a: 'Pay in two parts.\nOr at once.' },
+    ]);
+    expect(parseFaq(null)).toEqual([]);
   });
 });

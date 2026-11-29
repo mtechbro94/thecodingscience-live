@@ -116,3 +116,16 @@ From the architecture's "Decisions needed": React Router framework mode · Knex 
 Google-only student login · UPI manual flow kept beside Razorpay · recordings as external links ·
 managed hosting · current indigo brand. No paid service is set up; Razorpay, Google, Resend and R2
 run on env placeholders until keys are provided.
+
+## Course pages, leads and legal pages
+
+- Courses carry outcomes, prerequisites, tools, projects, class mode, schedule, next batch date, seats left,
+  a certificate flag and an FAQ (`faq_md`: question on the first line, answer below, blank line between;
+  `parseFaq()` turns it into the page's FAQ section and FAQPage JSON-LD). Admins edit them on the course page.
+  A past batch date is hidden automatically.
+- "Book a free demo class" posts to `POST /demo-requests`; requests land in the admin inbox as `kind = 'demo'`
+  with the course and preferred time, and alert `ADMIN_ALERT_EMAIL`.
+- `/privacy`, `/terms`, `/refund-policy` (and `/hi/…`) are in `routes/public/legal.jsx`, filled with
+  `company_name`, `support_email`/`contact_email` and `address` from settings. Review the refund windows before launch.
+- The WhatsApp button uses the `whatsapp_number` setting, falling back to `contact_phone`.
+- The home stats strip shows only from 100 active students (`STATS_MIN_STUDENTS` in `home.jsx`).

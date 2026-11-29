@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { contactSchema, LOCALES, newsletterSchema } from '@tcs/shared';
+import { contactSchema, demoRequestSchema, LOCALES, newsletterSchema } from '@tcs/shared';
+import { notFound } from '../../middleware/errors.js';
 import { env } from '../../config/env.js';
 import { validate } from '../../middleware/validate.js';
 import { limiter } from '../../middleware/rateLimit.js';
@@ -27,6 +28,22 @@ export function engagementRoutes({ db, mailer }) {
     }
     res.status(201);
     return { data: { message: "Thanks for reaching out. We'll reply within one working day." } };
+  }));
+
+  r.post('/demo-requests', formLimit, validate('body', demoRequestSchema), handle(async (_req, res) => {
+    const b = res.locals.body;
+    const course = await db('courses').where({ slug: b.courseSlug, status: 'published' }).first('id', 'title');
+    if (!course) throw notFound('Course');
+    const [msg] = await db('contact_messages').insert({
+      kind: 'demo', course_id: course.id, name: b.name, email: b.email, phone: b.phone, preferred_time: b.preferredTime || null,
+      subject: `Free demo class: ${course.title}`, message: b.message || '(no message)',
+    }).returning(['id']);
+    publish('message.new', ['role:admin'], { id: msg.id, name: b.name, subject: `Free demo class: ${course.title}` });
+    if (env.ADMIN_ALERT_EMAIL) {
+      await mailer.send({ to: env.ADMIN_ALERT_EMAIL, ...adminAlertEmail({ title: `Demo class request: ${course.title}`, lines: [b.name, b.email, b.phone, b.preferredTime || 'Any time'], link: `${env.WEB_ORIGIN}/admin/inbox` }) });
+    }
+    res.status(201);
+    return { data: { message: "Thanks! We'll call you within one working day to fix a time for your free demo class." } };
   }));
 
   r.post('/newsletter', formLimit, validate('body', newsletterSchema), handle(async (_req, res) => {
@@ -68,7 +85,7 @@ export function engagementRoutes({ db, mailer }) {
     }));
 
   // Whitelisted site settings the public pages need (contact details, socials).
-  const PUBLIC_SETTINGS = ['contact_email', 'contact_phone', 'support_email', 'address', 'socials'];
+  const PUBLIC_SETTINGS = ['contact_email', 'contact_phone', 'support_email', 'address', 'socials', 'whatsapp_number', 'company_name'];
   r.get('/settings/public', cache(600), handle(async () => {
     const rows = await db('settings').whereIn('key', PUBLIC_SETTINGS);
     return { data: Object.fromEntries(rows.map((row) => [row.key, row.value])) };

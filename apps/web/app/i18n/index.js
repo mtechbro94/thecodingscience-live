@@ -13,7 +13,7 @@ import hi from './hi.js';
 /** @typedef {'en' | 'hi'} Locale */
 
 /** Paths that have a Hindi version. Dashboards, checkout and auth stay unprefixed. */
-const PUBLIC = ['/courses', '/career-tracks', '/programs', '/blog', '/internships', '/careers', '/about', '/contact', '/search'];
+const PUBLIC = ['/courses', '/career-tracks', '/programs', '/blog', '/internships', '/careers', '/about', '/contact', '/search', '/privacy', '/terms', '/refund-policy'];
 
 /** @param {string} pathname @returns {Locale} */
 export const localeFromPath = (pathname) => (pathname === '/hi' || pathname.startsWith('/hi/') ? 'hi' : 'en');

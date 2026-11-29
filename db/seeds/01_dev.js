@@ -32,6 +32,18 @@ export async function seed(knex) {
       .insert({ ...c, description_md: `## About this course\n\n${c.summary}`, status: 'published', trainer_id: trainer.id })
       .onConflict('slug').ignore();
   }
+  // Example course-page details so the richer layout shows in dev; only fills a course that has none yet.
+  await knex('courses').where({ slug: 'python-programming' }).whereRaw('cardinality(outcomes) = 0').update({
+    outcomes: ['Write clean Python from scratch', 'Solve problems with data structures', 'Work with files, APIs and databases', 'Build and share two portfolio projects'],
+    prerequisites: ['Basic computer skills', 'A laptop with internet'],
+    tools: ['Python', 'VS Code', 'Git', 'Jupyter'],
+    projects: ['Expense tracker', 'Weather dashboard using a public API'],
+    schedule: 'Mon–Fri, 7–9 PM IST',
+    next_batch_at: knex.raw("date_trunc('day', now()) + interval '16 days 19 hours' - interval '5 hours 30 minutes'"),
+    seats_left: 12,
+    faq_md: 'Do I need prior coding experience?\nNo. We start from the basics.\n\nWhat if I miss a class?\nEvery class is recorded and added to your dashboard.',
+  });
+
   const ids = Object.fromEntries((await knex('courses').select('id', 'slug')).map((r) => [r.slug, r.id]));
 
   const hasModules = await knex('course_modules').where({ course_id: ids['python-programming'] }).first();

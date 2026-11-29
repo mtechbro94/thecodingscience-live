@@ -12,6 +12,25 @@ export const contactSchema = z.object({
   message: z.string().trim().min(10, 'Please write at least 10 characters').max(5000),
 });
 
+/** "Book a free demo class" on a course page. */
+export const demoRequestSchema = z.object({
+  courseSlug: z.string().trim().min(1).max(100),
+  name: z.string().trim().min(2, 'Enter your name').max(120),
+  email,
+  phone,
+  preferredTime: z.string().trim().max(120).optional().or(z.literal('')),
+  message: z.string().trim().max(2000).optional().or(z.literal('')),
+});
+
+/** "Question\nAnswer…" blocks separated by blank lines → [{ q, a }]. @param {string | null | undefined} md */
+export function parseFaq(md) {
+  if (!md) return [];
+  return md.split(/\r?\n\s*\r?\n/).map((block) => {
+    const [q, ...rest] = block.trim().split(/\r?\n/);
+    return { q: (q ?? '').replace(/^(Q[:.]|#+)\s*/i, '').trim(), a: rest.join('\n').replace(/^A[:.]\s*/i, '').trim() };
+  }).filter((f) => f.q && f.a);
+}
+
 export const newsletterSchema = z.object({ email });
 
 export const passwordLoginSchema = z.object({

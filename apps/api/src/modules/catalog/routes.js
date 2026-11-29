@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { COURSE_LEVELS, listQuery } from '@tcs/shared';
+import { COURSE_LEVELS, listQuery, parseFaq } from '@tcs/shared';
 import { validate } from '../../middleware/validate.js';
 import { notFound } from '../../middleware/errors.js';
 import { cache, handle } from '../../lib/http.js';
@@ -42,8 +42,10 @@ export function catalogRoutes({ db }) {
     const course = await translateOne(db, 'course', await repo.courseBySlug(res.locals.params.slug), reqLocale(req));
     if (!course) throw notFound('Course');
     const [modules, trainer] = await Promise.all([repo.modules(course.id), course.trainer_id ? repo.trainer(course.trainer_id) : null]);
-    const { description_md: md, trainer_id: _t, ...rest } = course;
-    return { data: { ...rest, description_html: renderMarkdown(md), modules, trainer: trainer ?? null } };
+    const { description_md: md, trainer_id: _t, faq_md: faq, ...rest } = course;
+    // A batch date in the past isn't news; hide it until the admin sets the next one.
+    if (rest.next_batch_at && new Date(rest.next_batch_at) < new Date()) rest.next_batch_at = null;
+    return { data: { ...rest, description_html: renderMarkdown(md), faqs: parseFaq(faq), modules, trainer: trainer ?? null } };
   }));
 
   r.get('/courses/:slug/reviews', cache(300), validate('params', slugParam), validate('query', listQuery), handle(async (_req, res) => {

@@ -14,7 +14,8 @@ export default function AdminInbox() {
   const kind = params.get('kind') ?? 'internship';
   const status = params.get('status') ?? '';
   const page = params.get('page');
-  const path = tab === 'messages' ? `/admin/messages${qs({ status, page })}`
+  const msgKind = params.get('msgKind') ?? '';
+  const path = tab === 'messages' ? `/admin/messages${qs({ status, page, kind: msgKind })}`
     : tab === 'applications' ? `/admin/applications${qs({ kind, status, page })}`
       : `/admin/reviews${qs({ status: status || 'pending', page })}`;
   const { data, meta, loading, error, reload } = useApi(path);
@@ -23,7 +24,7 @@ export default function AdminInbox() {
   const rows = /** @type {any} */ (data) ?? [];
   const statuses = tab === 'messages' ? MESSAGE_STATUSES : tab === 'applications' ? APPLICATION_STATUSES : REVIEW_STATUSES;
 
-  const set = (/** @type {Record<string, string>} */ next) => setParams({ tab, ...(tab === 'applications' ? { kind } : {}), ...next });
+  const set = (/** @type {Record<string, string>} */ next) => setParams({ tab, ...(tab === 'applications' ? { kind } : {}), ...(tab === 'messages' && msgKind ? { msgKind } : {}), ...next });
   const update = async (/** @type {string} */ url, /** @type {object} */ body) => {
     setErr('');
     try { await mutate(url, 'PATCH', body); void reload(); } catch (e) { setErr(/** @type {Error} */ (e).message); }
@@ -40,6 +41,13 @@ export default function AdminInbox() {
             <option value="trainer">Trainer applications</option>
           </select>
         )}
+        {tab === 'messages' && (
+          <select aria-label="Message type" value={msgKind} onChange={(e) => setParams({ tab, ...(e.target.value ? { msgKind: e.target.value } : {}) })} className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900">
+            <option value="">All messages</option>
+            <option value="demo">Demo class requests</option>
+            <option value="contact">Contact form</option>
+          </select>
+        )}
         <select aria-label="Status" value={tab === 'reviews' ? status || 'pending' : status} onChange={(e) => set({ status: e.target.value })} className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm capitalize dark:border-slate-700 dark:bg-slate-900">
           {tab !== 'reviews' && <option value="">All statuses</option>}
           {statuses.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -54,9 +62,10 @@ export default function AdminInbox() {
                 {tab === 'messages' && (
                   <>
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div><p className="font-semibold">{r.subject || '(no subject)'}</p><p className="text-sm text-slate-500">{r.name} · <a className="hover:underline" href={`mailto:${r.email}`}>{r.email}</a>{r.phone && ` · ${r.phone}`} · {formatDate(r.created_at)}</p></div>
+                      <div><p className="font-semibold">{r.kind === 'demo' && <span className="mr-2 rounded-full bg-accent-500/10 px-2 py-0.5 text-xs font-bold text-accent-600">Demo</span>}{r.subject || '(no subject)'}</p><p className="text-sm text-slate-500">{r.name} · <a className="hover:underline" href={`mailto:${r.email}`}>{r.email}</a>{r.phone && ` · ${r.phone}`} · {formatDate(r.created_at)}</p></div>
                       <StatusBadge status={r.status} />
                     </div>
+                    {r.preferred_time && <p className="mt-2 text-sm"><span className="font-medium">Preferred time:</span> {r.preferred_time}</p>}
                     <p className="mt-2 whitespace-pre-line text-sm">{r.message}</p>
                     <div className="mt-3 flex gap-2">
                       {r.status === 'new' && <Button size="sm" variant="secondary" onClick={() => update(`/admin/messages/${r.id}`, { status: 'read' })}>Mark read</Button>}

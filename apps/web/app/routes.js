@@ -16,6 +16,9 @@ function publicRoutes(id) {
     route('about', 'routes/public/about.jsx', o('about')),
     route('contact', 'routes/public/contact.jsx', o('contact')),
     route('search', 'routes/public/search.jsx', o('search')),
+    route('privacy', 'routes/public/legal.jsx', { id: `${id}legal-privacy` }), // one file, three pages: ids must differ
+    route('terms', 'routes/public/legal.jsx', { id: `${id}legal-terms` }), // one file, three pages: ids must differ
+    route('refund-policy', 'routes/public/legal.jsx', { id: `${id}legal-refund` }), // one file, three pages: ids must differ
   ];
 }
 

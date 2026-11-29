@@ -20,6 +20,9 @@ import { MediaInput } from './MediaInput.jsx';
  * @property {string} [placeholder]
  */
 
+/** Date → value for <input type=datetime-local>, in the browser's time zone. @param {Date} d */
+const localInput = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+
 const snake = (/** @type {string} */ s) => s.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 
 /** API row → form input strings. @param {Field[]} fields @param {any} row */
@@ -31,7 +34,7 @@ function toInputs(fields, row) {
     if (f.type === 'checkbox') out[f.name] = !!v;
     else if (f.type === 'money') out[f.name] = v == null ? '' : String(v / 100);
     else if (f.type === 'list') out[f.name] = Array.isArray(v) ? v.join('\n') : '';
-    else if (f.type === 'datetime') out[f.name] = v ? new Date(v).toISOString().slice(0, 16) : '';
+    else if (f.type === 'datetime') out[f.name] = v ? localInput(new Date(v)) : '';
     else out[f.name] = v == null ? '' : String(v);
   }
   return out;

@@ -10,6 +10,8 @@ import { loadOr } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
 import { useI18n, withLocale } from '~/i18n';
 
+
+const STATS_MIN_STUDENTS = 100;
 /** @param {any} args */
 export const meta = (args) => pageSeo(args, undefined, 'meta.home');
 
@@ -88,7 +90,8 @@ export default function Home() {
             <Button to={lp('/courses')} size="lg">{t('home.browse')}</Button>
             <Button to={lp('/programs')} size="lg" variant="secondary">{t('home.seeTracks')}</Button>
           </div>
-          {stats && (stats.students > 0 || stats.courses > 0) && (
+          {/* Only worth showing once the numbers impress; small early counts hurt more than they help. */}
+          {stats && stats.students >= STATS_MIN_STUDENTS && (
             <dl className="mx-auto mt-14 flex max-w-xl justify-center gap-12">
               {[[t('home.stats.courses'), stats.courses], [t('home.stats.students'), stats.students], [t('home.stats.trainers'), stats.trainers]].filter(([, n]) => Number(n) > 0).map(([label, n]) => (
                 <div key={label}><dt className="text-sm text-slate-500">{label}</dt><dd className="text-3xl font-extrabold">{Number(n).toLocaleString(locale === 'hi' ? 'hi-IN' : 'en-IN')}</dd></div>

@@ -1,4 +1,5 @@
 /** Postgres enum values, mirrored here so API + web validate against the same lists. */
+export const COURSE_MODES = /** @type {const} */ (['online', 'offline', 'hybrid']);
 export const COURSE_LEVELS = /** @type {const} */ (['beginner', 'intermediate', 'advanced', 'all']);
 export const PUBLISH_STATUSES = /** @type {const} */ (['draft', 'published', 'archived']);
 export const BLOG_STATUSES = /** @type {const} */ (['draft', 'review', 'published']);

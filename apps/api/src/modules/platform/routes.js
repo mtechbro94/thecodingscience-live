@@ -3,7 +3,7 @@ import { LOCALES, DEFAULT_LOCALE } from '@tcs/shared';
 import { env } from '../../config/env.js';
 import { handle } from '../../lib/http.js';
 
-const STATIC_PATHS = ['/', '/courses', '/programs', '/blog', '/internships', '/careers', '/about', '/contact'];
+const STATIC_PATHS = ['/', '/courses', '/programs', '/blog', '/internships', '/careers', '/about', '/contact', '/privacy', '/terms', '/refund-policy'];
 const xmlEscape = (/** @type {string} */ s) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c] ?? c);
 
 /** Root-level platform routes: robots.txt and a sitemap generated from the database. @param {{ db: import('knex').Knex }} deps */

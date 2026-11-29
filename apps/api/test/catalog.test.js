@@ -119,6 +119,23 @@ describe('search + sitemap', () => {
   });
 });
 
+describe('course details', () => {
+  it('returns outcomes, batch info and parsed FAQs, hiding past batch dates', async () => {
+    await db('courses').where({ slug: 'python-programming' }).update({
+      outcomes: ['Write Python scripts'], tools: ['VS Code'], mode: 'hybrid', schedule: 'Mon–Fri 7–9 PM', seats_left: 4,
+      next_batch_at: new Date(Date.now() + 7 * 864e5), faq_md: 'Do I need a laptop?\nYes, any laptop works.\n\nIs there a certificate?\nYes.',
+    });
+    const res = await request(app).get('/api/v1/courses/python-programming');
+    expect(res.body.data).toMatchObject({ outcomes: ['Write Python scripts'], tools: ['VS Code'], mode: 'hybrid', seats_left: 4, certificate: true });
+    expect(res.body.data.faqs).toEqual([{ q: 'Do I need a laptop?', a: 'Yes, any laptop works.' }, { q: 'Is there a certificate?', a: 'Yes.' }]);
+    expect(res.body.data.faq_md).toBeUndefined();
+    expect(res.body.data.next_batch_at).toBeTruthy();
+    await db('courses').where({ slug: 'python-programming' }).update({ next_batch_at: new Date(Date.now() - 864e5) });
+    const past = await request(app).get('/api/v1/courses/python-programming?x=1');
+    expect(past.body.data.next_batch_at).toBeNull();
+  });
+});
+
 describe('public forms', () => {
   it('stores contact messages', async () => {
     const { agent, csrf } = await agentWithCsrf();
@@ -127,6 +144,19 @@ describe('public forms', () => {
     expect(await db('contact_messages').where({ email: 'z@x.com' }).first()).toBeTruthy();
     const bad = await agent.post('/api/v1/contact').set('X-CSRF-Token', csrf).send({ name: 'Z', email: 'nope', message: 'short' });
     expect(Object.keys(bad.body.error.fields).sort()).toEqual(['email', 'message', 'name']);
+  });
+
+  it('stores demo class requests against the course', async () => {
+    await db('rate_limits').del();
+    const { agent, csrf } = await agentWithCsrf();
+    const res = await agent.post('/api/v1/demo-requests').set('X-CSRF-Token', csrf)
+      .send({ courseSlug: 'python-programming', name: 'Meera', email: 'meera@x.com', phone: '+91 98765 43210', preferredTime: 'Weekday evenings' });
+    expect(res.status).toBe(201);
+    const row = await db('contact_messages').where({ email: 'meera@x.com' }).first();
+    expect(row).toMatchObject({ kind: 'demo', preferred_time: 'Weekday evenings', subject: 'Free demo class: Python Programming' });
+    const draft = await agent.post('/api/v1/demo-requests').set('X-CSRF-Token', csrf).send({ courseSlug: 'secret-draft', name: 'Meera', email: 'meera@x.com', phone: '9876543210' });
+    expect(draft.status).toBe(404);
+    await db('rate_limits').del();
   });
 
   it('runs newsletter double opt-in', async () => {

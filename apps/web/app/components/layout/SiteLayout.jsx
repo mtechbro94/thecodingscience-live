@@ -1,15 +1,23 @@
 import { useEffect } from 'react';
-import { Outlet, useLocation } from 'react-router';
+import { Outlet, useLoaderData, useLocation } from 'react-router';
+import { loadOr } from '~/lib/loaders';
 import { I18nextProvider } from 'react-i18next';
 import { alternatePath, i18nFor, localeFromPath, stripLocale } from '~/i18n';
 import { SiteHeader } from './SiteHeader.jsx';
 import { SiteFooter } from './SiteFooter.jsx';
+import { WhatsAppButton } from './WhatsAppButton.jsx';
 
 const ORIGIN = 'https://thecodingscience.com';
+
+/** Public site settings for the whole public area (WhatsApp number today). Cached by the API for 5 minutes. */
+export async function loader() {
+  return (await loadOr('/settings/public', { data: {} })).data;
+}
 
 /** Public pages in English or Hindi (/hi/…). Also renders canonical + hreflang links, which React hoists into <head>. */
 export default function SiteLayout() {
   const { pathname } = useLocation();
+  const settings = /** @type {Record<string, any> | undefined} */ (useLoaderData());
   const locale = localeFromPath(pathname);
   const i18n = i18nFor(locale);
   const en = stripLocale(pathname);
@@ -33,6 +41,7 @@ export default function SiteLayout() {
         <SiteHeader />
         <main id="main" className="flex-1"><Outlet /></main>
         <SiteFooter />
+        <WhatsAppButton number={settings?.whatsapp_number || settings?.contact_phone} />
       </div>
     </I18nextProvider>
   );

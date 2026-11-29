@@ -7,7 +7,7 @@ export function catalogRepo(db) {
 
   const courseCard = (/** @type {import('knex').Knex.QueryBuilder} */ q) =>
     q.select(
-      'c.id', 'c.slug', 'c.title', 'c.summary', 'c.level', 'c.duration', 'c.price_paise', 'c.featured',
+      'c.id', 'c.slug', 'c.title', 'c.summary', 'c.level', 'c.duration', 'c.price_paise', 'c.featured', 'c.mode', 'c.next_batch_at', 'c.seats_left',
       coverUrl('c', 'cover_media_id'),
       db.raw(`(select round(avg(rating)::numeric, 1)::float from course_reviews r where r.course_id = c.id and r.status = 'approved') as rating`),
       db.raw(`(select count(*)::int from course_reviews r where r.course_id = c.id and r.status = 'approved') as review_count`),
@@ -27,7 +27,7 @@ export function catalogRepo(db) {
     /** @param {string} slug */
     courseBySlug: (slug) =>
       courseCard(db('courses as c'))
-        .select('c.description_md', 'c.trainer_id', 'c.created_at', 'c.updated_at')
+        .select('c.description_md', 'c.trainer_id', 'c.created_at', 'c.updated_at', 'c.outcomes', 'c.prerequisites', 'c.tools', 'c.projects', 'c.schedule', 'c.certificate', 'c.faq_md')
         .where({ 'c.slug': slug, 'c.status': 'published' })
         .first(),
     /** @param {number} legacyId */

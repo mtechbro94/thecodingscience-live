@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   APPLICATION_STATUSES, BLOG_STATUSES, COUPON_TYPES, COURSE_LEVELS, ENROLLMENT_STATUSES, INTERNSHIP_CATEGORIES,
-  LOCALES, MESSAGE_STATUSES, PUBLISH_STATUSES, REVIEW_STATUSES,
+  COURSE_MODES, LOCALES, MESSAGE_STATUSES, PUBLISH_STATUSES, REVIEW_STATUSES,
 } from './enums.js';
 import { ROLES, USER_STATUSES } from './roles.js';
 
@@ -92,6 +92,16 @@ export const courseSchema = z.object({
   status: z.enum(PUBLISH_STATUSES).default('draft'),
   featured: z.boolean().default(false),
   coverMediaId: media,
+  outcomes: list().default([]),
+  prerequisites: list().default([]),
+  tools: list().default([]),
+  projects: list().default([]),
+  mode: z.enum(COURSE_MODES).default('online'),
+  schedule: optText(200),
+  nextBatchAt: z.iso.datetime({ offset: true }).nullable().optional().or(z.literal('')).transform((v) => v || null),
+  seatsLeft: z.coerce.number().int().min(0).max(10_000).nullable().optional(),
+  certificate: z.boolean().default(true),
+  faqMd: z.string().max(20_000).optional().or(z.literal('')).transform((v) => v || null),
 });
 
 export const modulesSchema = z.object({

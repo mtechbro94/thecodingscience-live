@@ -43,6 +43,16 @@ export default function AdminCourse() {
                 { name: 'trainerId', label: 'Trainer', type: 'select', options: trainerOptions, nullable: true },
                 { name: 'status', label: 'Status', type: 'select', options: [...PUBLISH_STATUSES], required: true },
                 { name: 'featured', label: 'Feature on the home page', type: 'checkbox' },
+                { name: 'outcomes', label: "What you'll learn (one per line)", type: 'list' },
+                { name: 'prerequisites', label: 'Prerequisites (one per line)', type: 'list' },
+                { name: 'tools', label: 'Tools and technologies (one per line)', type: 'list' },
+                { name: 'projects', label: 'Projects students build (one per line)', type: 'list' },
+                { name: 'mode', label: 'Class mode', type: 'select', options: [['online', 'Live online'], ['offline', 'In person'], ['hybrid', 'Online + in person']], required: true },
+                { name: 'schedule', label: 'Schedule', placeholder: 'Mon–Fri, 7–9 PM IST' },
+                { name: 'nextBatchAt', label: 'Next batch starts', type: 'datetime', nullable: true },
+                { name: 'seatsLeft', label: 'Seats left (leave empty to hide)', type: 'number', nullable: true },
+                { name: 'certificate', label: 'Certificate on completion', type: 'checkbox' },
+                { name: 'faqMd', label: 'FAQ (question on the first line, answer below it, blank line between questions)', type: 'textarea' },
               ]} />
             </Card>
             <ModulesEditor key={`m-${c.id}`} courseId={c.id} modules={c.modules} onSaved={reload} />

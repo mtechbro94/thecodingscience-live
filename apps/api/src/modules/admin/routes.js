@@ -320,10 +320,11 @@ export function adminRoutes(deps) {
   }));
 
   // ---------- Inbox, reviews, subscribers ----------
-  r.get('/admin/messages', validate('query', listQuery.extend({ status: z.enum(MESSAGE_STATUSES).optional() })), handle(async (_req, res) => {
+  r.get('/admin/messages', validate('query', listQuery.extend({ status: z.enum(MESSAGE_STATUSES).optional(), kind: z.enum(['contact', 'demo']).optional() })), handle(async (_req, res) => {
     const f = res.locals.query;
     const base = db('contact_messages');
     if (f.status) base.where('status', f.status);
+    if (f.kind) base.where('kind', f.kind);
     if (f.q) base.where((w) => w.whereILike('name', `%${f.q}%`).orWhereILike('email', `%${f.q}%`).orWhereILike('subject', `%${f.q}%`));
     return paginate(base, f, (q) => q.select('*').orderBy('created_at', 'desc'));
   }));
