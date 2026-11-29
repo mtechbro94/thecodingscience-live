@@ -83,3 +83,11 @@ venv/
 dist/
 build/
 .claude/
+
+# New platform (monorepo)
+!PLATFORM.md
+.react-router/
+apps/*/build/
+apps/*/dist/
+packages/*/dist/
+coverage/

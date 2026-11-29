@@ -1,0 +1,45 @@
+import { z } from 'zod';
+
+/** Request schemas shared by react-hook-form on the web and zod validation on the API. */
+const email = z.email().max(254).transform((s) => s.toLowerCase());
+const phone = z.string().trim().regex(/^[+0-9 ()-]{7,20}$/, 'Enter a valid phone number');
+
+export const contactSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  email,
+  phone: phone.optional().or(z.literal('')),
+  subject: z.string().trim().max(200).optional().or(z.literal('')),
+  message: z.string().trim().min(10).max(5000),
+});
+
+export const newsletterSchema = z.object({ email });
+
+export const passwordLoginSchema = z.object({
+  email,
+  password: z.string().min(1).max(200),
+});
+
+export const otpVerifySchema = z.object({ code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code') });
+
+export const forgotPasswordSchema = z.object({ email });
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(20).max(200),
+  password: z.string().min(8).max(200),
+});
+
+export const profileSchema = z.object({
+  name: z.string().trim().min(2).max(120).optional(),
+  phone: phone.optional().or(z.literal('')),
+  locale: z.enum(['en', 'hi']).optional(),
+});
+
+export const couponQuoteSchema = z.object({
+  itemType: z.enum(['course', 'career_track', 'combo']),
+  itemId: z.coerce.number().int().positive(),
+  couponCode: z.string().trim().toUpperCase().max(40).optional(),
+});
+
+export const upiSubmitSchema = z.object({
+  utr: z.string().trim().regex(/^[A-Za-z0-9]{10,22}$/, 'Enter the 12-digit UTR / reference number'),
+});

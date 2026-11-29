@@ -1,0 +1,19 @@
+# Local services for the new platform: Postgres 16 + Mailpit (catches all outgoing mail).
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: tcs
+      POSTGRES_PASSWORD: tcs
+      POSTGRES_DB: tcs
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tcs"]
+      interval: 5s
+      retries: 10
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["1025:1025", "8025:8025"]
+volumes:
+  pgdata:

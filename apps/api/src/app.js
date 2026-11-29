@@ -1,0 +1,54 @@
+import express, { Router } from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import { pinoHttp } from 'pino-http';
+import { env } from './config/env.js';
+import { logger } from './lib/logger.js';
+import { sessionMiddleware } from './middleware/session.js';
+import { csrfProtection } from './middleware/csrf.js';
+import { limiter } from './middleware/rateLimit.js';
+import { errorHandler, notFoundHandler } from './middleware/errors.js';
+import { healthRoutes } from './modules/health/routes.js';
+import { authRoutes } from './modules/auth/routes.js';
+import { platformRoutes } from './modules/platform/routes.js';
+
+/**
+ * @typedef {object} AppDeps
+ * @property {import('knex').Knex} db
+ * @property {import('pg').Pool} pool
+ */
+
+/**
+ * Request pipeline (architecture §3):
+ * helmet → cors → pino-http → json/cookie → session(pg) → csrf → rateLimit → router → validate → requireRole → controller → errorHandler
+ * @param {AppDeps} deps
+ */
+export function createApp({ db, pool }) {
+  const app = express();
+  if (env.TRUST_PROXY) app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+
+  // The API only serves JSON (+ robots/sitemap), so a locked-down CSP is fine here; the web app sets its own.
+  app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } } }));
+  app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
+  app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => req.url === '/healthz' } }));
+
+  // Webhooks need the raw body for signature checks, so they mount before the JSON parser (payments phase).
+  app.use(express.json({ limit: '1mb' }));
+  app.use(cookieParser());
+
+  app.use(platformRoutes());
+  app.use(healthRoutes(db));
+
+  const api = Router();
+  api.use(sessionMiddleware(pool));
+  api.use(csrfProtection({ skip: (req) => req.path.startsWith('/webhooks/') }));
+  api.use(limiter(db, 'api', { windowMs: 60_000, limit: 300 }));
+  api.use('/auth', authRoutes());
+  app.use('/api/v1', api);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+  return app;
+}

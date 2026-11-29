@@ -18,6 +18,13 @@ python -m compileall app config.py run.py wsgi.py tests
 mysql -h localhost -u thecodin_user -p <db_name>
 ```
 
+## New platform (in progress)
+
+A rebuild on React + Express + Postgres is being built beside the Flask app, per the "Website Redesign
+Architecture" artifact. See `PLATFORM.md` for layout, commands and conventions. Quick commands:
+`pnpm install`, `pnpm db:migrate`, `pnpm test` (needs a Postgres db named `*_test`), `pnpm typecheck`, `pnpm dev`.
+The Flask app stays the live site until cutover; don't remove it.
+
 ## Architecture Overview
 
 **Pattern**: Flask application factory (`app/__init__.py`) with blueprint-based routing

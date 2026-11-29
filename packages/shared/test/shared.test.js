@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { applyDiscount, can, contactSchema, formatINR, rupeesToPaise, slugify } from '../src/index.js';
+
+describe('money', () => {
+  it('converts rupees (incl. MySQL decimal strings) to integer paise', () => {
+    expect(rupeesToPaise('4999.00')).toBe(499900);
+    expect(rupeesToPaise(19.995)).toBe(2000);
+  });
+  it('applies pct and fixed coupons without going negative', () => {
+    expect(applyDiscount(10000, 'pct', 25)).toEqual({ discount: 2500, total: 7500 });
+    expect(applyDiscount(10000, 'fixed', 50000)).toEqual({ discount: 10000, total: 0 });
+    expect(applyDiscount(10000, 'pct', 150)).toEqual({ discount: 10000, total: 0 });
+  });
+  it('formats INR', () => {
+    expect(formatINR(499900)).toContain('4,999');
+  });
+});
+
+describe('roles', () => {
+  it('checks permissions', () => {
+    expect(can('admin', 'payments:verify')).toBe(true);
+    expect(can('trainer', 'payments:verify')).toBe(false);
+    expect(can(null, 'catalog:read')).toBe(false);
+  });
+});
+
+describe('schemas + slug', () => {
+  it('normalises email and rejects short messages', () => {
+    expect(contactSchema.parse({ name: 'Ab', email: 'A@B.CO', message: 'hello world!' }).email).toBe('a@b.co');
+    expect(contactSchema.safeParse({ name: 'Ab', email: 'a@b.co', message: 'hi' }).success).toBe(false);
+  });
+  it('slugifies course names', () => {
+    expect(slugify('Full Stack Development & DevOps')).toBe('full-stack-development-and-devops');
+    expect(slugify('***')).toBe('item');
+  });
+});

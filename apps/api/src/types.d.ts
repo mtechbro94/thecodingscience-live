@@ -1,0 +1,12 @@
+// Type-only augmentation for JSDoc checking (tsc --checkJs). No runtime code.
+import type { Role } from '@tcs/shared';
+
+declare module 'express-session' {
+  interface SessionData {
+    userId?: number;
+    role?: Role;
+    csrfToken?: string;
+    /** Trainer who passed the password step but not yet the OTP step. */
+    pendingOtpUserId?: number;
+  }
+}
