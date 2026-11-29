@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { I18nextProvider } from 'react-i18next';
 import { alternatePath, i18nFor, localeFromPath, stripLocale } from '~/i18n';
@@ -13,6 +14,8 @@ export default function SiteLayout() {
   const i18n = i18nFor(locale);
   const en = stripLocale(pathname);
   const hi = locale === 'hi' ? pathname : alternatePath(pathname);
+  // Remember the language so checkout opens in the one the learner was just reading.
+  useEffect(() => { try { localStorage.setItem('tcs.lang', locale); } catch { /* storage blocked */ } }, [locale]);
   return (
     <I18nextProvider i18n={i18n}>
       <link rel="canonical" href={ORIGIN + pathname} />

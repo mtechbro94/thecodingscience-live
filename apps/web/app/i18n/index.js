@@ -1,5 +1,6 @@
 import { createInstance } from 'i18next';
-import { useTranslation } from 'react-i18next';
+import { useContext } from 'react';
+import { I18nContext } from 'react-i18next';
 import { useLocation } from 'react-router';
 import en from './en.js';
 import hi from './hi.js';
@@ -58,12 +59,27 @@ export function i18nFor(locale) {
 /** Translate outside React (meta functions). @param {Locale} locale */
 export const tFor = (locale) => i18nFor(locale).t;
 
-/** Locale-aware helpers for public components: t(), the locale and a path prefixer. */
+/**
+ * Locale-aware helpers: t(), the locale and a path prefixer. The nearest I18nextProvider decides the
+ * language (SiteLayout from the path, the student area and checkout from the learner's choice); screens
+ * without one (staff dashboards) fall back to the path, which means English.
+ */
 export function useI18n() {
   const { pathname } = useLocation();
-  const locale = localeFromPath(pathname);
-  const { t } = useTranslation();
-  return { t, locale, lp: (/** @type {string} */ path) => localePath(locale, path) };
+  const ctx = useContext(I18nContext);
+  const i18n = ctx?.i18n ?? i18nFor(localeFromPath(pathname));
+  const locale = /** @type {Locale} */ (i18n.language === 'hi' ? 'hi' : 'en');
+  const t = /** @type {import('i18next').TFunction} */ (i18n.t.bind(i18n));
+  return { t, locale, lp: (/** @type {string} */ path) => localePath(localeFromPath(pathname), path) };
+}
+
+/** The language the learner picked last on the public site (SiteLayout stores it), else their profile setting. @param {{ locale?: string | null } | null | undefined} user @returns {Locale} */
+export function learnerLocale(user) {
+  try {
+    const v = globalThis.localStorage?.getItem('tcs.lang');
+    if (v === 'hi' || v === 'en') return v;
+  } catch { /* storage blocked */ }
+  return user?.locale === 'hi' ? 'hi' : 'en';
 }
 
 /** Append ?locale=hi to an API path when the page is Hindi. @param {string} path @param {Request | string} from request or pathname */
@@ -72,3 +88,6 @@ export function withLocale(path, from) {
   if (localeFromPath(pathname) === 'en') return path;
   return `${path}${path.includes('?') ? '&' : '?'}locale=hi`;
 }
+
+/** Append ?locale=hi to an API path when the learner reads checkout in Hindi. @param {string} path */
+export const withLearnerLocale = (path) => (learnerLocale(null) === 'hi' ? `${path}${path.includes('?') ? '&' : '?'}locale=hi` : path);

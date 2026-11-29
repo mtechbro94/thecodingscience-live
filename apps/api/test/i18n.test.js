@@ -33,6 +33,16 @@ describe('translations', () => {
     expect(after.body.data.title).toBe('Python Basics');
   });
 
+  it('shows the Hindi item title at checkout', async () => {
+    await db('translations').insert({ entity_type: 'course', entity_id: courseId, locale: 'hi', field: 'title', value: 'पायथन की शुरुआत' });
+    const student = await signIn('student', 'learner@example.com');
+    const hi = await student.post('/checkout/quote?locale=hi', { itemType: 'course', slug: 'python-basics' });
+    expect(hi.status).toBe(200);
+    expect(hi.body.data.item.title).toBe('पायथन की शुरुआत');
+    const en = await student.post('/checkout/quote', { itemType: 'course', slug: 'python-basics' });
+    expect(en.body.data.item.title).toBe('Python Basics');
+  });
+
   it('rejects unknown fields and non-admins', async () => {
     const admin = await signIn('admin', 'admin@example.com');
     const bad = await admin.put(`/admin/translations/course/${courseId}`, { fields: { price_paise: '1' } });

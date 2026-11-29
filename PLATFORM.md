@@ -79,7 +79,12 @@ UI text comes from `app/i18n/en.js` and `hi.js` (same keys; a test checks they m
 which also gives `lp(path)` to keep links in the current language. Loaders wrap API paths in
 `withLocale(path, request)` so the API overlays Hindi fields from the `translations` table, falling back to
 English per field. Admins fill those in from the "Hindi version" panel on courses, tracks, combos, posts,
-internships, positions and stories. Dashboards, checkout and auth pages stay English for now.
+internships, positions and stories.
+
+The student dashboard follows the language on the learner's profile, and checkout follows the language they
+were last reading on the public site (`learnerLocale()`, stored by `SiteLayout`), falling back to the profile.
+Both wrap their pages in an `I18nextProvider`; `useI18n()` reads the nearest one, so trainer, admin and auth
+screens (which have none) stay English. Checkout item titles come back in Hindi when one is saved.
 
 ## Importing the live MySQL data
 

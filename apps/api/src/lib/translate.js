@@ -37,3 +37,14 @@ export async function translateOne(db, type, row, locale) {
   if (row) await translate(db, type, [row], locale);
   return row;
 }
+
+/** Checkout item types → translation entity and the field that holds their title. */
+const ITEM_TITLE = /** @type {const} */ ({ course: ['course', 'title'], career_track: ['track', 'name'], combo: ['combo', 'name'] });
+
+/** The Hindi title of a checkout item when one is saved, else `fallback`. @param {import('knex').Knex} db @param {string} itemType @param {number} id @param {string} fallback @param {'en' | 'hi'} locale */
+export async function itemTitle(db, itemType, id, fallback, locale) {
+  const map = ITEM_TITLE[/** @type {keyof typeof ITEM_TITLE} */ (itemType)];
+  if (locale === 'en' || !map) return fallback;
+  const row = await db('translations').where({ entity_type: map[0], entity_id: id, locale, field: map[1] }).first('value');
+  return row?.value || fallback;
+}

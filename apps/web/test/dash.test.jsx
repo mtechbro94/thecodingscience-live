@@ -6,6 +6,8 @@ import { FieldForm, StatusBadge } from '~/components/dash';
 import { ApiRequestError } from '~/lib/api';
 import { embedUrl } from '~/lib/embed';
 import { describeNotification } from '~/routes/shared/notifications.jsx';
+import { tFor } from '~/i18n';
+import { MemoryRouter } from 'react-router';
 
 describe('FieldForm', () => {
   const fields = /** @type {import('~/components/dash/FieldForm').Field[]} */ ([
@@ -49,14 +51,18 @@ describe('dashboard helpers', () => {
   });
 
   it('describes notifications with a link', () => {
-    expect(describeNotification({ type: 'payment.rejected', payload: { orderId: 4, note: 'Wrong UTR' } }))
+    expect(describeNotification({ type: 'payment.rejected', payload: { orderId: 4, note: 'Wrong UTR' } }, tFor('en')))
       .toEqual({ text: expect.stringContaining('Wrong UTR'), to: '/checkout/orders/4/upi' });
-    expect(describeNotification({ type: 'course.recording', payload: { courseId: 2, courseTitle: 'Python', title: 'Loops' } }).to).toBe('/dashboard/courses/2');
+    expect(describeNotification({ type: 'course.recording', payload: { courseId: 2, courseTitle: 'Python', title: 'Loops' } }, tFor('en')).to).toBe('/dashboard/courses/2');
+  });
+
+  it('describes notifications in Hindi', () => {
+    expect(describeNotification({ type: 'enrollment.activated', payload: { courseId: 2, courseTitle: 'Python' } }, tFor('hi')).text).toMatch(/Python.*[\u0900-\u097F]/);
   });
 
   it('colours statuses', () => {
-    render(<><StatusBadge status="paid" /><StatusBadge status="submitted" /></>);
-    expect(screen.getByText('paid').className).toContain('emerald');
-    expect(screen.getByText('submitted').className).toContain('amber');
+    render(<MemoryRouter><StatusBadge status="paid" /><StatusBadge status="submitted" /></MemoryRouter>);
+    expect(screen.getByText('Paid').className).toContain('emerald');
+    expect(screen.getByText('Submitted').className).toContain('amber');
   });
 });

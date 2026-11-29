@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { Button } from '~/components/ui';
 import { acceptFor, uploadFile } from '~/features/uploads/upload';
+import { useI18n } from '~/i18n';
 
 /**
  * File picker that uploads immediately and reports the media id. Shows an image preview for
@@ -8,6 +9,7 @@ import { acceptFor, uploadFile } from '~/features/uploads/upload';
  * @param {{ label: string, purpose: import('@tcs/shared').UploadPurpose, url?: string | null, onChange: (media: { id: number, url: string } | null) => void | Promise<void>, error?: string, hint?: string, name?: string }} props
  */
 export function MediaInput({ label, purpose, url, onChange, error, hint, name }) {
+  const { t } = useI18n();
   const id = useId();
   const input = useRef(/** @type {HTMLInputElement | null} */ (null));
   const [preview, setPreview] = useState(url ?? null);
@@ -42,10 +44,10 @@ export function MediaInput({ label, purpose, url, onChange, error, hint, name })
         <input ref={input} id={id} name={name} type="file" accept={acceptFor(purpose)} className="sr-only" onChange={(e) => pick(e.target.files?.[0])}
           aria-invalid={message ? true : undefined} aria-describedby={message ? `${id}-e` : hint ? `${id}-h` : undefined} />
         <Button size="sm" variant="secondary" disabled={busy} onClick={() => input.current?.click()}>
-          {busy ? 'Uploading…' : preview || fileName ? 'Replace' : 'Choose file'}
+          {busy ? t('media.uploading') : preview || fileName ? t('media.replace') : t('media.choose')}
         </Button>
         {(preview || fileName) && !busy && (
-          <Button size="sm" variant="ghost" onClick={async () => { setErr(''); try { await onChange(null); setPreview(null); setFileName(''); } catch (e) { setErr(/** @type {Error} */ (e).message); } }}>Remove</Button>
+          <Button size="sm" variant="ghost" onClick={async () => { setErr(''); try { await onChange(null); setPreview(null); setFileName(''); } catch (e) { setErr(/** @type {Error} */ (e).message); } }}>{t('media.remove')}</Button>
         )}
       </div>
       {message ? <p id={`${id}-e`} role="alert" className="text-sm text-danger">{message}</p>

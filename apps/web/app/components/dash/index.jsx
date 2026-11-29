@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Alert, Button, Card } from '~/components/ui';
 import { cn } from '~/lib/cn';
+import { useI18n } from '~/i18n';
 
 /** Page title row with optional actions on the right. @param {{ title: string, subtitle?: string, actions?: import('react').ReactNode }} props */
 export function DashHeader({ title, subtitle, actions }) {
@@ -28,17 +29,18 @@ export function Stat({ label, value, hint, tone = 'default' }) {
 }
 
 /** Loading / error / empty states around a data block. @param {{ loading: boolean, error: Error | null, empty?: boolean, emptyText?: string, onRetry?: () => void, children: import('react').ReactNode }} props */
-export function DataState({ loading, error, empty, emptyText = 'Nothing here yet.', onRetry, children }) {
+export function DataState({ loading, error, empty, emptyText, onRetry, children }) {
+  const { t } = useI18n();
   if (error) {
     return (
       <Alert tone="danger" className="flex items-center justify-between gap-3">
         <span>{error.message}</span>
-        {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}>Try again</Button>}
+        {onRetry && <Button size="sm" variant="secondary" onClick={onRetry}>{t('dash.retry')}</Button>}
       </Alert>
     );
   }
-  if (loading && empty !== false) return <p role="status" className="py-10 text-center text-sm text-slate-500">Loading…</p>;
-  if (empty) return <p className="rounded-card border border-dashed border-slate-300 py-10 text-center text-sm text-slate-500 dark:border-slate-700">{emptyText}</p>;
+  if (loading && empty !== false) return <p role="status" className="py-10 text-center text-sm text-slate-500">{t('dash.loading')}</p>;
+  if (empty) return <p className="rounded-card border border-dashed border-slate-300 py-10 text-center text-sm text-slate-500 dark:border-slate-700">{emptyText ?? t('dash.empty')}</p>;
   return <>{children}</>;
 }
 
@@ -93,6 +95,7 @@ export function DataTable({ columns, rows, onRowClick, rowKey = (/** @type {any}
 
 /** Side panel for edit forms (full screen on phones). Escape closes it. @param {{ open: boolean, title: string, onClose: () => void, children: import('react').ReactNode, wide?: boolean }} props */
 export function Drawer({ open, title, onClose, children, wide }) {
+  const { t } = useI18n();
   const ref = useRef(/** @type {HTMLDivElement | null} */ (null));
   const titleId = useId();
   useEffect(() => {
@@ -106,12 +109,12 @@ export function Drawer({ open, title, onClose, children, wide }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <button type="button" aria-label="Close" className="absolute inset-0 bg-slate-950/40" onClick={onClose} />
+      <button type="button" aria-label={t('dash.close')} className="absolute inset-0 bg-slate-950/40" onClick={onClose} />
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
         className={cn('relative flex h-full w-full flex-col bg-white shadow-xl outline-none dark:bg-slate-900', wide ? 'sm:max-w-2xl' : 'sm:max-w-lg')}>
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-5 dark:border-slate-800">
           <h2 id={titleId} className="truncate text-lg font-bold">{title}</h2>
-          <Button variant="ghost" size="sm" onClick={onClose}>Close</Button>
+          <Button variant="ghost" size="sm" onClick={onClose}>{t('dash.close')}</Button>
         </div>
         <div className="flex-1 overflow-y-auto p-5">{children}</div>
       </div>
@@ -168,16 +171,17 @@ export function ListToolbar({ filters = [], placeholder = 'Search…' }) {
 
 /** Page controls bound to ?page=. @param {{ meta?: { page: number, pages: number, total: number } }} props */
 export function Pager({ meta }) {
+  const { t } = useI18n();
   const [params, setParams] = useSearchParams();
-  if (!meta || meta.pages <= 1) return meta ? <p className="mt-3 text-xs text-slate-500">{meta.total} total</p> : null;
+  if (!meta || meta.pages <= 1) return meta ? <p className="mt-3 text-xs text-slate-500">{t('dash.total', { count: meta.total })}</p> : null;
   const go = (/** @type {number} */ page) => { const n = new URLSearchParams(params); n.set('page', String(page)); setParams(n); };
   return (
     <div className="mt-4 flex items-center justify-between text-sm">
-      <span className="text-slate-500">{meta.total} total</span>
+      <span className="text-slate-500">{t('dash.total', { count: meta.total })}</span>
       <div className="flex items-center gap-2">
-        <Button size="sm" variant="secondary" disabled={meta.page <= 1} onClick={() => go(meta.page - 1)}>Previous</Button>
+        <Button size="sm" variant="secondary" disabled={meta.page <= 1} onClick={() => go(meta.page - 1)}>{t('common.previous')}</Button>
         <span className="tabular-nums text-slate-600 dark:text-slate-400">{meta.page} / {meta.pages}</span>
-        <Button size="sm" variant="secondary" disabled={meta.page >= meta.pages} onClick={() => go(meta.page + 1)}>Next</Button>
+        <Button size="sm" variant="secondary" disabled={meta.page >= meta.pages} onClick={() => go(meta.page + 1)}>{t('common.next')}</Button>
       </div>
     </div>
   );
@@ -206,6 +210,7 @@ export function ConfirmButton({ onConfirm, children, confirmLabel = 'Click again
 
 /** Small coloured status label with a sensible tone per status word. @param {{ status: string | null | undefined }} props */
 export function StatusBadge({ status }) {
+  const { t } = useI18n();
   if (!status) return null;
   const tone = ['paid', 'verified', 'captured', 'published', 'active', 'approved', 'accepted', 'confirmed', 'replied'].includes(status) ? 'success'
     : ['pending', 'submitted', 'review', 'new', 'shortlisted', 'created', 'draft'].includes(status) ? 'warning'
@@ -216,18 +221,19 @@ export function StatusBadge({ status }) {
     danger: 'bg-red-50 text-red-700 dark:bg-red-900/40 dark:text-red-300',
     neutral: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
   }[tone];
-  return <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize', cls)}>{status.replace(/_/g, ' ')}</span>;
+  return <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize', cls)}>{t(`status.${status}`, { defaultValue: status.replace(/_/g, ' ') })}</span>;
 }
 
 /** Thin progress bar. @param {{ value: number, label?: string }} props */
 export function Progress({ value, label }) {
+  const { t } = useI18n();
   const v = Math.max(0, Math.min(100, Math.round(value)));
   return (
     <div>
-      <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? 'Progress'}>
+      <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? t('dash.progress')}>
         <div className="h-full rounded-full bg-brand-600" style={{ width: `${v}%` }} />
       </div>
-      <p className="mt-1 text-xs text-slate-500">{v}% complete</p>
+      <p className="mt-1 text-xs text-slate-500">{t('dash.complete', { value: v })}</p>
     </div>
   );
 }

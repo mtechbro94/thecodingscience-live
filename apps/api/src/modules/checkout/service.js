@@ -233,7 +233,7 @@ export function checkoutService({ db, razorpay, mailer }) {
       const payment = await db('payments').where({ order_id: orderId }).orderBy('id', 'desc').first('method', 'status', 'utr');
       const item = await resolveItemById(db, order.item_type, order.item_id);
       return {
-        id: order.id, status: order.status, itemType: order.item_type, itemTitle: item.title,
+        id: order.id, status: order.status, itemType: order.item_type, itemId: order.item_id, itemTitle: item.title,
         subtotal: order.subtotal_paise, discount: order.discount_paise, total: order.total_paise,
         createdAt: order.created_at, paidAt: order.paid_at, payment: payment ?? null,
         upi: payment?.method === 'upi' && order.status === 'pending' ? await upiDetails(order) : undefined,

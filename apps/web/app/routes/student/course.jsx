@@ -10,9 +10,11 @@ import { embedUrl } from '~/lib/embed';
 import { formatDate } from '~/lib/format';
 import { cn } from '~/lib/cn';
 import { useLiveEvent } from '~/features/realtime/socket';
+import { useI18n } from '~/i18n';
 
 /** Student course space: recording player, curriculum, resources, announcements, review. */
 export default function StudentCourse() {
+  const { t, locale } = useI18n();
   const { id } = useParams();
   const { data, loading, error, reload } = useApi(`/me/courses/${id}`);
   /** @type {any} */
@@ -31,8 +33,8 @@ export default function StudentCourse() {
   if (error && /** @type {any} */ (error).status === 403) {
     return (
       <Card className="mx-auto max-w-lg text-center">
-        <h1 className="text-xl font-bold">You're not enrolled in this course</h1>
-        <Button to="/courses" className="mt-4">Browse courses</Button>
+        <h1 className="text-xl font-bold">{t('dash.course.notEnrolled')}</h1>
+        <Button to={locale === 'hi' ? '/hi/courses' : '/courses'} className="mt-4">{t('dash.overview.browse')}</Button>
       </Card>
     );
   }
@@ -49,12 +51,12 @@ export default function StudentCourse() {
     <DataState loading={loading} error={error} onRetry={reload} empty={!c}>
       {c && (
         <>
-          <nav aria-label="Breadcrumb" className="mb-2 text-sm"><Link to="/dashboard" className="text-brand-700 dark:text-brand-300">My learning</Link></nav>
+          <nav aria-label={t('common.breadcrumb')} className="mb-2 text-sm"><Link to="/dashboard" className="text-brand-700 dark:text-brand-300">{t('dash.nav.learning')}</Link></nav>
           <h1 className="text-2xl font-extrabold">{c.title}</h1>
-          {c.trainer_name && <p className="mt-1 text-sm text-slate-500">with {c.trainer_name}</p>}
+          {c.trainer_name && <p className="mt-1 text-sm text-slate-500">{t('dash.course.with', { name: c.trainer_name })}</p>}
 
           <div className="mt-6 grid gap-6 lg:grid-cols-3">
-            <section className="min-w-0 lg:col-span-2" aria-label="Player">
+            <section className="min-w-0 lg:col-span-2" aria-label={t('dash.course.player')}>
               <div className="aspect-video overflow-hidden rounded-card bg-slate-900">
                 {rec && src ? (
                   <iframe key={rec.id} src={src} title={rec.title} className="size-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
@@ -63,9 +65,9 @@ export default function StudentCourse() {
                     {rec ? (
                       <div>
                         <p className="font-semibold text-white">{rec.title}</p>
-                        <a href={rec.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-10 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700">Open recording</a>
+                        <a href={rec.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-10 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700">{t('dash.course.open')}</a>
                       </div>
-                    ) : <p>Recordings will appear here once your trainer adds them.</p>}
+                    ) : <p>{t('dash.course.noRecordings')}</p>}
                   </div>
                 )}
               </div>
@@ -73,20 +75,20 @@ export default function StudentCourse() {
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                   <h2 className="font-bold">{rec.title}</h2>
                   <Button size="sm" variant={completed.includes(rec.id) ? 'secondary' : 'primary'} onClick={() => toggle(rec.id, !completed.includes(rec.id))}>
-                    {completed.includes(rec.id) ? '✓ Watched' : 'Mark as watched'}
+                    {completed.includes(rec.id) ? t('dash.course.watched') : t('dash.course.markWatched')}
                   </Button>
                 </div>
               )}
 
               <div className="mt-8">
                 <Tabs value={tab} onChange={setTab} tabs={[
-                  { id: 'curriculum', label: 'Curriculum' },
-                  { id: 'resources', label: 'Resources', count: c.resources.length },
-                  { id: 'announcements', label: 'Announcements', count: c.announcements.length },
-                  { id: 'review', label: 'Review' },
+                  { id: 'curriculum', label: t('dash.course.curriculum') },
+                  { id: 'resources', label: t('dash.course.resources'), count: c.resources.length },
+                  { id: 'announcements', label: t('dash.course.announcements'), count: c.announcements.length },
+                  { id: 'review', label: t('dash.course.review') },
                 ]} />
                 {tab === 'curriculum' && (
-                  c.modules.length === 0 ? <p className="text-sm text-slate-500">The curriculum hasn't been published yet.</p> : (
+                  c.modules.length === 0 ? <p className="text-sm text-slate-500">{t('dash.course.noCurriculum')}</p> : (
                     <ol className="space-y-3">
                       {c.modules.map((/** @type {any} */ m, /** @type {number} */ i) => (
                         <li key={m.id}>
@@ -100,22 +102,22 @@ export default function StudentCourse() {
                   )
                 )}
                 {tab === 'resources' && (
-                  c.resources.length === 0 ? <p className="text-sm text-slate-500">No resources yet.</p> : (
+                  c.resources.length === 0 ? <p className="text-sm text-slate-500">{t('dash.course.noResources')}</p> : (
                     <ul className="divide-y divide-slate-100 rounded-card bg-white ring-1 ring-slate-200 dark:divide-slate-800 dark:bg-slate-900 dark:ring-slate-800">
                       {c.resources.map((/** @type {any} */ r) => (
                         <li key={r.id} className="flex items-center justify-between gap-3 p-4 text-sm">
                           <span className="font-medium">{r.title}{r.file_type && <span className="ml-2 text-xs uppercase text-slate-500">{r.file_type}</span>}</span>
-                          <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 dark:text-brand-300">Open</a>
+                          <a href={r.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 dark:text-brand-300">{t('dash.course.openResource')}</a>
                         </li>
                       ))}
                     </ul>
                   )
                 )}
                 {tab === 'announcements' && (
-                  c.announcements.length === 0 ? <p className="text-sm text-slate-500">No announcements yet.</p> : (
+                  c.announcements.length === 0 ? <p className="text-sm text-slate-500">{t('dash.overview.noAnnouncements')}</p> : (
                     <ul className="space-y-3">
                       {c.announcements.map((/** @type {any} */ a) => (
-                        <li key={a.id}><Card className="p-4"><p className="font-semibold">{a.title}</p><p className="mt-1 whitespace-pre-line text-sm text-slate-600 dark:text-slate-400">{a.body}</p><p className="mt-2 text-xs text-slate-500">{a.author} · {formatDate(a.created_at)}</p></Card></li>
+                        <li key={a.id}><Card className="p-4"><p className="font-semibold">{a.title}</p><p className="mt-1 whitespace-pre-line text-sm text-slate-600 dark:text-slate-400">{a.body}</p><p className="mt-2 text-xs text-slate-500">{a.author} · {formatDate(a.created_at, locale)}</p></Card></li>
                       ))}
                     </ul>
                   )
@@ -124,8 +126,8 @@ export default function StudentCourse() {
               </div>
             </section>
 
-            <aside aria-label="Recordings">
-              <h2 className="mb-3 font-bold">Recordings <span className="text-sm font-normal text-slate-500">({completed.length}/{c.recordings.length} watched)</span></h2>
+            <aside aria-label={t('dash.course.recordings')}>
+              <h2 className="mb-3 font-bold">{t('dash.course.recordings')} <span className="text-sm font-normal text-slate-500">{t('dash.course.watchedOf', { done: completed.length, total: c.recordings.length })}</span></h2>
               <ol className="space-y-1">
                 {c.recordings.map((/** @type {any} */ r, /** @type {number} */ i) => (
                   <li key={r.id}>
@@ -137,7 +139,7 @@ export default function StudentCourse() {
                         {completed.includes(r.id) ? '✓' : i + 1}
                       </span>
                       <span className="min-w-0 flex-1 truncate">{r.title}</span>
-                      {completed.includes(r.id) && <span className="sr-only">(watched)</span>}
+                      {completed.includes(r.id) && <span className="sr-only">{t('dash.course.watchedSr')}</span>}
                     </button>
                   </li>
                 ))}
@@ -152,6 +154,7 @@ export default function StudentCourse() {
 
 /** @param {{ slug: string, existing: { rating: number, body: string | null, status: string } | null }} props */
 function ReviewForm({ slug, existing }) {
+  const { t } = useI18n();
   const [sent, setSent] = useState(existing?.status ?? '');
   const { form, onSubmit, formError, fieldError, submitting } = useApiForm(reviewSchema, async (values) => {
     await mutate(`/courses/${slug}/reviews`, 'POST', values);
@@ -160,25 +163,25 @@ function ReviewForm({ slug, existing }) {
   const rating = Number(form.watch('rating'));
   return (
     <Card className="max-w-xl">
-      {sent === 'pending' && <Alert tone="info" className="mb-4">Thanks! Your review is waiting for approval.</Alert>}
-      {sent === 'approved' && <Alert tone="success" className="mb-4">Your review is live. Editing it sends it back for approval.</Alert>}
+      {sent === 'pending' && <Alert tone="info" className="mb-4">{t('dash.course.reviewPending')}</Alert>}
+      {sent === 'approved' && <Alert tone="success" className="mb-4">{t('dash.course.reviewLive')}</Alert>}
       {formError && <Alert tone="danger" className="mb-4">{formError}</Alert>}
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <fieldset>
-          <legend className="text-sm font-medium">Your rating</legend>
+          <legend className="text-sm font-medium">{t('dash.course.yourRating')}</legend>
           <div className="mt-2 flex gap-1">
             {[1, 2, 3, 4, 5].map((n) => (
               <label key={n} className="cursor-pointer text-2xl">
                 <input type="radio" value={n} className="sr-only" checked={rating === n} onChange={() => form.setValue('rating', n)} />
                 <span aria-hidden="true" className={n <= rating ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600'}>★</span>
-                <span className="sr-only">{n} star{n > 1 ? 's' : ''}</span>
+                <span className="sr-only">{t('dash.course.stars', { count: n })}</span>
               </label>
             ))}
           </div>
           {fieldError('rating') && <p className="text-sm text-danger">{fieldError('rating')}</p>}
         </fieldset>
-        <Textarea label="What did you think? (optional)" error={fieldError('body')} {...form.register('body')} />
-        <Button type="submit" disabled={submitting}>{existing ? 'Update review' : 'Post review'}</Button>
+        <Textarea label={t('dash.course.reviewBody')} error={fieldError('body')} {...form.register('body')} />
+        <Button type="submit" disabled={submitting}>{existing ? t('dash.course.updateReview') : t('dash.course.postReview')}</Button>
       </form>
     </Card>
   );

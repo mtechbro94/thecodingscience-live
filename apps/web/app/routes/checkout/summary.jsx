@@ -6,6 +6,7 @@ import { ensureCsrf } from '~/features/auth/session';
 import { openRazorpay } from '~/features/checkout/razorpay';
 import { formatINR } from '~/lib/format';
 import { cn } from '~/lib/cn';
+import { useI18n, withLearnerLocale } from '~/i18n';
 
 const TYPES = ['course', 'career_track', 'combo'];
 
@@ -15,12 +16,13 @@ export async function clientLoader({ params }) {
   await ensureCsrf();
   const [options, quote] = await Promise.all([
     api('/checkout/options'),
-    api('/checkout/quote', { body: { itemType: params.type, slug: params.slug } }).catch((e) => ({ error: e })),
+    api(withLearnerLocale('/checkout/quote'), { body: { itemType: params.type, slug: params.slug } }).catch((e) => ({ error: e })),
   ]);
   return { options: options.data, quote: quote.data ?? null, error: quote.error ? quote.error.message : null };
 }
 
 export default function CheckoutSummary() {
+  const { t } = useI18n();
   const { options, quote: initial, error } = useLoaderData();
   const { type, slug } = useParams();
   const navigate = useNavigate();
@@ -32,16 +34,16 @@ export default function CheckoutSummary() {
   const [busy, setBusy] = useState(false);
 
   if (!quote) {
-    return <Card><Alert tone="danger">{error ?? 'This item is not available.'}</Alert><Link to="/dashboard" className="mt-4 inline-block font-semibold text-brand-600">Go to my dashboard</Link></Card>;
+    return <Card><Alert tone="danger">{error ?? t('checkout.unavailable')}</Alert><Link to="/dashboard" className="mt-4 inline-block font-semibold text-brand-600">{t('checkout.goDashboard')}</Link></Card>;
   }
 
   const applyCoupon = async (/** @type {string} */ value) => {
     setCouponError('');
     try {
-      const res = await api('/checkout/quote', { body: { itemType: type, slug, couponCode: value } });
+      const res = await api(withLearnerLocale('/checkout/quote'), { body: { itemType: type, slug, couponCode: value } });
       setQuote(res.data);
     } catch (err) {
-      setCouponError(err instanceof ApiRequestError ? (err.fields?.couponCode?.[0] ?? err.message) : 'Could not apply the coupon');
+      setCouponError(err instanceof ApiRequestError ? (err.fields?.couponCode?.[0] ?? err.message) : t('checkout.couponFailed'));
     }
   };
 
@@ -59,11 +61,11 @@ export default function CheckoutSummary() {
         });
         navigate(`/checkout/orders/${data.orderId}/success`);
       } catch (err) {
-        if (/** @type {any} */ (err).dismissed) setPayError('Payment was cancelled. You can try again.');
+        if (/** @type {any} */ (err).dismissed) setPayError(t('checkout.cancelled'));
         else navigate(`/checkout/orders/${data.orderId}/failed`);
       }
     } catch (err) {
-      setPayError(err instanceof Error ? err.message : 'Something went wrong');
+      setPayError(err instanceof Error ? err.message : t('checkout.error'));
     } finally {
       setBusy(false);
     }
@@ -73,16 +75,16 @@ export default function CheckoutSummary() {
     <div className="grid gap-8 md:grid-cols-[1fr_320px]">
       <div className="space-y-6">
         <Card>
-          <p className="text-sm font-semibold text-slate-500">{type === 'course' ? 'Course' : type === 'career_track' ? 'Career track' : 'Program'}</p>
+          <p className="text-sm font-semibold text-slate-500">{t(`checkout.type.${type}`)}</p>
           <h1 className="mt-1 text-2xl font-extrabold">{quote.item.title}</h1>
-          {quote.item.courseCount > 1 && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Includes {quote.item.courseCount} courses</p>}
+          {quote.item.courseCount > 1 && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t('checkout.includes', { count: quote.item.courseCount })}</p>}
         </Card>
         <Card>
-          <h2 className="font-bold">Payment method</h2>
-          <div className="mt-4 grid gap-3" role="radiogroup" aria-label="Payment method">
+          <h2 className="font-bold">{t('checkout.method')}</h2>
+          <div className="mt-4 grid gap-3" role="radiogroup" aria-label={t('checkout.method')}>
             {[
-              ['razorpay', 'Razorpay', 'UPI apps, cards, net banking, wallets. Confirmed instantly.', options.razorpay],
-              ['upi', 'Direct UPI transfer', 'Scan a QR code and enter the UTR. Usually confirmed within a few hours.', true],
+              ['razorpay', t('checkout.razorpay'), t('checkout.razorpayHint'), options.razorpay],
+              ['upi', t('checkout.upi'), t('checkout.upiHint'), true],
             ].filter(([, , , on]) => on).map(([value, label, hint]) => (
               <label key={String(value)} className={cn('flex cursor-pointer gap-3 rounded-xl p-4 ring-1', method === value ? 'bg-brand-50 ring-brand-500 dark:bg-brand-900/30' : 'ring-slate-200 dark:ring-slate-700')}>
                 <input type="radio" name="method" value={String(value)} checked={method === value} onChange={() => setMethod(String(value))} className="mt-1 accent-brand-600" />
@@ -95,20 +97,20 @@ export default function CheckoutSummary() {
       <aside>
         <Card className="space-y-4">
           <form onSubmit={(e) => { e.preventDefault(); applyCoupon(code); }} className="flex gap-2">
-            <label htmlFor="coupon" className="sr-only">Coupon code</label>
-            <input id="coupon" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Coupon code" aria-invalid={couponError ? true : undefined}
+            <label htmlFor="coupon" className="sr-only">{t('checkout.coupon')}</label>
+            <input id="coupon" value={code} onChange={(e) => setCode(e.target.value)} placeholder={t('checkout.coupon')} aria-invalid={couponError ? true : undefined}
               className="h-10 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm uppercase dark:border-slate-700 dark:bg-slate-950" />
-            <Button type="submit" variant="secondary" disabled={!code.trim()}>Apply</Button>
+            <Button type="submit" variant="secondary" disabled={!code.trim()}>{t('checkout.apply')}</Button>
           </form>
           {couponError && <p className="text-sm text-danger">{couponError}</p>}
-          {quote.coupon && <p className="flex justify-between text-sm text-emerald-700 dark:text-emerald-300">Coupon {quote.coupon.code} applied <button type="button" className="underline" onClick={() => { setCode(''); applyCoupon(''); }}>Remove</button></p>}
+          {quote.coupon && <p className="flex justify-between text-sm text-emerald-700 dark:text-emerald-300">{t('checkout.couponApplied', { code: quote.coupon.code })} <button type="button" className="underline" onClick={() => { setCode(''); applyCoupon(''); }}>{t('checkout.remove')}</button></p>}
           <dl className="space-y-2 border-t border-slate-200 pt-4 text-sm dark:border-slate-800">
-            <div className="flex justify-between"><dt>Price</dt><dd>{formatINR(quote.subtotal)}</dd></div>
-            {quote.discount > 0 && <div className="flex justify-between text-emerald-700 dark:text-emerald-300"><dt>Discount</dt><dd>−{formatINR(quote.discount)}</dd></div>}
-            <div className="flex justify-between border-t border-slate-200 pt-2 text-lg font-extrabold dark:border-slate-800"><dt>Total</dt><dd>{formatINR(quote.total)}</dd></div>
+            <div className="flex justify-between"><dt>{t('checkout.price')}</dt><dd>{formatINR(quote.subtotal)}</dd></div>
+            {quote.discount > 0 && <div className="flex justify-between text-emerald-700 dark:text-emerald-300"><dt>{t('checkout.discount')}</dt><dd>−{formatINR(quote.discount)}</dd></div>}
+            <div className="flex justify-between border-t border-slate-200 pt-2 text-lg font-extrabold dark:border-slate-800"><dt>{t('checkout.total')}</dt><dd>{formatINR(quote.total)}</dd></div>
           </dl>
           {payError && <Alert tone="danger">{payError}</Alert>}
-          <Button size="lg" className="w-full" onClick={pay} disabled={busy}>{busy ? 'Please wait…' : quote.total === 0 ? 'Enroll for free' : `Pay ${formatINR(quote.total)}`}</Button>
+          <Button size="lg" className="w-full" onClick={pay} disabled={busy}>{busy ? t('checkout.wait') : quote.total === 0 ? t('checkout.free') : t('checkout.pay', { amount: formatINR(quote.total) })}</Button>
         </Card>
       </aside>
     </div>
