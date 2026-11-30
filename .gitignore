@@ -26,7 +26,9 @@ apps/api/uploads/
 # Editors and OS
 .vscode/
 .idea/
-.claude/
+.claude/settings.local.json
 *.swp
 .DS_Store
 Thumbs.db
+
+__pycache__/

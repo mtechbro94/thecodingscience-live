@@ -89,3 +89,11 @@ legacy/          Old site's images + MySQL schema, used only by the ETL import (
 - Bigint ids/counts are parsed to JS numbers (`db/knex.js`). Multi-table writes go through `tx()` / `db.transaction`.
 - Uploads: browser gets a presigned PUT (`POST /uploads/presign`), uploads directly, then `POST /uploads/complete`
   records a `media` row; forms send the `mediaId`. Purposes/limits are `UPLOAD_PURPOSES` in `@tcs/shared`.
+
+## Claude Code setup (`.claude/`)
+
+- Hooks: `guard-secrets.mjs` blocks edits to `.env` files and commits that stage live keys or passwords;
+  `typecheck.sh` runs `pnpm typecheck` on Stop when JS changed; `session-start.sh` prepares cloud sessions.
+- Skills: `add-feature` (end-to-end recipe), `ui-check` (screenshots and design review), `sync-mac` (push to both repos and update the Mac).
+- Subagents: `reviewer` (security, correctness and filler code), `design-critic` (no AI-looking UI).
+- Working principles: write less code with no filler, design like a professional, plan before code.
