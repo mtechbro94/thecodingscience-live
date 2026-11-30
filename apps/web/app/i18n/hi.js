@@ -6,7 +6,7 @@ export default {
   nav: {
     main: 'मुख्य', mobile: 'मोबाइल', menu: 'मेनू',
     courses: 'कोर्स', programs: 'प्रोग्राम', internships: 'इंटर्नशिप', blog: 'ब्लॉग', careers: 'करियर', about: 'हमारे बारे में',
-    login: 'लॉग इन', explore: 'कोर्स देखें', language: 'English', languageLabel: 'यह पेज अंग्रेज़ी में पढ़ें',
+    login: 'लॉग इन', explore: 'कोर्स देखें', more: 'और', contact: 'संपर्क', language: 'English', languageLabel: 'यह पेज अंग्रेज़ी में पढ़ें',
   },
   footer: {
     learn: 'सीखें', company: 'कंपनी', resources: 'संसाधन',
@@ -37,9 +37,13 @@ export default {
     defaultTitle: 'लाइव टेक कोर्स और करियर ट्रैक',
   },
   home: {
-    badge: 'हर महीने नए बैच',
-    titleA: 'कोडिंग सीखें उनसे जो ', titleB: 'रोज़ यही काम करते हैं',
-    intro: 'फुल स्टैक डेवलपमेंट, पायथन, डेटा साइंस और AI के लाइव कोर्स, प्रोजेक्ट, मेंटरशिप और करियर सहायता के साथ।',
+    badge: 'लाइव क्लास · हर महीने नए बैच',
+    title: 'टेक्नोलॉजी और AI इनोवेशन का स्कूल',
+    intro: 'फुल स्टैक डेवलपमेंट, पायथन, डेटा साइंस और AI के लाइव कोर्स, मेंटर के साथ, असली प्रोजेक्ट और करियर सहायता के साथ।',
+    trust: { live: 'हिंदी और अंग्रेज़ी में लाइव क्लास', cert: 'ऐसे सर्टिफ़िकेट जिन्हें कोई भी जाँच सके', projects: 'हर कोर्स में असली प्रोजेक्ट', rating: 'छात्रों की रेटिंग {{rating}}/5' },
+    nextBatch: 'अगला बैच', starts: '{{date}} से शुरू', viewCourse: 'कोर्स देखें',
+    aiTitle: 'AI वैसे सीखें जैसे कंपनियों में टीमें इस्तेमाल करती हैं', aiBody: 'पायथन, मशीन लर्निंग और जनरेटिव AI, पहले हफ़्ते से ही हैंड्स-ऑन प्रोजेक्ट के साथ।', aiCta: 'कोर्स देखें',
+    howIntro: 'पहली क्लास से पहले ऑफ़र तक, एक मेंटर आपके साथ रहता है।',
     browse: 'कोर्स देखें', seeTracks: 'करियर ट्रैक देखें',
     stats: { courses: 'कोर्स', students: 'छात्र', trainers: 'ट्रेनर' },
     why: 'The Coding Science क्यों',
@@ -71,6 +75,9 @@ export default {
     demoTitle: 'अभी तय नहीं कर पाए? मुफ़्त डेमो क्लास लें', demoIntro: 'बताइए आपके लिए कब ठीक रहेगा, हम कॉल करके समय तय करेंगे।',
     demoCta: 'मुफ़्त डेमो क्लास बुक करें', demoTime: 'पसंदीदा दिन और समय (वैकल्पिक)', demoMessage: 'कुछ और बताना चाहें? (वैकल्पिक)',
     demoSend: 'डेमो क्लास का अनुरोध भेजें',
+    audience: 'यह कोर्स किसके लिए है', preview: 'कोर्स की झलक', watchPreview: 'झलक देखें',
+    totals_one: '{{count}} पाठ', totals_other: '{{count}} पाठ', modules_one: '{{count}} मॉड्यूल', modules_other: '{{count}} मॉड्यूल',
+    save: '{{amount}} की बचत', starts: '{{date}} से शुरू', originalPrice: 'असली कीमत',
   },
   track: {
     achieve: 'आप क्या हासिल करेंगे', before: 'शुरू करने से पहले',

@@ -6,6 +6,9 @@ const VARIANTS = {
   secondary: 'bg-white text-slate-900 ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-700 dark:hover:bg-slate-800',
   ghost: 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
   danger: 'bg-danger text-white hover:bg-red-600',
+  // On dark photo or brand backgrounds.
+  light: 'bg-white text-brand-800 shadow-sm hover:bg-brand-50',
+  outlineLight: 'bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20',
 };
 const SIZES = { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4 text-sm', lg: 'h-12 px-6 text-base' };
 

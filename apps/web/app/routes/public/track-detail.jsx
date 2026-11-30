@@ -1,4 +1,5 @@
 import { Link, useLoaderData } from 'react-router';
+import { Check, ChevronRight } from 'lucide-react';
 import { Badge, Button, Card } from '~/components/ui';
 import { CourseCard } from '~/components/blocks';
 import { formatINR } from '~/lib/format';
@@ -29,8 +30,8 @@ export default function TrackDetail() {
           {tr.summary && <p className="mt-3 text-lg text-slate-600 dark:text-slate-400">{tr.summary}</p>}
           {tr.description && <p className="mt-6 whitespace-pre-line text-slate-700 dark:text-slate-300">{tr.description}</p>}
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
-            {tr.outcomes?.length > 0 && <Card><h2 className="font-bold">{t('track.achieve')}</h2><ul className="mt-3 space-y-2 text-sm">{tr.outcomes.map((/** @type {string} */ o) => <li key={o}>✓ {o}</li>)}</ul></Card>}
-            {tr.requirements?.length > 0 && <Card><h2 className="font-bold">{t('track.before')}</h2><ul className="mt-3 space-y-2 text-sm">{tr.requirements.map((/** @type {string} */ o) => <li key={o}>• {o}</li>)}</ul></Card>}
+            {tr.outcomes?.length > 0 && <Card><h2 className="font-bold">{t('track.achieve')}</h2><ul className="mt-3 space-y-2 text-sm">{tr.outcomes.map((/** @type {string} */ o) => <li key={o} className="flex gap-2"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" strokeWidth={2.5} />{o}</li>)}</ul></Card>}
+            {tr.requirements?.length > 0 && <Card><h2 className="font-bold">{t('track.before')}</h2><ul className="mt-3 space-y-2 text-sm">{tr.requirements.map((/** @type {string} */ o) => <li key={o} className="flex gap-2"><ChevronRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-600 dark:text-brand-300" />{o}</li>)}</ul></Card>}
           </div>
         </div>
         <aside className="lg:sticky lg:top-24 lg:self-start">

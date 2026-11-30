@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLoaderData, useLocation, useRevalidator } from 'react-router';
+import { Check } from 'lucide-react';
 import { Alert, Button, Card } from '~/components/ui';
 import { api } from '~/lib/api';
 import { formatINR } from '~/lib/format';
@@ -29,7 +30,7 @@ export default function OrderResult() {
   if (order.status === 'paid') {
     return (
       <Card className="mx-auto max-w-lg text-center">
-        <div aria-hidden="true" className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-100 text-2xl text-emerald-700">✓</div>
+        <div aria-hidden="true" className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-100 text-emerald-700"><Check className="size-7" strokeWidth={2.5} /></div>
         <h1 className="mt-4 text-2xl font-extrabold">{t('checkout.enrolled')}</h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">{t('checkout.orderLine', { title: order.itemTitle, amount: formatINR(order.total), id: order.id })}</p>
         <p className="mt-1 text-sm text-slate-500">{t('checkout.receipt')}</p>

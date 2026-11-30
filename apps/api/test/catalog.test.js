@@ -58,6 +58,22 @@ describe('courses', () => {
     expect((await request(app).get('/api/v1/courses/secret-draft')).status).toBe(404);
   });
 
+  it('returns marketing fields and the next open batch on cards', async () => {
+    const [py] = await db('courses').where({ slug: 'python-programming' }).update({ original_price_paise: 799900, audience: ['Beginners'], preview_url: 'https://youtu.be/x' }).returning('id');
+    const soon = new Date(Date.now() + 5 * 864e5);
+    await db('course_batches').insert([
+      { course_id: py.id, name: 'Past', starts_at: new Date(Date.now() - 864e5) },
+      { course_id: py.id, name: 'Closed', starts_at: new Date(Date.now() + 864e5), status: 'closed' },
+      { course_id: py.id, name: 'Next', starts_at: soon },
+    ]);
+    const card = (await request(app).get('/api/v1/courses?featured=true')).body.data[0];
+    expect(card).toMatchObject({ original_price_paise: 799900 });
+    expect(new Date(card.next_open_batch_at).getTime()).toBe(soon.getTime());
+    const detail = (await request(app).get('/api/v1/courses/python-programming?x=marketing')).body.data;
+    expect(detail).toMatchObject({ audience: ['Beginners'], preview_url: 'https://youtu.be/x' });
+    await db('course_batches').where({ course_id: py.id }).del();
+  });
+
   it('maps legacy numeric ids to slugs', async () => {
     const res = await request(app).get('/api/v1/courses/legacy/7');
     expect(res.body.data.slug).toBe('python-programming');

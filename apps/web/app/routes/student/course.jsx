@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { Check, Star } from 'lucide-react';
 import { reviewSchema } from '@tcs/shared';
 import { Alert, Button, Card } from '~/components/ui';
 import { Textarea } from '~/components/blocks/Textarea';
@@ -150,7 +151,7 @@ export default function StudentCourse() {
                         r.id === current ? 'bg-brand-50 font-semibold text-brand-800 dark:bg-brand-900/40 dark:text-brand-100' : 'hover:bg-slate-100 dark:hover:bg-slate-800')}>
                       <span aria-hidden="true" className={cn('grid size-6 shrink-0 place-items-center rounded-full text-xs',
                         completed.includes(r.id) ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300')}>
-                        {completed.includes(r.id) ? '✓' : i + 1}
+                        {completed.includes(r.id) ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
                       </span>
                       <span className="min-w-0 flex-1 truncate">{r.title}</span>
                       {completed.includes(r.id) && <span className="sr-only">{t('dash.course.watchedSr')}</span>}
@@ -227,9 +228,9 @@ function ReviewForm({ slug, existing }) {
           <legend className="text-sm font-medium">{t('dash.course.yourRating')}</legend>
           <div className="mt-2 flex gap-1">
             {[1, 2, 3, 4, 5].map((n) => (
-              <label key={n} className="cursor-pointer text-2xl">
+              <label key={n} className="cursor-pointer p-0.5">
                 <input type="radio" value={n} className="sr-only" checked={rating === n} onChange={() => form.setValue('rating', n)} />
-                <span aria-hidden="true" className={n <= rating ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600'}>★</span>
+                <Star aria-hidden="true" className={cn('size-7', n <= rating ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600')} fill="currentColor" />
                 <span className="sr-only">{t('dash.course.stars', { count: n })}</span>
               </label>
             ))}

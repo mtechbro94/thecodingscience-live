@@ -33,6 +33,10 @@ describe('admin catalog CRUD', () => {
     const patched = await a.patch(`/admin/courses/${id}`, { summary: 'Models from scratch' });
     expect(patched.body.data).toMatchObject({ summary: 'Models from scratch', status: 'published', featured: false });
 
+    const marketing = await a.patch(`/admin/courses/${id}`, { originalPricePaise: 1499900, audience: ['Graduates'], previewUrl: 'https://youtu.be/abc' });
+    expect(marketing.body.data).toMatchObject({ original_price_paise: 1499900, audience: ['Graduates'], preview_url: 'https://youtu.be/abc' });
+    expect((await a.patch(`/admin/courses/${id}`, { previewUrl: 'javascript:alert(1)' })).status).toBe(422);
+
     const mods = await a.put(`/admin/courses/${id}/modules`, { modules: [{ title: 'Basics', lessons: ['Regression'] }, { title: 'Deep', lessons: [] }] });
     expect(mods.body.data.map((/** @type {any} */ m) => m.position)).toEqual([1, 2]);
     await a.post(`/admin/courses/${id}/recordings`, { title: 'Week 1', url: 'https://youtu.be/w1' }).expect(201);

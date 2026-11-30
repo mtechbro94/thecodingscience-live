@@ -40,10 +40,12 @@ export default function AdminCourse() {
                 { name: 'duration', label: 'Duration', placeholder: '12 weeks' },
                 { name: 'level', label: 'Level', type: 'select', options: COURSE_LEVELS.map((l) => [l, levelLabel(l)]), required: true },
                 { name: 'pricePaise', label: 'Price', type: 'money', required: true },
+                { name: 'originalPricePaise', label: 'Original price (shown struck through; leave empty to hide)', type: 'money', nullable: true },
                 { name: 'trainerId', label: 'Trainer', type: 'select', options: trainerOptions, nullable: true },
                 { name: 'status', label: 'Status', type: 'select', options: [...PUBLISH_STATUSES], required: true },
                 { name: 'featured', label: 'Feature on the home page', type: 'checkbox' },
                 { name: 'outcomes', label: "What you'll learn (one per line)", type: 'list' },
+                { name: 'audience', label: 'Who this course is for (one per line)', type: 'list' },
                 { name: 'prerequisites', label: 'Prerequisites (one per line)', type: 'list' },
                 { name: 'tools', label: 'Tools and technologies (one per line)', type: 'list' },
                 { name: 'projects', label: 'Projects students build (one per line)', type: 'list' },
@@ -52,6 +54,7 @@ export default function AdminCourse() {
                 { name: 'nextBatchAt', label: 'Next batch starts', type: 'datetime', nullable: true },
                 { name: 'seatsLeft', label: 'Seats left (leave empty to hide)', type: 'number', nullable: true },
                 { name: 'certificate', label: 'Certificate on completion', type: 'checkbox' },
+                { name: 'previewUrl', label: 'Preview video (YouTube, Vimeo or Google Drive link)', placeholder: 'https://youtu.be/…', nullable: true },
                 { name: 'faqMd', label: 'FAQ (question on the first line, answer below it, blank line between questions)', type: 'textarea' },
               ]} />
             </Card>

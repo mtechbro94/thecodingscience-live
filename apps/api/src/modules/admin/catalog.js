@@ -52,7 +52,8 @@ export function adminCatalogRoutes({ db }) {
   crud(r, db, {
     path: '/admin/courses', table: 'courses',
     columns: ['id', 'slug', 'title', 'summary', 'description_md', 'duration', 'level', 'price_paise', 'trainer_id', 'status', 'featured', 'cover_media_id',
-      'outcomes', 'prerequisites', 'tools', 'projects', 'mode', 'schedule', 'next_batch_at', 'seats_left', 'certificate', 'faq_md', 'created_at', 'updated_at'],
+      'outcomes', 'prerequisites', 'tools', 'projects', 'mode', 'schedule', 'next_batch_at', 'seats_left', 'certificate', 'faq_md',
+      'original_price_paise', 'audience', 'preview_url', 'created_at', 'updated_at'],
     schema: courseSchema,
     search: ['title', 'slug'],
     filters: { status: z.enum(PUBLISH_STATUSES).optional(), trainerId: z.coerce.number().int().optional() },

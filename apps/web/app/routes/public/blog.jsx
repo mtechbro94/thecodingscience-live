@@ -1,5 +1,6 @@
 import { Link, useLoaderData } from 'react-router';
 import { Cover, PageHeader, Pagination } from '~/components/blocks';
+import { POST_COVERS } from '~/components/blocks/Cover.jsx';
 import { formatDate } from '~/lib/format';
 import { load } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
@@ -25,7 +26,7 @@ export default function Blog() {
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {data.map((/** @type {any} */ b) => (
               <Link key={b.id} to={lp(`/blog/${b.slug}`)} className="group overflow-hidden rounded-card bg-white shadow-sm ring-1 ring-slate-200 transition hover:shadow-lg dark:bg-slate-900 dark:ring-slate-800">
-                <Cover src={b.cover_url} title={b.title} />
+                <Cover src={b.cover_url} title={b.title} fallback={POST_COVERS} />
                 <div className="p-5">
                   <p className="text-xs text-slate-500">{formatDate(b.published_at)}{b.author ? ` · ${b.author}` : ''}</p>
                   <h2 className="mt-2 text-lg font-bold group-hover:text-brand-600">{b.title}</h2>

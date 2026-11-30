@@ -7,7 +7,8 @@ export function catalogRepo(db) {
 
   const courseCard = (/** @type {import('knex').Knex.QueryBuilder} */ q) =>
     q.select(
-      'c.id', 'c.slug', 'c.title', 'c.summary', 'c.level', 'c.duration', 'c.price_paise', 'c.featured', 'c.mode', 'c.next_batch_at', 'c.seats_left',
+      'c.id', 'c.slug', 'c.title', 'c.summary', 'c.level', 'c.duration', 'c.price_paise', 'c.original_price_paise', 'c.featured', 'c.mode', 'c.next_batch_at', 'c.seats_left',
+      db.raw(`(select min(b.starts_at) from course_batches b where b.course_id = c.id and b.status = 'open' and b.starts_at > now()) as next_open_batch_at`),
       coverUrl('c', 'cover_media_id'),
       db.raw(`(select round(avg(rating)::numeric, 1)::float from course_reviews r where r.course_id = c.id and r.status = 'approved') as rating`),
       db.raw(`(select count(*)::int from course_reviews r where r.course_id = c.id and r.status = 'approved') as review_count`),
@@ -27,7 +28,7 @@ export function catalogRepo(db) {
     /** @param {string} slug */
     courseBySlug: (slug) =>
       courseCard(db('courses as c'))
-        .select('c.description_md', 'c.trainer_id', 'c.created_at', 'c.updated_at', 'c.outcomes', 'c.prerequisites', 'c.tools', 'c.projects', 'c.schedule', 'c.certificate', 'c.faq_md')
+        .select('c.description_md', 'c.trainer_id', 'c.created_at', 'c.updated_at', 'c.outcomes', 'c.prerequisites', 'c.tools', 'c.projects', 'c.schedule', 'c.certificate', 'c.faq_md', 'c.audience', 'c.preview_url')
         .where({ 'c.slug': slug, 'c.status': 'published' })
         .first(),
     /** @param {number} legacyId */

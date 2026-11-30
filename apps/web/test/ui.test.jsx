@@ -56,9 +56,16 @@ describe('catalog helpers', () => {
     expect(res.headers.get('Location')).toBe('/career-tracks/data-analyst');
   });
 
-  it('Cover falls back to initials when an image is missing', async () => {
+  it('Cover falls back to a branded panel, or to a stock photo picked per title', async () => {
     const { Cover } = await import('~/components/blocks');
-    const { container } = render(<Cover title="Data Science" />);
-    expect(container.textContent).toBe('DS');
+    const { POST_COVERS } = await import('~/components/blocks/Cover.jsx');
+    const panel = render(<Cover title="Data Science" />).container;
+    expect(panel.querySelector('img')).toBeNull();
+    expect(panel.querySelector('svg')).not.toBeNull();
+    const a = render(<Cover title="Python tips" fallback={POST_COVERS} />).container.querySelector('img')?.getAttribute('src');
+    const b = render(<Cover title="Python tips" fallback={POST_COVERS} />).container.querySelector('img')?.getAttribute('src');
+    expect(a).toMatch(/^\/images\/(code-laptop|team-study|workshop)-960\.webp$/);
+    expect(a).toBe(b);
+    expect(render(<Cover src="/x.jpg" title="T" fallback={POST_COVERS} />).container.querySelector('img')?.getAttribute('src')).toBe('/x.jpg');
   });
 });

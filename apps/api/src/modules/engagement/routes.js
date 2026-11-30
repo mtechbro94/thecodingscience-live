@@ -95,7 +95,9 @@ export function engagementRoutes({ db, mailer }) {
     const { rows } = await db.raw(`select
       (select count(*)::int from courses where status = 'published') as courses,
       (select count(*)::int from users where role = 'student' and status = 'active') as students,
-      (select count(*)::int from users where role = 'trainer' and status = 'active') as trainers`);
+      (select count(*)::int from users where role = 'trainer' and status = 'active') as trainers,
+      (select round(avg(rating)::numeric, 1)::float from course_reviews where status = 'approved') as rating,
+      (select count(*)::int from course_reviews where status = 'approved') as reviews`);
     return { data: rows[0] };
   }));
 

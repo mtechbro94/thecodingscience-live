@@ -6,7 +6,7 @@ export default {
   nav: {
     main: 'Main', mobile: 'Mobile', menu: 'Menu',
     courses: 'Courses', programs: 'Programs', internships: 'Internships', blog: 'Blog', careers: 'Careers', about: 'About',
-    login: 'Log in', explore: 'Explore courses', language: 'हिन्दी', languageLabel: 'Read this page in Hindi',
+    login: 'Log in', explore: 'Explore courses', more: 'More', contact: 'Contact', language: 'हिन्दी', languageLabel: 'Read this page in Hindi',
   },
   footer: {
     learn: 'Learn', company: 'Company', resources: 'Resources',
@@ -37,9 +37,13 @@ export default {
     defaultTitle: 'Live tech courses and career tracks',
   },
   home: {
-    badge: 'New batches every month',
-    titleA: 'Learn to code with people who ', titleB: 'do it for a living',
-    intro: 'Live courses in full stack development, Python, data science and AI, with projects, mentorship and career support.',
+    badge: 'Live classes · New batches every month',
+    title: 'School of Technology and AI Innovations',
+    intro: 'Live, mentor-led courses in full stack development, Python, data science and AI, with real projects and career support.',
+    trust: { live: 'Live classes in English and Hindi', cert: 'Certificates anyone can verify', projects: 'Real projects in every course', rating: 'Rated {{rating}}/5 by students' },
+    nextBatch: 'Next batch', starts: 'Starts {{date}}', viewCourse: 'View course',
+    aiTitle: 'Learn AI the way teams use it at work', aiBody: 'Python, machine learning and generative AI, built into hands-on projects from the first week.', aiCta: 'Explore courses',
+    howIntro: 'From your first class to your first offer, a mentor stays with you.',
     browse: 'Browse courses', seeTracks: 'See career tracks',
     stats: { courses: 'Courses', students: 'Students', trainers: 'Trainers' },
     why: 'Why The Coding Science',
@@ -71,6 +75,9 @@ export default {
     demoTitle: 'Not sure yet? Try a free demo class', demoIntro: "Tell us when suits you and we'll call to fix a time.",
     demoCta: 'Book a free demo class', demoTime: 'Preferred day and time (optional)', demoMessage: 'Anything we should know? (optional)',
     demoSend: 'Request demo class',
+    audience: 'Who this course is for', preview: 'Course preview', watchPreview: 'Watch a preview',
+    totals_one: '{{count}} lesson', totals_other: '{{count}} lessons', modules_one: '{{count}} module', modules_other: '{{count}} modules',
+    save: 'Save {{amount}}', starts: 'Starts {{date}}', originalPrice: 'Original price',
   },
   track: {
     achieve: "What you'll achieve", before: 'Before you start',

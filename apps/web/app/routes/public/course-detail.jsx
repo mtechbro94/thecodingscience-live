@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
+import { Check, ChevronDown, ChevronRight, PlayCircle, Star, UserCheck } from 'lucide-react';
 import { demoRequestSchema } from '@tcs/shared';
-import { Alert, Badge, Button, Card, Input, Textarea } from '~/components/ui';
+import { Alert, Badge, Button, Card, Input, Stars, Textarea } from '~/components/ui';
 import { useApiForm } from '~/features/auth/useApiForm';
 import { api } from '~/lib/api';
 import { Cover, Prose } from '~/components/blocks';
 import { formatDate, formatDateTime, formatINR } from '~/lib/format';
+import { embedUrl } from '~/lib/embed';
 import { load, loadOr } from '~/lib/loaders';
 import { seo } from '~/lib/seo';
 import { localeFromPath, useI18n, withLocale } from '~/i18n';
@@ -23,15 +25,23 @@ export async function loader({ params, request }) {
 export const meta = ({ data, location }) =>
   data ? [
     ...seo({ title: data.course.title, description: data.course.summary, image: data.course.cover_url, locale: localeFromPath(location.pathname) }),
-    { 'script:ld+json': { '@context': 'https://schema.org', '@type': 'Course', name: data.course.title, description: data.course.summary, provider: { '@type': 'Organization', name: 'The Coding Science' } } },
+    { 'script:ld+json': {
+      '@context': 'https://schema.org', '@type': 'Course', name: data.course.title, description: data.course.summary,
+      provider: { '@type': 'Organization', name: 'The Coding Science', sameAs: 'https://thecodingscience.com' },
+      ...(data.course.cover_url ? { image: data.course.cover_url } : {}),
+      offers: { '@type': 'Offer', category: 'Paid', price: (data.course.price_paise / 100).toFixed(2), priceCurrency: 'INR', availability: 'https://schema.org/InStock' },
+      hasCourseInstance: { '@type': 'CourseInstance', courseMode: data.course.mode === 'offline' ? 'Onsite' : data.course.mode === 'hybrid' ? 'Blended' : 'Online',
+        ...(data.course.trainer ? { instructor: { '@type': 'Person', name: data.course.trainer.name } } : {}) },
+      ...(data.course.review_count > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: data.course.rating, reviewCount: data.course.review_count } } : {}),
+    } },
     ...(data.course.faqs?.length ? [{ 'script:ld+json': {
       '@context': 'https://schema.org', '@type': 'FAQPage',
       mainEntity: data.course.faqs.map((/** @type {{ q: string, a: string }} */ f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
     } }] : []),
   ] : [];
 
-/** A titled bullet list section, skipped when empty. @param {{ id: string, title: string, items?: string[], tick?: boolean }} props */
-function ListSection({ id, title, items, tick }) {
+/** A titled bullet list section, skipped when empty. @param {{ id: string, title: string, items?: string[], tick?: boolean, icon?: import('lucide-react').LucideIcon }} props */
+function ListSection({ id, title, items, tick, icon: Icon = tick ? Check : ChevronRight }) {
   if (!items?.length) return null;
   return (
     <section aria-labelledby={id} className="mt-12">
@@ -39,7 +49,7 @@ function ListSection({ id, title, items, tick }) {
       <ul className={tick ? 'mt-4 grid gap-3 sm:grid-cols-2' : 'mt-4 space-y-2'}>
         {items.map((x) => (
           <li key={x} className="flex gap-2 text-slate-700 dark:text-slate-300">
-            <span aria-hidden="true" className={tick ? 'font-bold text-emerald-600' : 'text-brand-600'}>{tick ? '✓' : '•'}</span>{x}
+            <Icon aria-hidden="true" className={tick ? 'mt-0.5 size-5 shrink-0 text-emerald-600 dark:text-emerald-400' : 'mt-0.5 size-5 shrink-0 text-brand-600 dark:text-brand-300'} strokeWidth={tick ? 2.5 : 2} />{x}
           </li>
         ))}
       </ul>
@@ -83,6 +93,9 @@ export default function CourseDetail() {
   const { t, lp, locale } = useI18n();
   /** @type {any[]} */
   const batches = course.batches ?? [];
+  const strike = course.original_price_paise > course.price_paise ? course.original_price_paise : null;
+  const preview = course.preview_url ? embedUrl(course.preview_url) : null;
+  const lessonCount = course.modules.reduce((/** @type {number} */ n, /** @type {any} */ m) => n + m.lessons.length, 0);
   const batch = !batches.length && course.next_batch_at ? new Intl.DateTimeFormat(`${locale}-IN`, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(course.next_batch_at)) : null;
   return (
     <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-28 pt-10 sm:px-6 lg:grid-cols-[1fr_360px] lg:pb-10">
@@ -95,24 +108,42 @@ export default function CourseDetail() {
           {course.duration && <Badge tone="neutral">{course.duration}</Badge>}
           <Badge tone="neutral">{t(`course.mode_${course.mode ?? 'online'}`)}</Badge>
           {course.certificate && <Badge tone="success">{t('course.certificate')}</Badge>}
-          {course.review_count > 0 && <Badge tone="warning">★ {course.rating} · {t('course.reviews', { count: course.review_count })}</Badge>}
+          {course.review_count > 0 && <Badge tone="warning" className="gap-1"><Star aria-hidden="true" className="size-3.5" fill="currentColor" />{course.rating} · {t('course.reviews', { count: course.review_count })}</Badge>}
         </div>
 
+        {preview && (
+          <section aria-labelledby="preview" className="mt-10">
+            <h2 id="preview" className="sr-only">{t('course.preview')}</h2>
+            <div className="aspect-video overflow-hidden rounded-card bg-slate-900 shadow-lg ring-1 ring-slate-200 dark:ring-slate-800">
+              <iframe src={preview} title={`${t('course.preview')}: ${course.title}`} loading="lazy" className="size-full" allow="encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" />
+            </div>
+          </section>
+        )}
+        {!preview && course.preview_url && (
+          <a href={course.preview_url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 font-semibold text-brand-700 hover:underline dark:text-brand-300">
+            <PlayCircle aria-hidden="true" className="size-5" />{t('course.watchPreview')}
+          </a>
+        )}
+
         <ListSection id="learn" title={t('course.learn')} items={course.outcomes} tick />
+        <ListSection id="audience" title={t('course.audience')} items={course.audience} icon={UserCheck} />
         {course.description_html && <section className="mt-10"><Prose html={course.description_html} /></section>}
 
         {course.modules.length > 0 && (
           <section aria-labelledby="curriculum" className="mt-12">
-            <h2 id="curriculum" className="text-2xl font-bold">{t('course.curriculum')}</h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="curriculum" className="text-2xl font-bold">{t('course.curriculum')}</h2>
+              <p className="text-sm text-slate-500">{t('course.modules', { count: course.modules.length })} · {t('course.totals', { count: lessonCount })}</p>
+            </div>
             <div className="mt-4 divide-y divide-slate-200 overflow-hidden rounded-card ring-1 ring-slate-200 dark:divide-slate-800 dark:ring-slate-800">
               {course.modules.map((/** @type {any} */ m, /** @type {number} */ i) => (
                 <details key={m.id} className="group bg-white dark:bg-slate-900" open={i === 0}>
-                  <summary className="flex cursor-pointer items-center justify-between px-5 py-4 font-semibold">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
                     <span>{i + 1}. {m.title}</span>
-                    <span className="text-sm font-normal text-slate-500">{t('course.lessons', { count: m.lessons.length })}</span>
+                    <span className="flex shrink-0 items-center gap-2 text-sm font-normal text-slate-500">{t('course.lessons', { count: m.lessons.length })}<ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" /></span>
                   </summary>
                   <ul className="space-y-2 px-5 pb-4 text-sm text-slate-600 dark:text-slate-400">
-                    {m.lessons.map((/** @type {any} */ l, /** @type {number} */ j) => <li key={j}>• {typeof l === 'string' ? l : l.title}</li>)}
+                    {m.lessons.map((/** @type {any} */ l, /** @type {number} */ j) => <li key={j} className="flex gap-2"><PlayCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-slate-400" />{typeof l === 'string' ? l : l.title}</li>)}
                   </ul>
                 </details>
               ))}
@@ -151,7 +182,7 @@ export default function CourseDetail() {
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {reviews.map((/** @type {any} */ r) => (
                 <Card key={r.id}>
-                  <p className="text-amber-500" aria-label={t('common.outOf5', { rating: r.rating })}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</p>
+                  <Stars rating={r.rating} />
                   {r.body && <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{r.body}</p>}
                   <p className="mt-3 text-xs text-slate-500">{r.author} · {formatDate(r.created_at)}</p>
                 </Card>
@@ -164,8 +195,8 @@ export default function CourseDetail() {
             <h2 id="faq" className="text-2xl font-bold">{t('course.faq')}</h2>
             <div className="mt-4 divide-y divide-slate-200 overflow-hidden rounded-card ring-1 ring-slate-200 dark:divide-slate-800 dark:ring-slate-800">
               {course.faqs.map((/** @type {{ q: string, a: string }} */ f) => (
-                <details key={f.q} className="bg-white dark:bg-slate-900">
-                  <summary className="cursor-pointer px-5 py-4 font-semibold">{f.q}</summary>
+                <details key={f.q} className="group bg-white dark:bg-slate-900">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">{f.q}<ChevronDown aria-hidden="true" className="size-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" /></summary>
                   <p className="whitespace-pre-line px-5 pb-4 text-sm text-slate-600 dark:text-slate-400">{f.a}</p>
                 </details>
               ))}
@@ -180,7 +211,13 @@ export default function CourseDetail() {
         <Card className="overflow-hidden p-0">
           <Cover src={course.cover_url} title={course.title} />
           <div className="space-y-4 p-6">
-            <p className="text-3xl font-extrabold">{formatINR(course.price_paise)}</p>
+            <div>
+              <p className="flex flex-wrap items-baseline gap-x-3">
+                <span className="text-3xl font-extrabold">{formatINR(course.price_paise)}</span>
+                {strike && <s className="text-lg text-slate-500" aria-label={`${t('course.originalPrice')} ${formatINR(strike)}`}>{formatINR(strike)}</s>}
+              </p>
+              {strike && <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400">{t('course.save', { amount: formatINR(strike - course.price_paise) })}</p>}
+            </div>
             {!batches.length && course.seats_left != null && <p className="text-sm font-semibold text-accent-600">{t('course.seatsLeft', { count: course.seats_left })}</p>}
             <Button to={`/checkout/course/${course.slug}`} size="lg" className="w-full">{t('common.enrollNow')}</Button>
             <a href="#demo" className="block text-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{t('course.demoCta')}</a>
@@ -216,7 +253,7 @@ export default function CourseDetail() {
 
       {/* Mobile: keep price + enroll in reach while reading. */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-950/95">
-        <span className="text-xl font-extrabold">{formatINR(course.price_paise)}</span>
+        <span className="flex items-baseline gap-2"><span className="text-xl font-extrabold">{formatINR(course.price_paise)}</span>{strike && <s className="text-sm text-slate-500">{formatINR(strike)}</s>}</span>
         <Button to={`/checkout/course/${course.slug}`}>{t('common.enrollNow')}</Button>
       </div>
     </div>

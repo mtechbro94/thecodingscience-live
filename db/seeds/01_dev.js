@@ -45,6 +45,14 @@ export async function seed(knex) {
     faq_md: 'Do I need prior coding experience?\nNo. We start from the basics.\n\nWhat if I miss a class?\nEvery class is recorded and added to your dashboard.',
   });
 
+  // Example marketing fields (struck-through price, audience); also only fills what's still empty.
+  await knex('courses').where({ slug: 'python-programming' }).whereRaw('cardinality(audience) = 0').update({
+    audience: ['Students and graduates starting out in tech', 'Working professionals moving into software or data', 'Anyone who wants to automate everyday tasks'],
+  });
+  for (const [slug, original] of [['python-programming', 799900], ['full-stack-development', 2499900]]) {
+    await knex('courses').where({ slug }).whereNull('original_price_paise').update({ original_price_paise: original });
+  }
+
   const ids = Object.fromEntries((await knex('courses').select('id', 'slug')).map((r) => [r.slug, r.id]));
 
   const hasModules = await knex('course_modules').where({ course_id: ids['python-programming'] }).first();

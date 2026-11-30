@@ -148,3 +148,13 @@ run on env placeholders until keys are provided.
   and re-issue. Codes look like `TCS-ABCD-EFGH`. The public page `/verify/:code` shows whether a certificate is
   valid and lets the student save it as a PDF (print to PDF, A4 landscape) or add it to LinkedIn.
 - The older single "Next batch starts" and "Seats left" course fields remain as a fallback for courses without batches.
+
+## Marketing pages and images
+
+- Courses also carry `original_price_paise` (shown struck through with "Save ₹…" when higher than the price),
+  `audience` ("Who this course is for") and `preview_url` (YouTube/Vimeo/Drive links embed via `lib/embed.js`;
+  other links open in a new tab). Cards show the earliest upcoming open batch (`next_open_batch_at`) or `next_batch_at`.
+- Stock photos live in `apps/web/public/images/` at 960 and 1920px WebP (credits and Unsplash ids in `CREDITS.md`),
+  rendered with `<Photo name>`. Posts without a cover rotate through `POST_COVERS`; courses without one get a
+  branded panel. Replace stock with real class photos when available.
+- Icons come from `lucide-react`; the hero's rating line appears from 10 approved reviews (`/stats/public`).

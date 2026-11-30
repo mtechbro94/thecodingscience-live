@@ -1,4 +1,5 @@
 import { Link, useLoaderData } from 'react-router';
+import { ChevronRight } from 'lucide-react';
 import { Badge, Button, Card } from '~/components/ui';
 import { PageHeader, TrackCard } from '~/components/blocks';
 import { formatINR } from '~/lib/format';
@@ -35,7 +36,7 @@ export default function Programs() {
                 <Card key={c.id} className="flex flex-col">
                   <div className="flex items-start justify-between gap-2"><h3 className="text-lg font-bold">{c.name}</h3>{c.badge && <Badge>{c.badge}</Badge>}</div>
                   {c.description && <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{c.description}</p>}
-                  <ul className="mt-3 space-y-1 text-sm">{c.courses.map((/** @type {any} */ x) => <li key={x.id}><Link to={lp(`/courses/${x.slug}`)} className="hover:text-brand-600">• {x.title}</Link></li>)}</ul>
+                  <ul className="mt-3 space-y-1 text-sm">{c.courses.map((/** @type {any} */ x) => <li key={x.id}><Link to={lp(`/courses/${x.slug}`)} className="inline-flex items-center gap-1.5 hover:text-brand-600"><ChevronRight aria-hidden="true" className="size-4 text-brand-600 dark:text-brand-300" />{x.title}</Link></li>)}</ul>
                   <div className="mt-auto flex items-center justify-between pt-5">
                     <span className="text-xl font-extrabold">{formatINR(c.price_paise)}</span>
                     <Button to={`/checkout/combo/${c.slug}`} size="sm">{t('common.enroll')}</Button>

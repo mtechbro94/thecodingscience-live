@@ -119,6 +119,7 @@ export const courseSchema = z.object({
   duration: optText(60),
   level: z.enum(COURSE_LEVELS).default('all'),
   pricePaise: paise,
+  originalPricePaise: paise.nullable().optional(),
   trainerId: id.nullable().optional(),
   status: z.enum(PUBLISH_STATUSES).default('draft'),
   featured: z.boolean().default(false),
@@ -133,6 +134,8 @@ export const courseSchema = z.object({
   seatsLeft: z.coerce.number().int().min(0).max(10_000).nullable().optional(),
   certificate: z.boolean().default(true),
   faqMd: z.string().max(20_000).optional().or(z.literal('')).transform((v) => v || null),
+  audience: list().default([]),
+  previewUrl: url.nullable().optional().or(z.literal('').transform(() => null)),
 });
 
 export const modulesSchema = z.object({
