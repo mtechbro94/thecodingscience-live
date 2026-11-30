@@ -21,6 +21,7 @@ import { searchRoutes } from './modules/search/routes.js';
 import { meRoutes } from './modules/me/routes.js';
 import { trainerRoutes } from './modules/trainer/routes.js';
 import { adminRoutes } from './modules/admin/routes.js';
+import { leadRoutes } from './modules/leads/routes.js';
 import { checkoutRoutes, razorpayWebhook } from './modules/checkout/routes.js';
 import { razorpayGateway } from './services/razorpay.js';
 import { smtpMailer } from './services/mailer.js';
@@ -81,6 +82,7 @@ export function createApp({ db, pool, mailer = smtpMailer(), google = googleAuth
   api.use(meRoutes({ db }));
   api.use(trainerRoutes({ db }));
   api.use(adminRoutes({ db, razorpay, mailer }));
+  api.use(leadRoutes({ db }));
   api.use(uploadRoutes({ db, storage }));
   app.use('/api/v1', api);
 

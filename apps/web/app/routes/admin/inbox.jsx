@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { APPLICATION_STATUSES, MESSAGE_STATUSES, REVIEW_STATUSES } from '@tcs/shared';
 import { Alert, Button, Card } from '~/components/ui';
 import { DataState, DashHeader, Pager, StatusBadge, Tabs } from '~/components/dash';
@@ -14,8 +14,7 @@ export default function AdminInbox() {
   const kind = params.get('kind') ?? 'internship';
   const status = params.get('status') ?? '';
   const page = params.get('page');
-  const msgKind = params.get('msgKind') ?? '';
-  const path = tab === 'messages' ? `/admin/messages${qs({ status, page, kind: msgKind })}`
+  const path = tab === 'messages' ? `/admin/messages${qs({ status, page })}`
     : tab === 'applications' ? `/admin/applications${qs({ kind, status, page })}`
       : `/admin/reviews${qs({ status: status || 'pending', page })}`;
   const { data, meta, loading, error, reload } = useApi(path);
@@ -24,7 +23,7 @@ export default function AdminInbox() {
   const rows = /** @type {any} */ (data) ?? [];
   const statuses = tab === 'messages' ? MESSAGE_STATUSES : tab === 'applications' ? APPLICATION_STATUSES : REVIEW_STATUSES;
 
-  const set = (/** @type {Record<string, string>} */ next) => setParams({ tab, ...(tab === 'applications' ? { kind } : {}), ...(tab === 'messages' && msgKind ? { msgKind } : {}), ...next });
+  const set = (/** @type {Record<string, string>} */ next) => setParams({ tab, ...(tab === 'applications' ? { kind } : {}), ...next });
   const update = async (/** @type {string} */ url, /** @type {object} */ body) => {
     setErr('');
     try { await mutate(url, 'PATCH', body); void reload(); } catch (e) { setErr(/** @type {Error} */ (e).message); }
@@ -41,13 +40,7 @@ export default function AdminInbox() {
             <option value="trainer">Trainer applications</option>
           </select>
         )}
-        {tab === 'messages' && (
-          <select aria-label="Message type" value={msgKind} onChange={(e) => setParams({ tab, ...(e.target.value ? { msgKind: e.target.value } : {}) })} className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900">
-            <option value="">All messages</option>
-            <option value="demo">Demo class requests</option>
-            <option value="contact">Contact form</option>
-          </select>
-        )}
+        {tab === 'messages' && <Link to="/admin/leads" className="inline-flex h-10 items-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">Demo-class requests are in Leads →</Link>}
         <select aria-label="Status" value={tab === 'reviews' ? status || 'pending' : status} onChange={(e) => set({ status: e.target.value })} className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm capitalize dark:border-slate-700 dark:bg-slate-900">
           {tab !== 'reviews' && <option value="">All statuses</option>}
           {statuses.map((s) => <option key={s} value={s}>{s}</option>)}

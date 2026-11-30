@@ -162,14 +162,14 @@ describe('public forms', () => {
     expect(Object.keys(bad.body.error.fields).sort()).toEqual(['email', 'message', 'name']);
   });
 
-  it('stores demo class requests against the course', async () => {
+  it('turns demo class requests into leads for the course', async () => {
     await db('rate_limits').del();
     const { agent, csrf } = await agentWithCsrf();
     const res = await agent.post('/api/v1/demo-requests').set('X-CSRF-Token', csrf)
       .send({ courseSlug: 'python-programming', name: 'Meera', email: 'meera@x.com', phone: '+91 98765 43210', preferredTime: 'Weekday evenings' });
     expect(res.status).toBe(201);
-    const row = await db('contact_messages').where({ email: 'meera@x.com' }).first();
-    expect(row).toMatchObject({ kind: 'demo', preferred_time: 'Weekday evenings', subject: 'Free demo class: Python Programming' });
+    const row = await db('leads').where({ email: 'meera@x.com' }).first();
+    expect(row).toMatchObject({ source: 'demo_form', stage: 'new', preferred_time: 'Weekday evenings' });
     const draft = await agent.post('/api/v1/demo-requests').set('X-CSRF-Token', csrf).send({ courseSlug: 'secret-draft', name: 'Meera', email: 'meera@x.com', phone: '9876543210' });
     expect(draft.status).toBe(404);
     await db('rate_limits').del();

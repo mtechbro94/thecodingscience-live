@@ -7,6 +7,7 @@ import { logger } from '../../lib/logger.js';
 import { publish } from '../../lib/events.js';
 import { adminAlertEmail, receiptEmail } from '../../emails/index.js';
 import { classesService } from '../classes/service.js';
+import { leadsService } from '../leads/service.js';
 
 /** @typedef {import('@tcs/shared').OrderItemType} ItemType */
 
@@ -106,6 +107,9 @@ export function checkoutService({ db, razorpay, mailer }) {
           .insert({ user_id: order.user_id, course_id: courseId, order_id: orderId, status: 'active', source: 'purchase', batch_id: order.batch_id ?? null })
           .onConflict(['user_id', 'course_id']).merge({ status: 'active', order_id: orderId, ...(order.batch_id ? { batch_id: order.batch_id } : {}) });
       }
+      // A demo lead with the buyer's email closes as enrolled, in the same transaction.
+      const buyer = await trx('users').where({ id: order.user_id }).first('email');
+      if (buyer?.email) await leadsService(db).markEnrolled(trx, { userId: order.user_id, email: buyer.email, courseIds: item.courseIds });
       if (order.coupon_id) {
         await trx('coupon_redemptions').insert({ coupon_id: order.coupon_id, user_id: order.user_id, order_id: orderId }).onConflict('order_id').ignore();
       }
