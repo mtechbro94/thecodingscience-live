@@ -78,6 +78,7 @@ export default {
     audience: 'Who this course is for', preview: 'Course preview', watchPreview: 'Watch a preview',
     totals_one: '{{count}} lesson', totals_other: '{{count}} lessons', modules_one: '{{count}} module', modules_other: '{{count}} modules',
     save: 'Save {{amount}}', starts: 'Starts {{date}}', originalPrice: 'Original price',
+    emiNoCost: 'No-cost EMI from {{amount}}/month', emiAvailable: 'EMI available at checkout',
   },
   track: {
     achieve: "What you'll achieve", before: 'Before you start',
@@ -134,6 +135,7 @@ export default {
     approved: 'Approved',
   },
   classes: {
+    addCalendar: 'Add to calendar', googleCal: 'Google Calendar', icsFile: 'Apple / Outlook (.ics)',
     upcoming: 'Upcoming classes', none: 'No classes in the next two weeks.', join: 'Join class', live: 'Live now',
     opensSoon: 'The link opens 15 minutes before class', noLink: 'Link coming soon', minutes: '{{count}} min', ist: 'IST',
     batch: 'Your batch', starts: 'Starts {{date}}', pickTitle: 'Pick your batch',

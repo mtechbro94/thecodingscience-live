@@ -158,3 +158,13 @@ run on env placeholders until keys are provided.
   rendered with `<Photo name>`. Posts without a cover rotate through `POST_COVERS`; courses without one get a
   branded panel. Replace stock with real class photos when available.
 - Icons come from `lucide-react`; the hero's rating line appears from 10 approved reviews (`/stats/public`).
+
+## EMI and calendar invites
+
+- **EMI** is handled inside Razorpay Checkout (card EMI, cardless EMI, Pay Later) once enabled in the Razorpay
+  dashboard; the platform only advertises it. Settings `emi_enabled` (`true`) and optional `emi_no_cost_months`
+  (2–24, only when a no-cost offer is live in Razorpay) drive `emiOffer()` in `@tcs/shared`, shown on course pages
+  and on the Razorpay option at checkout for amounts from ₹3,000 (`EMI_MIN_PAISE`). `/checkout/options` returns them.
+- **Add to calendar:** upcoming classes in the student dashboard offer a Google Calendar link and an `.ics` file
+  (`app/lib/calendar.js`), built in the browser. Events link to the course dashboard (the join link only exists
+  inside the join window) and carry a 15-minute alarm. Email and in-app reminders already go out an hour before.

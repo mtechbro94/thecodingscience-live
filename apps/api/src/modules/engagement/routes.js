@@ -85,7 +85,7 @@ export function engagementRoutes({ db, mailer }) {
     }));
 
   // Whitelisted site settings the public pages need (contact details, socials).
-  const PUBLIC_SETTINGS = ['contact_email', 'contact_phone', 'support_email', 'address', 'socials', 'whatsapp_number', 'company_name'];
+  const PUBLIC_SETTINGS = ['contact_email', 'contact_phone', 'support_email', 'address', 'socials', 'whatsapp_number', 'company_name', 'emi_enabled', 'emi_no_cost_months'];
   r.get('/settings/public', cache(600), handle(async () => {
     const rows = await db('settings').whereIn('key', PUBLIC_SETTINGS);
     return { data: Object.fromEntries(rows.map((row) => [row.key, row.value])) };

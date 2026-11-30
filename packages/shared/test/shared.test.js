@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { applyDiscount, can, contactSchema, formatINR, internshipApplicationSchema, parseFaq, rupeesToPaise, slugify } from '../src/index.js';
+import { applyDiscount, can, contactSchema, emiOffer, formatINR, internshipApplicationSchema, parseFaq, rupeesToPaise, slugify } from '../src/index.js';
 
 describe('money', () => {
+  it('offers EMI only when enabled and above the Razorpay minimum', () => {
+    expect(emiOffer(500000, null)).toBeNull();
+    expect(emiOffer(500000, { emi_enabled: 'true' })).toBeNull();
+    expect(emiOffer(299900, { emi_enabled: true })).toBeNull();
+    expect(emiOffer(500000, { emi_enabled: true })).toEqual({ noCostMonths: null, monthlyPaise: null });
+    expect(emiOffer(1499900, { emi_enabled: true, emi_no_cost_months: 6 })).toEqual({ noCostMonths: 6, monthlyPaise: 250000 });
+    expect(emiOffer(1000000, { emi_enabled: true, emi_no_cost_months: 3 })?.monthlyPaise).toBe(333400);
+    expect(emiOffer(500000, { emi_enabled: true, emi_no_cost_months: 1 })?.noCostMonths).toBeNull();
+  });
+
   it('converts rupees (incl. MySQL decimal strings) to integer paise', () => {
     expect(rupeesToPaise('4999.00')).toBe(499900);
     expect(rupeesToPaise(19.995)).toBe(2000);

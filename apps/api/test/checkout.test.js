@@ -43,6 +43,17 @@ async function student(email = 'stu@gmail.com') {
 
 const sign = (/** @type {string} */ o, /** @type {string} */ p) => createHmac('sha256', RZP.keySecret).update(`${o}|${p}`).digest('hex');
 
+describe('options', () => {
+  it('returns EMI settings with Razorpay, and public settings include them', async () => {
+    await db('settings').insert([{ key: 'emi_enabled', value: 'true' }, { key: 'emi_no_cost_months', value: '6' }]).onConflict('key').merge();
+    const res = await request(app).get('/api/v1/checkout/options');
+    expect(res.body.data).toMatchObject({ razorpay: true, upi: true, emi: { emi_enabled: true, emi_no_cost_months: 6 } });
+    const pub = await request(app).get('/api/v1/settings/public?x=emi');
+    expect(pub.body.data).toMatchObject({ emi_enabled: true, emi_no_cost_months: 6 });
+    await db('settings').whereIn('key', ['emi_enabled', 'emi_no_cost_months']).del();
+  });
+});
+
 describe('quote', () => {
   it('prices on the server and applies coupons', async () => {
     const { post } = await student();

@@ -31,3 +31,21 @@ export function applyDiscount(subtotalPaise, type, value) {
   const discount = Math.min(raw, subtotalPaise);
   return { discount, total: subtotalPaise - discount };
 }
+
+/** Razorpay's lowest amount for card EMI; below it EMI options don't appear in Checkout. */
+export const EMI_MIN_PAISE = 300_000;
+
+/**
+ * What to tell students about EMI for an amount, from the `emi_enabled` / `emi_no_cost_months`
+ * settings. Razorpay runs the EMI itself; this only decides the message. With no-cost months set
+ * (a no-cost offer configured in Razorpay), the monthly figure is the amount split evenly, rounded up.
+ * @param {number} totalPaise
+ * @param {{ emi_enabled?: unknown, emi_no_cost_months?: unknown } | null | undefined} settings
+ * @returns {null | { noCostMonths: number | null, monthlyPaise: number | null }}
+ */
+export function emiOffer(totalPaise, settings) {
+  if (settings?.emi_enabled !== true || totalPaise < EMI_MIN_PAISE) return null;
+  const m = Number(settings.emi_no_cost_months);
+  const months = Number.isInteger(m) && m >= 2 && m <= 24 ? m : null;
+  return { noCostMonths: months, monthlyPaise: months ? Math.ceil(totalPaise / months / 100) * 100 : null };
+}

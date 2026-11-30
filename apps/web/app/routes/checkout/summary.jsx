@@ -4,6 +4,7 @@ import { Alert, Button, Card } from '~/components/ui';
 import { api, ApiRequestError } from '~/lib/api';
 import { ensureCsrf } from '~/features/auth/session';
 import { openRazorpay } from '~/features/checkout/razorpay';
+import { emiOffer } from '@tcs/shared';
 import { formatDateTime, formatINR } from '~/lib/format';
 import { cn } from '~/lib/cn';
 import { useI18n, withLearnerLocale } from '~/i18n';
@@ -41,6 +42,8 @@ export default function CheckoutSummary() {
     return (open.find((b) => b.id === wanted) ?? (open.length === 1 ? open[0] : null))?.id ?? null;
   });
   const needsBatch = batches.some((b) => b.seats_left !== 0);
+  const emi = quote ? emiOffer(quote.total, options.emi) : null;
+  const emiText = emi ? (emi.monthlyPaise ? t('course.emiNoCost', { amount: formatINR(emi.monthlyPaise) }) : t('course.emiAvailable')) : '';
 
   if (!quote) {
     return <Card><Alert tone="danger">{error ?? t('checkout.unavailable')}</Alert><Link to="/dashboard" className="mt-4 inline-block font-semibold text-brand-600">{t('checkout.goDashboard')}</Link></Card>;
@@ -114,7 +117,7 @@ export default function CheckoutSummary() {
           <h2 className="font-bold">{t('checkout.method')}</h2>
           <div className="mt-4 grid gap-3" role="radiogroup" aria-label={t('checkout.method')}>
             {[
-              ['razorpay', t('checkout.razorpay'), t('checkout.razorpayHint'), options.razorpay],
+              ['razorpay', t('checkout.razorpay'), emiText ? `${t('checkout.razorpayHint')} ${emiText}.` : t('checkout.razorpayHint'), options.razorpay],
               ['upi', t('checkout.upi'), t('checkout.upiHint'), true],
             ].filter(([, , , on]) => on).map(([value, label, hint]) => (
               <label key={String(value)} className={cn('flex cursor-pointer gap-3 rounded-xl p-4 ring-1', method === value ? 'bg-brand-50 ring-brand-500 dark:bg-brand-900/30' : 'ring-slate-200 dark:ring-slate-700')}>

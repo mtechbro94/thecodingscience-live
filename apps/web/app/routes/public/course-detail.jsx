@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link, useLoaderData } from 'react-router';
-import { Check, ChevronDown, ChevronRight, PlayCircle, Star, UserCheck } from 'lucide-react';
-import { demoRequestSchema } from '@tcs/shared';
+import { Link, useLoaderData, useRouteLoaderData } from 'react-router';
+import { Check, ChevronDown, ChevronRight, CreditCard, PlayCircle, Star, UserCheck } from 'lucide-react';
+import { demoRequestSchema, emiOffer } from '@tcs/shared';
 import { Alert, Badge, Button, Card, Input, Stars, Textarea } from '~/components/ui';
 import { useApiForm } from '~/features/auth/useApiForm';
 import { api } from '~/lib/api';
@@ -95,6 +95,8 @@ export default function CourseDetail() {
   const batches = course.batches ?? [];
   const strike = course.original_price_paise > course.price_paise ? course.original_price_paise : null;
   const preview = course.preview_url ? embedUrl(course.preview_url) : null;
+  // Public settings come from the site layout's loader (no extra request).
+  const emi = emiOffer(course.price_paise, /** @type {any} */ (useRouteLoaderData('components/layout/SiteLayout')));
   const lessonCount = course.modules.reduce((/** @type {number} */ n, /** @type {any} */ m) => n + m.lessons.length, 0);
   const batch = !batches.length && course.next_batch_at ? new Intl.DateTimeFormat(`${locale}-IN`, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(course.next_batch_at)) : null;
   return (
@@ -217,6 +219,12 @@ export default function CourseDetail() {
                 {strike && <s className="text-lg text-slate-500" aria-label={`${t('course.originalPrice')} ${formatINR(strike)}`}>{formatINR(strike)}</s>}
               </p>
               {strike && <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400">{t('course.save', { amount: formatINR(strike - course.price_paise) })}</p>}
+              {emi && (
+                <p className="mt-2 flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400">
+                  <CreditCard aria-hidden="true" className="size-4 text-brand-600 dark:text-brand-300" />
+                  {emi.monthlyPaise ? t('course.emiNoCost', { amount: formatINR(emi.monthlyPaise) }) : t('course.emiAvailable')}
+                </p>
+              )}
             </div>
             {!batches.length && course.seats_left != null && <p className="text-sm font-semibold text-accent-600">{t('course.seatsLeft', { count: course.seats_left })}</p>}
             <Button to={`/checkout/course/${course.slug}`} size="lg" className="w-full">{t('common.enrollNow')}</Button>

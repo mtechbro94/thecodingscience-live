@@ -22,7 +22,12 @@ export function checkoutRoutes(deps) {
   const svc = checkoutService(deps);
   const student = requireRole('student');
 
-  r.get('/checkout/options', (_req, res) => res.json({ data: { razorpay: deps.razorpay.configured(), upi: true } }));
+  // EMI runs inside Razorpay Checkout; these settings only drive the "EMI available" message.
+  r.get('/checkout/options', handle(async () => {
+    const rows = await deps.db('settings').whereIn('key', ['emi_enabled', 'emi_no_cost_months']).select('key', 'value');
+    const emi = Object.fromEntries(rows.map((row) => [row.key, row.value]));
+    return { data: { razorpay: deps.razorpay.configured(), upi: true, emi: deps.razorpay.configured() ? emi : {} } };
+  }));
 
   r.post('/checkout/quote', student, validate('body', checkoutItemSchema), handle(async (req, res) => {
     const q = await svc.quote(res.locals.user.id, res.locals.body);

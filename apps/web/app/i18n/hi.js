@@ -78,6 +78,7 @@ export default {
     audience: 'यह कोर्स किसके लिए है', preview: 'कोर्स की झलक', watchPreview: 'झलक देखें',
     totals_one: '{{count}} पाठ', totals_other: '{{count}} पाठ', modules_one: '{{count}} मॉड्यूल', modules_other: '{{count}} मॉड्यूल',
     save: '{{amount}} की बचत', starts: '{{date}} से शुरू', originalPrice: 'असली कीमत',
+    emiNoCost: '{{amount}}/महीने से बिना ब्याज की EMI', emiAvailable: 'चेकआउट पर EMI उपलब्ध',
   },
   track: {
     achieve: 'आप क्या हासिल करेंगे', before: 'शुरू करने से पहले',
@@ -133,6 +134,7 @@ export default {
     approved: 'स्वीकृत',
   },
   classes: {
+    addCalendar: 'कैलेंडर में जोड़ें', googleCal: 'Google कैलेंडर', icsFile: 'Apple / Outlook (.ics)',
     upcoming: 'आने वाली क्लास', none: 'अगले दो हफ़्तों में कोई क्लास नहीं है।', join: 'क्लास जॉइन करें', live: 'अभी लाइव',
     opensSoon: 'लिंक क्लास से 15 मिनट पहले खुलेगा', noLink: 'लिंक जल्द आएगा', minutes: '{{count}} मिनट', ist: 'IST',
     batch: 'आपका बैच', starts: '{{date}} से शुरू', pickTitle: 'अपना बैच चुनें',
