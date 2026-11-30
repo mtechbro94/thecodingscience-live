@@ -6,6 +6,7 @@ import bcrypt from 'bcryptjs';
  * @param {import('knex').Knex} knex
  */
 export async function seed(knex) {
+  if (process.env.NODE_ENV === 'production') throw new Error('Refusing to seed demo accounts in production');
   const email = process.env.SEED_ADMIN_EMAIL || 'admin@example.com';
   const password = process.env.SEED_ADMIN_PASSWORD || 'change-me';
 

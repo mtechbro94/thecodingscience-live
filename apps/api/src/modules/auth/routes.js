@@ -133,7 +133,7 @@ export function authRoutes({ db, mailer, google }) {
     },
   );
 
-  r.post('/reset-password', validate('body', resetPasswordSchema), async (req, res, next) => {
+  r.post('/reset-password', limiter(db, 'reset-token', { windowMs: HOUR, limit: 10 }), validate('body', resetPasswordSchema), async (req, res, next) => {
     try {
       await svc.resetPassword(res.locals.body.token, res.locals.body.password);
       res.json({ data: { message: 'Your password has been updated. Please sign in.' } });

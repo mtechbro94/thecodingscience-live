@@ -12,7 +12,7 @@ import { ROLES, USER_STATUSES } from './roles.js';
 const text = (max = 200) => z.string().trim().max(max);
 const optText = (max = 200) => text(max).optional().or(z.literal('')).transform((v) => v || null);
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and dashes').max(100);
-const url = z.url('Enter a full URL (https://…)').max(500);
+const url = z.url({ protocol: /^https?$/, error: 'Enter a full URL (https://…)' }).max(500);
 const paise = z.coerce.number().int().min(0).max(10_000_000_00);
 const id = z.coerce.number().int().positive();
 const list = (max = 30) => z.array(text(200).min(1)).max(max);
@@ -100,14 +100,14 @@ export const adminUserCreateSchema = z.object({
   name: text(120).min(2, 'Enter a name'),
   role: z.enum(ROLES),
   phone: optText(20),
-  password: z.string().min(8, 'Use at least 8 characters').max(200).optional(),
+  password: z.string().min(8, 'Use at least 8 characters').max(72, 'Use at most 72 characters').optional(),
 });
 export const adminUserUpdateSchema = z.object({
   name: text(120).min(2).optional(),
   phone: optText(20).optional(),
   role: z.enum(ROLES).optional(),
   status: z.enum(USER_STATUSES).optional(),
-  password: z.string().min(8, 'Use at least 8 characters').max(200).optional(),
+  password: z.string().min(8, 'Use at least 8 characters').max(72, 'Use at most 72 characters').optional(),
   trainerApproved: z.boolean().optional(),
 });
 

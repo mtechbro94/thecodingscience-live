@@ -44,7 +44,7 @@ export const forgotPasswordSchema = z.object({ email });
 
 export const resetPasswordSchema = z.object({
   token: z.string().min(20, 'This reset link is invalid').max(200),
-  password: z.string().min(8, 'Use at least 8 characters').max(200),
+  password: z.string().min(8, 'Use at least 8 characters').max(72, 'Use at most 72 characters'),
 });
 
 export const profileSchema = z.object({
@@ -77,7 +77,7 @@ export const upiSubmitSchema = z.object({
   utr: z.string().trim().regex(/^[A-Za-z0-9]{10,22}$/, 'Enter the 12-digit UTR / reference number'),
 });
 
-const url = z.url('Enter a full URL (https://…)').max(500);
+const url = z.url({ protocol: /^https?$/, error: 'Enter a full URL (https://…)' }).max(500);
 const optionalUrl = url.optional().or(z.literal(''));
 
 export const internshipApplicationSchema = z.object({

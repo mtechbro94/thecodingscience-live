@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyDiscount, can, contactSchema, formatINR, parseFaq, rupeesToPaise, slugify } from '../src/index.js';
+import { applyDiscount, can, contactSchema, formatINR, internshipApplicationSchema, parseFaq, rupeesToPaise, slugify } from '../src/index.js';
 
 describe('money', () => {
   it('converts rupees (incl. MySQL decimal strings) to integer paise', () => {
@@ -30,6 +30,11 @@ describe('schemas + slug', () => {
   it('normalises email and rejects short messages', () => {
     expect(contactSchema.parse({ name: 'Ab', email: 'A@B.CO', message: 'hello world!' }).email).toBe('a@b.co');
     expect(contactSchema.safeParse({ name: 'Ab', email: 'a@b.co', message: 'hi' }).success).toBe(false);
+  });
+  it('only accepts http(s) links', () => {
+    const app = (github) => internshipApplicationSchema.safeParse({ name: 'Asha', email: 'a@x.com', github }).success;
+    expect(app('https://github.com/asha')).toBe(true);
+    expect(app('javascript:alert(1)')).toBe(false);
   });
   it('slugifies course names', () => {
     expect(slugify('Full Stack Development & DevOps')).toBe('full-stack-development-and-devops');

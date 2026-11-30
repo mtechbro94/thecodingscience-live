@@ -78,6 +78,8 @@ export function uploadRoutes({ db, storage }) {
  */
 export function localStorageRoutes(storage) {
   const r = Router();
+  // Uploaded bytes are user content: never sniff them as HTML or run them as a page.
+  r.use((_req, res, next) => { res.set({ 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox" }); next(); });
   r.put('/api/v1/uploads/local', handle(async (req, res) => {
     const ok = storage.verify(/** @type {any} */ (req.query), 'put');
     if (!ok) throw new AppError('forbidden', 'Upload link is invalid or expired');
@@ -94,7 +96,7 @@ export function localStorageRoutes(storage) {
   r.get('/api/v1/media/file', (req, res, next) => {
     const ok = storage.verify(/** @type {any} */ (req.query), 'get');
     if (!ok) return next(new AppError('forbidden', 'Link is invalid or expired'));
-    res.set('Cache-Control', 'private, max-age=60');
+    res.set({ 'Cache-Control': 'private, max-age=60', 'Content-Disposition': 'attachment' });
     res.sendFile(storage.file(ok.key), (err) => { if (err) next(notFound('File')); });
   });
   r.use('/media/public', express.static(storage.file('public/x').replace(/[\\/]x$/, ''), {

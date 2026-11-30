@@ -51,8 +51,8 @@ function load() {
     throw new Error(`Invalid environment configuration:\n${issues}`);
   }
   const env = parsed.data;
-  if (env.NODE_ENV === 'production' && env.SESSION_SECRET.startsWith('dev-only')) {
-    throw new Error('SESSION_SECRET must be set in production');
+  if (env.NODE_ENV === 'production' && (env.SESSION_SECRET.length < 32 || /^(dev-only|change-me)/.test(env.SESSION_SECRET))) {
+    throw new Error('SESSION_SECRET must be a random string of at least 32 characters in production');
   }
   return env;
 }
