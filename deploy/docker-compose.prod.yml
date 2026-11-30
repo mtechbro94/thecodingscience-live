@@ -48,7 +48,7 @@ services:
     restart: unless-stopped
     ports: ["80:80", "443:443"]
     environment: { SITE_DOMAIN: "${SITE_DOMAIN:?set SITE_DOMAIN}" }
-    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro, ../legacy:/srv/legacy-assets:ro, caddy_data:/data]
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro, ../legacy/images:/srv/legacy-assets/images:ro, caddy_data:/data]
     depends_on: [web, api]
 
 volumes:

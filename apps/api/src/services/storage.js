@@ -119,6 +119,6 @@ export function r2Storage(cfg) {
       }
     },
     publicUrl: (key) => `${cfg.publicUrl.replace(/\/$/, '')}/${key}`,
-    signedGetUrl: (key, seconds = 300) => getSignedUrl(client, new GetObjectCommand({ Bucket: cfg.bucket, Key: key }), { expiresIn: seconds }),
+    signedGetUrl: (key, seconds = 300) => getSignedUrl(client, new GetObjectCommand({ Bucket: cfg.bucket, Key: key, ResponseContentDisposition: 'attachment' }), { expiresIn: seconds }),
   };
 }
