@@ -54,14 +54,3 @@ jobs:
           for i in $(seq 1 30); do curl -fs -o /dev/null localhost:3000/ && break; sleep 1; done
           curl -fs -o /dev/null -w "%{http_code}\n" localhost:3000/hi/courses
 
-  flask:
-    name: Legacy Flask app
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - run: python -m compileall -q app config.py run.py wsgi.py tests
-      - run: python -m pytest -q

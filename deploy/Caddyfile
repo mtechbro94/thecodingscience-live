@@ -8,7 +8,7 @@
 	@api path /api/* /socket.io/* /media/* /healthz /sitemap.xml /robots.txt
 	reverse_proxy @api api:4000
 
-	# Old Flask image URLs (/assets/images/…) keep working from a read-only copy of the old assets folder.
+	# Old image URLs (/assets/images/…) keep working from a read-only mount of legacy/ (see legacy/README.md).
 	handle_path /assets/* {
 		root * /srv/legacy-assets
 		file_server

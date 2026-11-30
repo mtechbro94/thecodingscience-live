@@ -1,7 +1,7 @@
 import { rupeesToPaise, slugify } from '@tcs/shared';
 
 /**
- * Pure row mappers from the legacy MySQL schema (database/schema.sql + later ALTERs) to the new
+ * Pure row mappers from the legacy MySQL schema (legacy/mysql/*.sql) to the new
  * Postgres schema. No I/O here, so every rule is unit-tested; legacy.js does the reading and writing.
  * Legacy columns that may be missing on some installs (schema drift) are read defensively.
  */

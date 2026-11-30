@@ -9,11 +9,11 @@ import { importLegacy } from './legacy.js';
 /**
  * Import the live MySQL data into Postgres.
  *
- *   LEGACY_MYSQL_URL=mysql://user:pass@host:3306/thecodin_db pnpm --filter @tcs/api db:import-legacy -- [--dry-run] [--reset] [--images ../../assets/images]
+ *   LEGACY_MYSQL_URL=mysql://user:pass@host:3306/thecodin_db pnpm --filter @tcs/api db:import-legacy -- [--dry-run] [--reset] [--images ../../legacy/images]
  *
  * --dry-run  read everything and print the report, then roll back
  * --reset    clear previously imported catalog/commerce/content data first (users are kept and matched by email)
- * --images   folder with the old site's images (assets/images); copied into local storage as media rows
+ * --images   folder with the old site's images (legacy/images); copied into local storage as media rows
  * --files    folder the old résumé paths are relative to; PDFs are copied as private media
  */
 const args = process.argv.slice(2);
@@ -41,7 +41,7 @@ const source = {
 let images = null;
 if (args.includes('--images') && imagesArg) {
   if (env.STORAGE_DRIVER !== 'local') {
-    console.error('--images copies into local storage. With R2, upload assets/images to public/legacy/ in the bucket first, then run without --images.');
+    console.error('--images copies into local storage. With R2, upload legacy/images to public/legacy/ in the bucket first, then run without --images.');
     process.exit(1);
   }
   const apiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');

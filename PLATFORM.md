@@ -1,7 +1,7 @@
 # The Coding Science — new platform
 
-This is the rebuild described in the **Website Redesign Architecture** (React + Tailwind, Express, Postgres).
-It lives beside the legacy Flask app (`app/`, `database/`, `run.py`), which keeps running unchanged until cutover.
+Built per the **Website Redesign Architecture** (React + Tailwind, Express, Postgres). It replaces the old
+Flask/MySQL site; the old images and MySQL schema are kept in `legacy/` for the data import only.
 
 ## Layout
 
@@ -90,7 +90,7 @@ screens (which have none) stay English. Checkout item titles come back in Hindi 
 
 ```bash
 LEGACY_MYSQL_URL=mysql://user:pass@host:3306/db pnpm --filter @tcs/api db:import-legacy -- --dry-run
-LEGACY_MYSQL_URL=... pnpm --filter @tcs/api db:import-legacy -- --images ../../assets/images
+LEGACY_MYSQL_URL=... pnpm --filter @tcs/api db:import-legacy -- --images ../../legacy/images
 ```
 
 It runs in one transaction and prints counts, skipped rows and warnings. `--dry-run` rolls back at the end;

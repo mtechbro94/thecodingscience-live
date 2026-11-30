@@ -1,98 +1,32 @@
-# Production Environment
-.env
-.env.local
-.env.*.local
-
-# Documentation (not deployed to production)
-*.md
-README.md
-PRODUCTION_DEPLOYMENT.md
-DEPLOYMENT_IN_PROGRESS.md
-LICENSE.md
-!README.md
-!DEPLOY_PYTHONANYWHERE.md
-!CLAUDE.md
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-*.sublime-project
-*.sublime-workspace
-
-# OS
-.DS_Store
-Thumbs.db
-desktop.ini
-.directory
-
-# Logs
-logs/
-*.log
-*.log.*
-
-# Temporary files
-*.tmp
-*.temp
-*.bak
-*~
-last_commit.diff
-
-# Database backups
-*.db.backup
-*.sqlite.backup
-*.db.*
-
-# Uploaded user content (dynamically created)
-assets/uploads/
-
-# Cache and backup
-*.cache
-.cache/
-
-# Node/NPM (if using frontend build tools)
+# Dependencies
 node_modules/
-package-lock.json
-npm-debug.log
 
-# Composer (if using PHP dependencies)
-vendor/
-composer.lock
-
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Type checking
-.mypy_cache/
-.dmypy.json
-dmypy.json
-
-# Misc
-.tern-port
-*.pem
-*.key
-
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-.egg-info/
-dist/
-build/
-.claude/
-
-# New platform (monorepo)
-!PLATFORM.md
-!DEPLOY.md
+# Build output
 .react-router/
 apps/*/build/
 apps/*/dist/
 packages/*/dist/
 coverage/
+
+# Env and secrets
+.env
+.env.local
+.env.*.local
+deploy/.env.production
+*.pem
+*.key
+
+# Runtime data
 apps/api/uploads/
 
-# Real production secrets for the compose deployment
-deploy/.env.production
+# Logs
+*.log
+.dev.log
+
+# Editors and OS
+.vscode/
+.idea/
+.claude/
+*.swp
+.DS_Store
+Thumbs.db

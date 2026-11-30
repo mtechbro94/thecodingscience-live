@@ -1,6 +1,7 @@
-# Deploying the new platform and cutting over from Flask
+# Deploying the platform and cutting over from the old site
 
-The Flask app stays live until the last step of the cutover. Nothing here touches it until you switch DNS.
+The old Flask site stays live on its current server until the last step of the cutover. Nothing here touches it
+until you switch DNS. Its source code was removed from this repo; it remains in git history if you need it.
 
 ## What runs
 
@@ -43,7 +44,7 @@ Choosing and paying for a host is your call; nothing in the code is tied to one.
 4. Rehearse the data import against staging:
    ```bash
    LEGACY_MYSQL_URL=mysql://user:pass@host:3306/db docker compose -f deploy/docker-compose.prod.yml \
-     --env-file deploy/.env.production run --rm -e LEGACY_MYSQL_URL -v "$PWD/assets:/srv/legacy-assets:ro" api \
+     --env-file deploy/.env.production run --rm -e LEGACY_MYSQL_URL -v "$PWD/legacy:/srv/legacy-assets:ro" api \
      node apps/api/src/etl/cli.js --dry-run --images /srv/legacy-assets/images
    ```
    Read the warnings, fix anything in the old data you want fixed, then run the same command without `--dry-run`.
@@ -52,7 +53,7 @@ Choosing and paying for a host is your call; nothing in the code is tied to one.
 ## Cutover (about 30 minutes)
 
 1. Lower the DNS TTL for the domain to 5 minutes a day before.
-2. Put the Flask site in maintenance mode or stop taking payments for the window.
+2. Put the old site in maintenance mode or stop taking payments for the window.
 3. Run the import with `--reset` against production so it has the latest orders and users.
 4. Spot-check counts in the import report against MySQL (`SELECT COUNT(*)` on users, courses, enrollments).
 5. Point DNS (`@` and `www`) at the new server or host.
@@ -62,11 +63,10 @@ Choosing and paying for a host is your call; nothing in the code is tied to one.
 
 ## Rollback
 
-DNS still points at Flask until step 5, so before then there is nothing to undo. After step 5, point DNS back
-to the Flask server; MySQL was never written to. Payments taken on the new site during the window are in
+DNS still points at the old site until step 5, so before then there is nothing to undo. After step 5, point DNS back
+to the old server; MySQL was never written to. Payments taken on the new site during the window are in
 Postgres (`payments` table) and need re-entering by hand if you roll back.
 
 ## After cutover
 
-Keep the Flask server and a MySQL dump for a few weeks, then remove the Flask app from the repo in a
-separate change.
+Keep the old server and a MySQL dump for a few weeks, then delete `legacy/` (see `legacy/README.md`).
