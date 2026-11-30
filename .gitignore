@@ -82,4 +82,5 @@ venv/
 .egg-info/
 dist/
 build/
-.claude/
+.claude/*
+!.claude/settings.json
