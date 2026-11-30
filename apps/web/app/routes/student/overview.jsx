@@ -5,12 +5,13 @@ import { useApi } from '~/features/dash/useApi';
 import { formatDate, formatINR } from '~/lib/format';
 import { useLiveEvent } from '~/features/realtime/socket';
 import { useI18n } from '~/i18n';
+import { ClassList } from '~/features/dash/ClassList';
 
-/** Student home: enrolled courses with progress, latest announcements, recent orders. */
+/** Student home: upcoming live classes, enrolled courses with progress, latest announcements, recent orders. */
 export default function StudentOverview() {
   const { t, locale } = useI18n();
   const { data, loading, error, reload } = useApi('/me/dashboard');
-  useLiveEvent(['enrollment.activated', 'course.announcement', 'payment.verified'], () => { void reload(); });
+  useLiveEvent(['enrollment.activated', 'course.announcement', 'payment.verified', 'class.reminder'], () => { void reload(); });
   /** @type {any} */
   const d = data;
   const coursesHref = locale === 'hi' ? '/hi/courses' : '/courses';
@@ -20,7 +21,14 @@ export default function StudentOverview() {
       <DataState loading={loading} error={error} onRetry={reload} empty={!d}>
         {d && (
           <div className="grid gap-6 lg:grid-cols-3">
-            <section className="lg:col-span-2" aria-labelledby="my-courses">
+            <div className="space-y-6 lg:col-span-2">
+            {d.sessions?.length > 0 && (
+              <section aria-labelledby="upcoming-classes">
+                <h2 id="upcoming-classes" className="mb-3 text-lg font-bold">{t('classes.upcoming')}</h2>
+                <Card className="p-0"><ClassList sessions={d.sessions} showCourse /></Card>
+              </section>
+            )}
+            <section aria-labelledby="my-courses">
               <h2 id="my-courses" className="mb-3 text-lg font-bold">{t('dash.overview.courses')}</h2>
               {d.courses.length === 0 ? (
                 <Card className="text-center">
@@ -41,6 +49,7 @@ export default function StudentOverview() {
                 </ul>
               )}
             </section>
+            </div>
             <aside className="space-y-6">
               <section aria-labelledby="announcements">
                 <h2 id="announcements" className="mb-3 text-lg font-bold">{t('dash.overview.announcements')}</h2>

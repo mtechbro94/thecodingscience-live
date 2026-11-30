@@ -36,6 +36,9 @@ const T = {
     appSubject: (/** @type {string} */ t) => `We received your application: ${t}`,
     appBody: (/** @type {string} */ t) => `Thanks for applying for ${t}. Our team reviews every application and will reply by email.`,
     newsSubject: 'Confirm your subscription to The Coding Science', newsBody: 'Please confirm your subscription.', newsCta: 'Confirm subscription',
+    classSubject: (/** @type {string} */ c, /** @type {string} */ time) => `Class at ${time}: ${c}`,
+    classBody: (/** @type {string} */ title, /** @type {string} */ c, /** @type {string} */ time) => `Your live class "${title}" for ${c} starts at ${time} IST. The join button opens in your dashboard 15 minutes before.`,
+    classCta: 'Open my dashboard',
   },
   hi: {
     hi: (/** @type {string} */ n) => `नमस्ते ${n},`,
@@ -54,6 +57,9 @@ const T = {
     appSubject: (/** @type {string} */ t) => `आपका आवेदन प्राप्त हुआ: ${t}`,
     appBody: (/** @type {string} */ t) => `${t} के लिए आवेदन करने का धन्यवाद। हमारी टीम हर आवेदन देखती है और ईमेल से जवाब देगी।`,
     newsSubject: 'The Coding Science की सदस्यता की पुष्टि करें', newsBody: 'कृपया अपनी सदस्यता की पुष्टि करें।', newsCta: 'सदस्यता की पुष्टि करें',
+    classSubject: (/** @type {string} */ c, /** @type {string} */ time) => `क्लास ${time} बजे: ${c}`,
+    classBody: (/** @type {string} */ title, /** @type {string} */ c, /** @type {string} */ time) => `${c} की आपकी लाइव क्लास "${title}" ${time} (IST) बजे शुरू होगी। जुड़ने का बटन क्लास से 15 मिनट पहले आपके डैशबोर्ड में खुलेगा।`,
+    classCta: 'मेरा डैशबोर्ड खोलें',
   },
 };
 
@@ -134,5 +140,17 @@ export function adminAlertEmail({ title, lines, link }) {
     subject: `[TCS admin] ${title}`,
     text: `${title}\n\n${lines.join('\n')}\n\n${link}`,
     html: wrap(`<p><strong>${esc(title)}</strong></p>${lines.map((x) => `<p style="margin:4px 0">${esc(x)}</p>`).join('')}${button(link, 'Open in admin')}`, 'en'),
+  };
+}
+
+/** @param {{ name: string, course: string, title: string, startsAt: string | Date, link: string, locale?: string }} p @returns {EmailContent} */
+export function classReminderEmail({ name, course, title, startsAt, link, locale }) {
+  const l = pickLocale(locale); const t = T[l];
+  const time = new Intl.DateTimeFormat(`${l}-IN`, { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(startsAt));
+  const body = t.classBody(title, course, time);
+  return {
+    subject: t.classSubject(course, time),
+    text: `${t.hi(name)}\n\n${body}\n${t.classCta}: ${link}`,
+    html: wrap(`<p>${esc(t.hi(name))}</p><p>${esc(body)}</p>${button(link, t.classCta)}`, l),
   };
 }

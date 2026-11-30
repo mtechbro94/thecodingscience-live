@@ -125,6 +125,17 @@ export default {
     verified: 'सत्यापित', captured: 'प्राप्त', rejected: 'अस्वीकृत', created: 'बनाया गया', active: 'सक्रिय', revoked: 'हटाया गया',
     approved: 'स्वीकृत',
   },
+  classes: {
+    upcoming: 'आने वाली क्लास', none: 'अगले दो हफ़्तों में कोई क्लास नहीं है।', join: 'क्लास जॉइन करें', live: 'अभी लाइव',
+    opensSoon: 'लिंक क्लास से 15 मिनट पहले खुलेगा', noLink: 'लिंक जल्द आएगा', minutes: '{{count}} मिनट', ist: 'IST',
+    batch: 'आपका बैच', starts: '{{date}} से शुरू', pickTitle: 'अपना बैच चुनें',
+    pickIntro: 'वह बैच चुनें जिसका समय आपको सही लगे। बैच एक ही बार चुना जा सकता है, बाद में बदलना हो तो हमें लिखें।',
+    pick: 'यह बैच जॉइन करें', full: 'भर गया', seatsLeft_one: '{{count}} सीट बची है', seatsLeft_other: '{{count}} सीटें बची हैं',
+    noBatches: 'अभी कोई बैच खुला नहीं है। अगला बैच शुरू होने पर हम आपको बताएँगे।',
+    batches: 'आने वाले बैच', enrollBatch: 'इस बैच में दाख़िला लें', chooseBatch: 'अपना बैच चुनें',
+    certTitle: 'आपका सर्टिफ़िकेट', certReady: 'बधाई हो, आपने कोर्स पूरा कर लिया!', certView: 'देखें और डाउनलोड करें',
+    certEarn: 'सर्टिफ़िकेट पाने के लिए सभी रिकॉर्डिंग देखें।',
+  },
   dash: {
     complete: '{{value}}% पूरा', total: 'कुल {{count}}',
     loading: 'लोड हो रहा है…', retry: 'फिर से कोशिश करें', empty: 'अभी यहाँ कुछ नहीं है।', close: 'बंद करें', search: 'खोजें', progress: 'प्रगति',

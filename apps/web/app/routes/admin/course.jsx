@@ -58,7 +58,7 @@ export default function AdminCourse() {
             <ModulesEditor key={`m-${c.id}`} courseId={c.id} modules={c.modules} onSaved={reload} />
             <TranslationEditor type="course" id={c.id} source={c} />
           </div>
-          <h2 className="mb-3 mt-8 text-lg font-bold">Content</h2>
+          <h2 className="mb-3 mt-8 text-lg font-bold">Content, batches and students</h2>
           <CourseWorkspace base={`/admin/courses/${id}`} course={c} onChange={reload} />
         </>
       )}

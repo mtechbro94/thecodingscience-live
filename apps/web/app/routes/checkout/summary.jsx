@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Link, useLoaderData, useNavigate, useParams } from 'react-router';
+import { Link, useLoaderData, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Alert, Button, Card } from '~/components/ui';
 import { api, ApiRequestError } from '~/lib/api';
 import { ensureCsrf } from '~/features/auth/session';
 import { openRazorpay } from '~/features/checkout/razorpay';
-import { formatINR } from '~/lib/format';
+import { formatDateTime, formatINR } from '~/lib/format';
 import { cn } from '~/lib/cn';
 import { useI18n, withLearnerLocale } from '~/i18n';
 
@@ -22,8 +22,9 @@ export async function clientLoader({ params }) {
 }
 
 export default function CheckoutSummary() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { options, quote: initial, error } = useLoaderData();
+  const [search] = useSearchParams();
   const { type, slug } = useParams();
   const navigate = useNavigate();
   const [quote, setQuote] = useState(initial);
@@ -32,6 +33,14 @@ export default function CheckoutSummary() {
   const [method, setMethod] = useState(options.razorpay ? 'razorpay' : 'upi');
   const [payError, setPayError] = useState('');
   const [busy, setBusy] = useState(false);
+  /** @type {any[]} */
+  const batches = initial?.batches ?? [];
+  const [batchId, setBatchId] = useState(() => {
+    const wanted = Number(search.get('batch'));
+    const open = batches.filter((b) => b.seats_left !== 0);
+    return (open.find((b) => b.id === wanted) ?? (open.length === 1 ? open[0] : null))?.id ?? null;
+  });
+  const needsBatch = batches.some((b) => b.seats_left !== 0);
 
   if (!quote) {
     return <Card><Alert tone="danger">{error ?? t('checkout.unavailable')}</Alert><Link to="/dashboard" className="mt-4 inline-block font-semibold text-brand-600">{t('checkout.goDashboard')}</Link></Card>;
@@ -48,10 +57,11 @@ export default function CheckoutSummary() {
   };
 
   const pay = async () => {
+    if (needsBatch && !batchId) { setPayError(t('classes.chooseBatch')); document.getElementById('batch-picker')?.scrollIntoView({ behavior: 'smooth' }); return; }
     setBusy(true);
     setPayError('');
     try {
-      const { data } = await api('/checkout/orders', { body: { itemType: type, slug, couponCode: quote.coupon?.code ?? '', method } });
+      const { data } = await api('/checkout/orders', { body: { itemType: type, slug, couponCode: quote.coupon?.code ?? '', method, ...(batchId ? { batchId } : {}) } });
       if (data.status === 'paid') return navigate(`/checkout/orders/${data.orderId}/success`);
       if (data.upi) return navigate(`/checkout/orders/${data.orderId}/upi`);
       try {
@@ -79,6 +89,27 @@ export default function CheckoutSummary() {
           <h1 className="mt-1 text-2xl font-extrabold">{quote.item.title}</h1>
           {quote.item.courseCount > 1 && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t('checkout.includes', { count: quote.item.courseCount })}</p>}
         </Card>
+        {batches.length > 0 && (
+          <Card id="batch-picker">
+            <h2 className="font-bold">{t('classes.chooseBatch')}</h2>
+            <div className="mt-4 grid gap-3" role="radiogroup" aria-label={t('classes.chooseBatch')}>
+              {batches.map((b) => {
+                const full = b.seats_left === 0;
+                return (
+                  <label key={b.id} className={cn('flex gap-3 rounded-xl p-4 ring-1', full ? 'cursor-not-allowed opacity-60 ring-slate-200 dark:ring-slate-700' : 'cursor-pointer',
+                    !full && (batchId === b.id ? 'bg-brand-50 ring-brand-500 dark:bg-brand-900/30' : 'ring-slate-200 dark:ring-slate-700'))}>
+                    <input type="radio" name="batch" value={b.id} disabled={full} checked={batchId === b.id} onChange={() => setBatchId(b.id)} className="mt-1 accent-brand-600" />
+                    <span className="min-w-0">
+                      <span className="block font-semibold">{b.name}</span>
+                      <span className="block text-sm text-slate-600 dark:text-slate-400">{t('classes.starts', { date: formatDateTime(b.starts_at, locale) })}{b.schedule ? ` · ${b.schedule}` : ''}</span>
+                      <span className="text-xs font-semibold text-slate-500">{full ? t('classes.full') : b.seats_left != null ? t('classes.seatsLeft', { count: b.seats_left }) : ''}</span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </Card>
+        )}
         <Card>
           <h2 className="font-bold">{t('checkout.method')}</h2>
           <div className="mt-4 grid gap-3" role="radiogroup" aria-label={t('checkout.method')}>

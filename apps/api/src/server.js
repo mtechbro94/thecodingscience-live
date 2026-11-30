@@ -8,9 +8,11 @@ import { pgPool } from './db/pool.js';
 import { logger } from './lib/logger.js';
 import { createApp } from './app.js';
 import { attachRealtime } from './realtime.js';
+import { classesService } from './modules/classes/service.js';
 
 // Mail is queued on pg-boss; the worker runs in-process unless WORKER=separate (then run src/worker.js).
-const queue = await startQueue({ connectionString: databaseUrl, mailer: smtpMailer(), work: env.WORKER !== 'separate' });
+const queue = await startQueue({ connectionString: databaseUrl, mailer: smtpMailer(), work: env.WORKER !== 'separate',
+  onReminderTick: (mailer) => classesService(db).sendClassReminders(mailer) });
 const app = createApp({ db, pool: pgPool, mailer: queue.mailer });
 const httpServer = createServer(app);
 

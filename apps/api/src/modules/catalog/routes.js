@@ -7,6 +7,7 @@ import { cache, handle } from '../../lib/http.js';
 import { paginate, sortSpec } from '../../lib/paginate.js';
 import { renderMarkdown } from '../../lib/markdown.js';
 import { catalogRepo } from './repo.js';
+import { classesService } from '../classes/service.js';
 import { reqLocale, translate, translateOne } from '../../lib/translate.js';
 
 const slugParam = z.object({ slug: z.string().regex(/^[a-z0-9-]{1,100}$/) });
@@ -41,11 +42,18 @@ export function catalogRoutes({ db }) {
   r.get('/courses/:slug', cache(300), validate('params', slugParam), handle(async (req, res) => {
     const course = await translateOne(db, 'course', await repo.courseBySlug(res.locals.params.slug), reqLocale(req));
     if (!course) throw notFound('Course');
-    const [modules, trainer] = await Promise.all([repo.modules(course.id), course.trainer_id ? repo.trainer(course.trainer_id) : null]);
+    const [modules, trainer, batches] = await Promise.all([repo.modules(course.id), course.trainer_id ? repo.trainer(course.trainer_id) : null, classesService(db).openBatches(course.id)]);
     const { description_md: md, trainer_id: _t, faq_md: faq, ...rest } = course;
     // A batch date in the past isn't news; hide it until the admin sets the next one.
     if (rest.next_batch_at && new Date(rest.next_batch_at) < new Date()) rest.next_batch_at = null;
-    return { data: { ...rest, description_html: renderMarkdown(md), faqs: parseFaq(faq), modules, trainer: trainer ?? null } };
+    return { data: { ...rest, description_html: renderMarkdown(md), faqs: parseFaq(faq), modules, batches, trainer: trainer ?? null } };
+  }));
+
+  // Public certificate verification (employers open /verify/:code on the website).
+  r.get('/certificates/:code', cache(60), validate('params', z.object({ code: z.string().trim().regex(/^[A-Za-z0-9-]{6,20}$/) })), handle(async (_req, res) => {
+    const cert = await classesService(db).certificateByCode(res.locals.params.code);
+    if (!cert) throw notFound('Certificate');
+    return { data: { ...cert, valid: !cert.revoked_at } };
   }));
 
   r.get('/courses/:slug/reviews', cache(300), validate('params', slugParam), validate('query', listQuery), handle(async (_req, res) => {

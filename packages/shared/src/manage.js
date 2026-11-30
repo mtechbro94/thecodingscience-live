@@ -50,6 +50,37 @@ export const resourceSchema = z.object({
 
 export const avatarSchema = z.object({ mediaId: id.nullable() });
 
+const when = z.iso.datetime({ offset: true, message: 'Pick a date and time' });
+
+export const batchSchema = z.object({
+  name: text(120).min(2, 'Name the batch, e.g. "January evening"'),
+  startsAt: when,
+  schedule: optText(200),
+  mode: z.enum(COURSE_MODES).default('online'),
+  seats: z.coerce.number().int().min(1).max(10_000).nullable().optional(),
+  meetUrl: url.optional().or(z.literal('')).transform((v) => v || null),
+  status: z.enum(['open', 'closed', 'completed']).default('open'),
+});
+
+export const sessionSchema = z.object({
+  title: text(200).min(2, 'Give the class a title'),
+  startsAt: when,
+  durationMin: z.coerce.number().int().min(15).max(600).default(120),
+  joinUrl: url.optional().or(z.literal('')).transform((v) => v || null),
+});
+
+/** Repeat a weekly slot: one session per chosen weekday from startsAt for `weeks` weeks. */
+export const sessionSeriesSchema = z.object({
+  title: text(200).min(2, 'Give the classes a title'),
+  startsAt: when,
+  durationMin: z.coerce.number().int().min(15).max(600).default(120),
+  weekdays: z.array(z.coerce.number().int().min(0).max(6)).min(1, 'Pick at least one day').max(7),
+  weeks: z.coerce.number().int().min(1).max(52),
+});
+
+export const certificateIssueSchema = z.object({ userId: id });
+export const batchChoiceSchema = z.object({ batchId: id });
+
 export const announcementSchema = z.object({
   title: text().min(2, 'Add a title'),
   body: text(5000).min(2, 'Write the announcement'),

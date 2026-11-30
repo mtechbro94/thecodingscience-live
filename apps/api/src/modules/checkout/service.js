@@ -6,6 +6,7 @@ import { audit } from '../../lib/audit.js';
 import { logger } from '../../lib/logger.js';
 import { publish } from '../../lib/events.js';
 import { adminAlertEmail, receiptEmail } from '../../emails/index.js';
+import { classesService } from '../classes/service.js';
 
 /** @typedef {import('@tcs/shared').OrderItemType} ItemType */
 
@@ -102,8 +103,8 @@ export function checkoutService({ db, razorpay, mailer }) {
       const item = await resolveItemById(trx, order.item_type, order.item_id);
       for (const courseId of item.courseIds) {
         await trx('enrollments')
-          .insert({ user_id: order.user_id, course_id: courseId, order_id: orderId, status: 'active', source: 'purchase' })
-          .onConflict(['user_id', 'course_id']).merge({ status: 'active', order_id: orderId });
+          .insert({ user_id: order.user_id, course_id: courseId, order_id: orderId, status: 'active', source: 'purchase', batch_id: order.batch_id ?? null })
+          .onConflict(['user_id', 'course_id']).merge({ status: 'active', order_id: orderId, ...(order.batch_id ? { batch_id: order.batch_id } : {}) });
       }
       if (order.coupon_id) {
         await trx('coupon_redemptions').insert({ coupon_id: order.coupon_id, user_id: order.user_id, order_id: orderId }).onConflict('order_id').ignore();
@@ -144,15 +145,22 @@ export function checkoutService({ db, razorpay, mailer }) {
     fulfill,
     upiDetails,
 
-    /** @param {{ id: number, email: string, name: string }} user @param {{ itemType: ItemType, slug: string, couponCode?: string, method: 'razorpay' | 'upi' }} input */
+    /** @param {{ id: number, email: string, name: string }} user @param {{ itemType: ItemType, slug: string, couponCode?: string, method: 'razorpay' | 'upi', batchId?: number }} input */
     async createOrder(user, input) {
       const q = await quote(user.id, input);
+      // Courses with open batches need one picked, so the student lands in a class with a start date.
+      let batchId = null;
+      if (q.item.type === 'course') {
+        const open = await classesService(db).openBatches(q.item.id);
+        if (input.batchId) batchId = (await classesService(db).assertJoinable(db, input.batchId, q.item.id)).id;
+        else if (open.some((b) => b.seats_left !== 0)) throw new AppError('validation_failed', 'Pick a batch', { batchId: ['Pick a batch'] });
+      }
       if (input.method === 'razorpay' && !razorpay.configured() && q.total > 0) {
         throw new AppError('bad_request', 'Card/UPI checkout via Razorpay is not available yet. Please use direct UPI.');
       }
       const [order] = await db('orders').insert({
         user_id: user.id, item_type: q.item.type, item_id: q.item.id,
-        subtotal_paise: q.subtotal, discount_paise: q.discount, total_paise: q.total, coupon_id: q.coupon?.id ?? null,
+        subtotal_paise: q.subtotal, discount_paise: q.discount, total_paise: q.total, coupon_id: q.coupon?.id ?? null, batch_id: batchId,
       }).returning('*');
 
       if (q.total === 0) {

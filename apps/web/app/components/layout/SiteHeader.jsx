@@ -24,7 +24,7 @@ export function SiteHeader() {
   const other = locale === 'hi' ? 'en' : 'hi';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
+    <header className="sticky top-0 z-40 border-b print:hidden border-slate-200/70 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
         <Link to={lp('/')} className="flex items-center gap-2 font-extrabold tracking-tight">
           <LogoMark />

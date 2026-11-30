@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { avatarSchema, idParam, listQuery, profileSchema, progressSchema, reviewSchema } from '@tcs/shared';
+import { avatarSchema, batchChoiceSchema, idParam, listQuery, profileSchema, progressSchema, reviewSchema } from '@tcs/shared';
 import { validate } from '../../middleware/validate.js';
 import { requireAuth, requireRole } from '../../middleware/requireRole.js';
 import { AppError, notFound } from '../../middleware/errors.js';
@@ -9,6 +9,7 @@ import { paginate } from '../../lib/paginate.js';
 import { publish } from '../../lib/events.js';
 import { courseContent } from '../courses/content.js';
 import { assertMedia } from '../uploads/media.js';
+import { classesService } from '../classes/service.js';
 
 const ITEM_TITLE = `coalesce(
   (select title from courses where o.item_type = 'course' and id = o.item_id),
@@ -23,6 +24,7 @@ const ITEM_TITLE = `coalesce(
 export function meRoutes({ db }) {
   const r = Router();
   const content = courseContent(db);
+  const classes = classesService(db);
   const student = requireRole('student');
 
   /** @param {number} userId */
@@ -39,7 +41,7 @@ export function meRoutes({ db }) {
 
   r.get('/me/dashboard', student, handle(async (_req, res) => {
     const userId = res.locals.user.id;
-    const [courses, orders, unread, announcements] = await Promise.all([
+    const [courses, orders, unread, announcements, sessions] = await Promise.all([
       enrolledCourses(userId),
       db('orders as o').where('o.user_id', userId).orderBy('o.created_at', 'desc').limit(5)
         .select('o.id', 'o.item_type', 'o.total_paise', 'o.status', 'o.created_at', db.raw(ITEM_TITLE)),
@@ -49,6 +51,7 @@ export function meRoutes({ db }) {
       }).join('courses as c', 'c.id', 'a.course_id').where('e.status', 'active')
         .orderBy('a.created_at', 'desc').limit(5)
         .select('a.id', 'a.title', 'a.body', 'a.created_at', 'c.id as course_id', 'c.title as course_title'),
+      classes.studentSessions(userId, { days: 14, limit: 5 }),
     ]);
     return {
       data: {
@@ -60,6 +63,7 @@ export function meRoutes({ db }) {
         orders,
         unreadNotifications: Number(unread?.n ?? 0),
         announcements,
+        sessions,
       },
     };
   }));
@@ -95,12 +99,23 @@ export function meRoutes({ db }) {
     const e = await enrollment(userId, courseId);
     if (!e) throw new AppError('forbidden', 'You are not enrolled in this course');
     const course = await db('courses as c').leftJoin('users as u', 'u.id', 'c.trainer_id').where('c.id', courseId)
-      .first('c.id', 'c.slug', 'c.title', 'c.summary', 'c.duration', 'c.level', 'u.name as trainer_name');
+      .first('c.id', 'c.slug', 'c.title', 'c.summary', 'c.duration', 'c.level', 'c.certificate as certificate_offered', 'u.name as trainer_name');
     if (!course) throw notFound('Course');
     const data = await content.load(courseId);
     const completed = content.completed(e.progress, data.recordings.map((/** @type {{id:number}} */ x) => x.id));
-    const review = await db('course_reviews').where({ course_id: courseId, user_id: userId }).first('rating', 'body', 'status');
-    return { data: { ...course, ...data, completed, enrolledAt: e.enrolled_at, myReview: review ?? null } };
+    const [review, batchRow, sessions, certificate, openBatches] = await Promise.all([
+      db('course_reviews').where({ course_id: courseId, user_id: userId }).first('rating', 'body', 'status'),
+      e.batch_id ? db('course_batches').where({ id: e.batch_id }).first('id', 'name', 'starts_at', 'schedule', 'mode', 'status') : null,
+      e.batch_id ? classes.studentSessions(userId, { courseId, limit: 50 }) : [],
+      db('certificates').where({ user_id: userId, course_id: courseId }).whereNull('revoked_at').first('code', 'issued_at'),
+      e.batch_id ? [] : classes.openBatches(courseId),
+    ]);
+    return {
+      data: {
+        ...course, ...data, completed, enrolledAt: e.enrolled_at, myReview: review ?? null,
+        batch: batchRow ?? null, sessions, certificate: certificate ?? null, openBatches,
+      },
+    };
   }));
 
   r.put('/me/courses/:id/progress', student, validate('params', idParam), validate('body', progressSchema), handle(async (_req, res) => {
@@ -115,7 +130,31 @@ export function meRoutes({ db }) {
     if (done) set.add(recordingId); else set.delete(recordingId);
     const progress = { ...(e.progress ?? {}), completed: [...set], lastRecordingId: recordingId };
     await db('enrollments').where({ id: e.id }).update({ progress: JSON.stringify(progress) });
-    return { data: { completed: progress.completed } };
+    // Watching every recording completes the course; issue the certificate if the course offers one.
+    let certificate = null;
+    if (done) {
+      const ids = await db('course_recordings').where({ course_id: courseId }).pluck('id');
+      const course = await db('courses').where({ id: courseId }).first('certificate');
+      if (course?.certificate && ids.length && ids.every((/** @type {number} */ id) => set.has(Number(id)))) {
+        certificate = (await classes.issueCertificate({ userId, courseId })).certificate;
+      }
+    }
+    return { data: { completed: progress.completed, certificate: certificate ? { code: certificate.code, issued_at: certificate.issued_at } : undefined } };
+  }));
+
+  // A student enrolled without a batch (free grant, import, bundle) picks one; or moves while seats allow.
+  r.put('/me/courses/:id/batch', student, validate('params', idParam), validate('body', batchChoiceSchema), handle(async (_req, res) => {
+    const userId = res.locals.user.id;
+    const courseId = res.locals.params.id;
+    const result = await db.transaction(async (trx) => {
+      const e = await trx('enrollments').where({ user_id: userId, course_id: courseId, status: 'active' }).forUpdate().first();
+      if (!e) throw new AppError('forbidden', 'You are not enrolled in this course');
+      if (e.batch_id) throw new AppError('conflict', 'You already have a batch. Contact us to change it.');
+      const b = await classes.assertJoinable(trx, res.locals.body.batchId, courseId, userId);
+      await trx('enrollments').where({ id: e.id }).update({ batch_id: b.id });
+      return { id: b.id, name: b.name };
+    });
+    return { data: result };
   }));
 
   r.post('/courses/:slug/reviews', student, validate('params', z.object({ slug: z.string().max(100) })), validate('body', reviewSchema), handle(async (_req, res) => {

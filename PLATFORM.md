@@ -129,3 +129,22 @@ run on env placeholders until keys are provided.
   `company_name`, `support_email`/`contact_email` and `address` from settings. Review the refund windows before launch.
 - The WhatsApp button uses the `whatsapp_number` setting, falling back to `contact_phone`.
 - The home stats strip shows only from 100 active students (`STATS_MIN_STUDENTS` in `home.jsx`).
+
+## Batches, live classes and certificates
+
+- **Batches** (`course_batches`): several per course, each with a start date, schedule, mode, seat limit, a class link
+  (`meet_url`) and a status (open, closed, completed). Staff manage them in the course workspace, under the
+  **Batches & classes** tab (admin `/admin/courses/:id`, trainer `/trainer/courses/:id`). Open batches that started
+  no more than 7 days ago appear on the course page and at checkout. If a course has an open batch with seats left,
+  checkout requires a `batchId`; seats are checked under a row lock. A student enrolled without a batch (free
+  grant, bundle, import) picks one on their course page, once (`PUT /me/courses/:id/batch`).
+- **Live classes** (`class_sessions`): add one class or a weekly series (chosen weekdays at the same IST time for N
+  weeks). Students see upcoming classes on their dashboard and course page. The join link (the class's own link,
+  or else the batch link) is sent only from 15 minutes before start until the end (`JOIN_EARLY_MIN`).
+- **Reminders**: the `class-reminders` pg-boss job runs every 5 minutes and sends an email plus an in-app
+  notification for classes starting within the hour. Each class is reminded once (`reminder_sent_at`).
+- **Certificates** (`certificates`): issued automatically when a student marks every recording watched (if the
+  course has "Certificate on completion" ticked), or by staff from the **Students** tab, where they can also revoke
+  and re-issue. Codes look like `TCS-ABCD-EFGH`. The public page `/verify/:code` shows whether a certificate is
+  valid and lets the student save it as a PDF (print to PDF, A4 landscape) or add it to LinkedIn.
+- The older single "Next batch starts" and "Seats left" course fields remain as a fallback for courses without batches.

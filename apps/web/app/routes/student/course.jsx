@@ -11,8 +11,10 @@ import { formatDate } from '~/lib/format';
 import { cn } from '~/lib/cn';
 import { useLiveEvent } from '~/features/realtime/socket';
 import { useI18n } from '~/i18n';
+import { ClassList } from '~/features/dash/ClassList';
+import { formatDateTime } from '~/lib/format';
 
-/** Student course space: recording player, curriculum, resources, announcements, review. */
+/** Student course space: live classes and batch, certificate, recording player, curriculum, resources, announcements, review. */
 export default function StudentCourse() {
   const { t, locale } = useI18n();
   const { id } = useParams();
@@ -45,6 +47,7 @@ export default function StudentCourse() {
   async function toggle(/** @type {number} */ recordingId, /** @type {boolean} */ done) {
     const res = await mutate(`/me/courses/${id}/progress`, 'PUT', { recordingId, done });
     setCompleted(res.data.completed);
+    if (res.data.certificate && !c.certificate) void reload();
   }
 
   return (
@@ -126,7 +129,18 @@ export default function StudentCourse() {
               </div>
             </section>
 
-            <aside aria-label={t('dash.course.recordings')}>
+            <aside aria-label={t('dash.course.recordings')} className="space-y-6">
+              <LiveClasses course={c} onPicked={reload} />
+              {c.certificate ? (
+                <Card className="border-l-4 border-emerald-500 p-4">
+                  <h2 className="font-bold">{t('classes.certTitle')}</h2>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{t('classes.certReady')}</p>
+                  <Button to={`/verify/${c.certificate.code}`} size="sm" className="mt-3">{t('classes.certView')}</Button>
+                </Card>
+              ) : c.certificate_offered !== false && c.recordings.length > 0 && (
+                <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-400">{t('classes.certEarn')}</p>
+              )}
+              <div>
               <h2 className="mb-3 font-bold">{t('dash.course.recordings')} <span className="text-sm font-normal text-slate-500">{t('dash.course.watchedOf', { done: completed.length, total: c.recordings.length })}</span></h2>
               <ol className="space-y-1">
                 {c.recordings.map((/** @type {any} */ r, /** @type {number} */ i) => (
@@ -144,11 +158,53 @@ export default function StudentCourse() {
                   </li>
                 ))}
               </ol>
+              </div>
             </aside>
           </div>
         </>
       )}
     </DataState>
+  );
+}
+
+/** Batch, upcoming classes with Join buttons, or a batch picker when the student has none yet. @param {{ course: any, onPicked: () => void }} props */
+function LiveClasses({ course, onPicked }) {
+  const { t, locale } = useI18n();
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(0);
+  if (course.batch) {
+    return (
+      <section aria-labelledby="live-classes">
+        <h2 id="live-classes" className="mb-1 font-bold">{t('classes.upcoming')}</h2>
+        <p className="mb-3 text-sm text-slate-500">{t('classes.batch')}: <span className="font-medium text-slate-700 dark:text-slate-300">{course.batch.name}</span>{course.batch.schedule ? ` · ${course.batch.schedule}` : ''}</p>
+        <Card className="p-0"><ClassList sessions={course.sessions} /></Card>
+      </section>
+    );
+  }
+  if (!course.openBatches?.length) return null;
+  async function pick(/** @type {number} */ batchId) {
+    setErr(''); setBusy(batchId);
+    try { await mutate(`/me/courses/${course.id}/batch`, 'PUT', { batchId }); onPicked(); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(0); }
+  }
+  return (
+    <section aria-labelledby="pick-batch">
+      <h2 id="pick-batch" className="font-bold">{t('classes.pickTitle')}</h2>
+      <p className="mb-3 mt-1 text-sm text-slate-500">{t('classes.pickIntro')}</p>
+      {err && <Alert tone="danger" className="mb-3">{err}</Alert>}
+      <ul className="space-y-2">
+        {course.openBatches.map((/** @type {any} */ b) => (
+          <li key={b.id}>
+            <Card className="p-4 text-sm">
+              <p className="font-semibold">{b.name}</p>
+              <p className="text-slate-500">{t('classes.starts', { date: formatDateTime(b.starts_at, locale) })}{b.schedule ? ` · ${b.schedule}` : ''}</p>
+              {b.seats_left === 0 ? <p className="mt-2 text-xs font-semibold text-slate-500">{t('classes.full')}</p> : (
+                <Button size="sm" className="mt-3" disabled={busy === b.id} onClick={() => pick(b.id)}>{t('classes.pick')}</Button>
+              )}
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

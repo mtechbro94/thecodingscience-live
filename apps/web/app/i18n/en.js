@@ -126,6 +126,17 @@ export default {
     verified: 'Verified', captured: 'Captured', rejected: 'Rejected', created: 'Created', active: 'Active', revoked: 'Revoked',
     approved: 'Approved',
   },
+  classes: {
+    upcoming: 'Upcoming classes', none: 'No classes in the next two weeks.', join: 'Join class', live: 'Live now',
+    opensSoon: 'The link opens 15 minutes before class', noLink: 'Link coming soon', minutes: '{{count}} min', ist: 'IST',
+    batch: 'Your batch', starts: 'Starts {{date}}', pickTitle: 'Pick your batch',
+    pickIntro: 'Choose the batch whose timing suits you. You can pick only once, so write to us if you need to change later.',
+    pick: 'Join this batch', full: 'Full', seatsLeft_one: '{{count}} seat left', seatsLeft_other: '{{count}} seats left',
+    noBatches: 'No batch is open right now. We will let you know when the next one starts.',
+    batches: 'Upcoming batches', enrollBatch: 'Enroll in this batch', chooseBatch: 'Choose your batch',
+    certTitle: 'Your certificate', certReady: 'Congratulations, you finished the course!', certView: 'View and download',
+    certEarn: 'Watch every recording to earn your certificate.',
+  },
   dash: {
     complete: '{{value}}% complete', total: '{{count}} total',
     loading: 'Loading…', retry: 'Try again', empty: 'Nothing here yet.', close: 'Close', search: 'Search', progress: 'Progress',

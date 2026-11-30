@@ -3,11 +3,12 @@ import { Card } from '~/components/ui';
 import { ConfirmButton, FieldForm, Tabs } from '~/components/dash';
 import { mutate } from './useApi';
 import { formatDate } from '~/lib/format';
+import { BatchesPanel, StudentsPanel } from './ClassesPanels';
 
 const PROVIDERS = /** @type {[string, string][]} */ ([['youtube', 'YouTube'], ['vimeo', 'Vimeo'], ['drive', 'Google Drive'], ['zoom', 'Zoom'], ['other', 'Other']]);
 
 /**
- * Recordings, resources and announcements editor for one course. Used by trainers
+ * Recordings, resources, announcements, batches and students for one course. Used by trainers
  * (base "/trainer/courses/:id") and admins (base "/admin/courses/:id").
  * @param {{ base: string, course: any, onChange: () => void, roster?: any[] }} props
  */
@@ -22,7 +23,8 @@ export function CourseWorkspace({ base, course, onChange, roster }) {
         { id: 'recordings', label: 'Recordings', count: course.recordings.length },
         { id: 'resources', label: 'Resources', count: course.resources.length },
         { id: 'announcements', label: 'Announcements', count: course.announcements.length },
-        ...(roster ? [{ id: 'students', label: 'Students', count: roster.length }] : []),
+        { id: 'batches', label: 'Batches & classes' },
+        { id: 'students', label: 'Students', count: roster?.length },
       ]} />
 
       {tab === 'recordings' && (
@@ -101,20 +103,8 @@ export function CourseWorkspace({ base, course, onChange, roster }) {
         </div>
       )}
 
-      {tab === 'students' && roster && (
-        <Card className="p-0">
-          {roster.length === 0 ? <p className="p-5 text-sm text-slate-500">No students enrolled yet.</p> : (
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-              {roster.map((s) => (
-                <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
-                  <span><span className="font-semibold">{s.name}</span> <span className="text-slate-500">{s.email}</span></span>
-                  <span className="text-slate-500">{s.completed}/{course.recordings.length} watched · joined {formatDate(s.enrolled_at)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      )}
+      {tab === 'batches' && <BatchesPanel base={base} />}
+      {tab === 'students' && <StudentsPanel base={base} course={course} />}
     </div>
   );
 }

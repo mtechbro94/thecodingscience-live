@@ -5,7 +5,7 @@ import { Alert, Badge, Button, Card, Input, Textarea } from '~/components/ui';
 import { useApiForm } from '~/features/auth/useApiForm';
 import { api } from '~/lib/api';
 import { Cover, Prose } from '~/components/blocks';
-import { formatDate, formatINR } from '~/lib/format';
+import { formatDate, formatDateTime, formatINR } from '~/lib/format';
 import { load, loadOr } from '~/lib/loaders';
 import { seo } from '~/lib/seo';
 import { localeFromPath, useI18n, withLocale } from '~/i18n';
@@ -81,7 +81,9 @@ function DemoForm({ slug }) {
 export default function CourseDetail() {
   const { course, reviews } = useLoaderData();
   const { t, lp, locale } = useI18n();
-  const batch = course.next_batch_at ? new Intl.DateTimeFormat(`${locale}-IN`, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(course.next_batch_at)) : null;
+  /** @type {any[]} */
+  const batches = course.batches ?? [];
+  const batch = !batches.length && course.next_batch_at ? new Intl.DateTimeFormat(`${locale}-IN`, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(course.next_batch_at)) : null;
   return (
     <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-28 pt-10 sm:px-6 lg:grid-cols-[1fr_360px] lg:pb-10">
       <article>
@@ -179,14 +181,33 @@ export default function CourseDetail() {
           <Cover src={course.cover_url} title={course.title} />
           <div className="space-y-4 p-6">
             <p className="text-3xl font-extrabold">{formatINR(course.price_paise)}</p>
-            {course.seats_left != null && <p className="text-sm font-semibold text-accent-600">{t('course.seatsLeft', { count: course.seats_left })}</p>}
+            {!batches.length && course.seats_left != null && <p className="text-sm font-semibold text-accent-600">{t('course.seatsLeft', { count: course.seats_left })}</p>}
             <Button to={`/checkout/course/${course.slug}`} size="lg" className="w-full">{t('common.enrollNow')}</Button>
             <a href="#demo" className="block text-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{t('course.demoCta')}</a>
             <p className="text-center text-xs text-slate-500">{t('course.payNote')}</p>
-            {(batch || course.schedule) && (
+            {batches.length > 0 && (
+              <section aria-labelledby="batches" className="border-t border-slate-200 pt-4 dark:border-slate-800">
+                <h2 id="batches" className="text-sm font-bold">{t('classes.batches')}</h2>
+                <ul className="mt-2 space-y-2">
+                  {batches.map((b) => (
+                    <li key={b.id} className="rounded-xl p-3 text-sm ring-1 ring-slate-200 dark:ring-slate-700">
+                      <p className="font-semibold">{b.name}</p>
+                      <p className="text-slate-600 dark:text-slate-400">{t('classes.starts', { date: formatDateTime(b.starts_at, locale) })}</p>
+                      {b.schedule && <p className="text-slate-600 dark:text-slate-400">{b.schedule}</p>}
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        {b.seats_left === 0 ? <span className="text-xs font-semibold text-slate-500">{t('classes.full')}</span>
+                          : <span className="text-xs font-semibold text-accent-600">{b.seats_left != null && b.seats_left <= 10 ? t('classes.seatsLeft', { count: b.seats_left }) : t(`course.mode_${b.mode}`)}</span>}
+                        {b.seats_left !== 0 && <Link to={`/checkout/course/${course.slug}?batch=${b.id}`} className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{t('classes.enrollBatch')} →</Link>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {(batch || (!batches.length && course.schedule)) && (
               <dl className="space-y-2 border-t border-slate-200 pt-4 text-sm dark:border-slate-800">
                 {batch && <div className="flex justify-between gap-3"><dt className="text-slate-500">{t('course.nextBatch')}</dt><dd className="text-right font-semibold">{batch}</dd></div>}
-                {course.schedule && <div className="flex justify-between gap-3"><dt className="text-slate-500">{t('course.schedule')}</dt><dd className="text-right font-semibold">{course.schedule}</dd></div>}
+                {!batches.length && course.schedule && <div className="flex justify-between gap-3"><dt className="text-slate-500">{t('course.schedule')}</dt><dd className="text-right font-semibold">{course.schedule}</dd></div>}
               </dl>
             )}
           </div>

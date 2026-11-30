@@ -13,3 +13,12 @@ export function formatDate(d, locale = 'en') {
 export function levelLabel(level) {
   return level === 'all' ? 'All levels' : level.charAt(0).toUpperCase() + level.slice(1);
 }
+
+/** @type {Record<string, Intl.DateTimeFormat>} */
+const dateTimeFmts = {};
+/** Class times, always shown in India time (classes are scheduled in IST). @param {string | Date | null | undefined} d @param {'en' | 'hi'} [locale] */
+export function formatDateTime(d, locale = 'en') {
+  if (!d) return '';
+  dateTimeFmts[locale] ??= new Intl.DateTimeFormat(`${locale}-IN`, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+  return dateTimeFmts[locale].format(new Date(d));
+}

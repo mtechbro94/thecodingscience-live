@@ -62,6 +62,8 @@ export const checkoutItemSchema = z.object({
 
 export const createOrderSchema = checkoutItemSchema.extend({
   method: z.enum(['razorpay', 'upi']),
+  /** The batch to join, for a course that has open batches. */
+  batchId: z.coerce.number().int().positive().optional(),
 });
 
 export const razorpayVerifySchema = z.object({

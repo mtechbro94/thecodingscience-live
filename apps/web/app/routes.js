@@ -32,6 +32,7 @@ export default [
     // Hindi versions of every public page (same files, ids prefixed so they stay unique).
     ...prefix('hi', publicRoutes('hi-')),
     route('newsletter/confirm', 'routes/public/newsletter-confirm.jsx'),
+    route('verify/:code', 'routes/public/verify.jsx'),
   ]),
 
   layout('components/layout/AuthLayout.jsx', [
