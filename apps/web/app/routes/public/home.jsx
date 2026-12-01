@@ -39,7 +39,7 @@ export const headers = () => ({ 'Cache-Control': 'public, max-age=60, s-maxage=3
 function Section({ title, link, children, id }) {
   const { lp } = useI18n();
   return (
-    <section aria-labelledby={id} className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+    <section aria-labelledby={id} className="reveal mx-auto max-w-7xl px-4 py-16 sm:px-6">
       <div className="flex items-end justify-between gap-4">
         <h2 id={id} className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
         {link && <Link to={lp(link.to)} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-brand-600 hover:underline dark:text-brand-300">{link.label}<ArrowRight aria-hidden="true" className="size-4" /></Link>}
@@ -56,7 +56,7 @@ function Newsletter() {
     setDone((await api('/newsletter', { body: values })).data.message);
   });
   return (
-    <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
+    <section className="reveal mx-auto max-w-7xl px-4 pb-20 sm:px-6">
       <div className="rounded-card bg-brand-600 px-6 py-12 text-center text-white sm:px-12">
         <h2 className="text-2xl font-extrabold sm:text-3xl">{t('home.newsTitle')}</h2>
         <p className="mt-2 text-brand-100">{t('home.newsBody')}</p>
@@ -91,11 +91,11 @@ export default function Home() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-brand-900 text-white">
-        <Photo name="hero-class" priority className="absolute inset-0 -z-20 size-full" />
+        <Photo name="hero-class" priority className="settle absolute inset-0 -z-20 size-full" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-brand-900/85 lg:bg-transparent lg:bg-gradient-to-r lg:from-brand-900 lg:via-brand-900/90 lg:to-brand-900/45" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:linear-gradient(to_right,black,transparent_70%)]" />
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1fr_360px]">
-          <div>
+          <div className="rise">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-white ring-1 ring-white/20">
               <span aria-hidden="true" className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-accent-400 opacity-75 motion-reduce:hidden" /><span className="relative inline-flex size-2 rounded-full bg-accent-500" /></span>
               {t('home.badge')}
@@ -121,7 +121,7 @@ export default function Home() {
             )}
           </div>
           {next && (
-            <Link to={lp(`/courses/${next.c.slug}`)} className="group block rounded-card bg-white p-6 text-slate-900 shadow-2xl ring-1 ring-black/5 transition hover:-translate-y-0.5 dark:bg-slate-900 dark:text-slate-100 dark:ring-white/10">
+            <Link to={lp(`/courses/${next.c.slug}`)} className="rise-late group block rounded-card bg-white p-6 text-slate-900 shadow-2xl ring-1 ring-black/5 transition hover:-translate-y-0.5 dark:bg-slate-900 dark:text-slate-100 dark:ring-white/10">
               <p className="flex items-center gap-2 text-sm font-semibold text-accent-600 dark:text-accent-400"><CalendarDays aria-hidden="true" className="size-4" />{t('home.nextBatch')}</p>
               <p className="mt-3 text-xl font-bold leading-snug">{next.c.title}</p>
               <p className="mt-1 text-slate-600 dark:text-slate-400">{t('home.starts', { date: fmtDate(next.at) })}</p>
@@ -132,7 +132,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="pillars" className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-20">
+      <section aria-labelledby="pillars" className="reveal mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-20">
         <h2 id="pillars" className="sr-only">{t('home.why')}</h2>
         <div className="grid gap-6 md:grid-cols-3">
           {PILLARS.map((p, i) => {
@@ -159,7 +159,7 @@ export default function Home() {
       <section aria-labelledby="ai" className="relative isolate overflow-hidden bg-slate-950 text-white">
         <Photo name="ai-circuit" className="absolute inset-0 -z-20 size-full opacity-60" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950 via-slate-950/85 to-slate-950/30" />
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24">
+        <div className="reveal mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24">
           <h2 id="ai" className="max-w-xl text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{t('home.aiTitle')}</h2>
           <p className="mt-4 max-w-xl text-lg text-slate-300">{t('home.aiBody')}</p>
           <Button to={lp('/courses')} size="lg" variant="light" className="mt-8">{t('home.aiCta')}<ArrowRight aria-hidden="true" className="size-4" /></Button>
@@ -173,7 +173,7 @@ export default function Home() {
       )}
 
       <section aria-labelledby="how" className="border-y border-slate-200 bg-white py-20 dark:border-slate-800 dark:bg-slate-900">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
+        <div className="reveal mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
           <Photo name="mentor" sizes="(min-width: 1024px) 50vw, 100vw" className="aspect-[4/3] w-full rounded-card shadow-lg" />
           <div>
             <h2 id="how" className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('home.how')}</h2>
