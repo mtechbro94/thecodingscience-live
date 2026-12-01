@@ -4,7 +4,7 @@ import { CourseCard, PageHeader, Pagination } from '~/components/blocks';
 import { cn } from '~/lib/cn';
 import { load } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
-import { useI18n, withLocale } from '~/i18n';
+import { useI18n } from '~/i18n';
 
 /** @param {any} args */
 export const meta = (args) => pageSeo(args, 'courses.title', 'meta.courses');
@@ -15,7 +15,7 @@ export async function loader({ request }) {
   const p = new URLSearchParams();
   for (const k of ['q', 'level', 'page', 'sort']) if (url.searchParams.get(k)) p.set(k, /** @type {string} */ (url.searchParams.get(k)));
   p.set('limit', '12');
-  return load(withLocale(`/courses?${p}`, request));
+  return load(`/courses?${p}`);
 }
 
 export default function Courses() {

@@ -183,7 +183,7 @@ run on env placeholders until keys are provided.
 
 ## AI programmes and editable site text
 
-- **Programmes** are career tracks. `pnpm db:seed:programmes` creates AI Spark (beginner), AI Nexus (intermediate) and
+- **Programmes** are career tracks. `pnpm db:seed:content` (which also adds the trainer team) creates AI Spark (beginner), AI Nexus (intermediate) and
   AI Venture (advanced), six courses each. It is safe in production (no accounts are created) and never overwrites
   rows that already exist, so edits made in the admin panel survive a re-run. Prices, text, covers, order and which
   courses belong to a programme are all editable under Admin → Tracks and Courses.
@@ -192,3 +192,11 @@ run on env placeholders until keys are provided.
   `GET /content?locale=` returns every block as `"page.key"` and `useI18n().t` prefers it over the built-in string.
 - **Page banners and card covers** use the photos in `apps/web/public/images`; a course, programme or post with its own
   uploaded cover shows that instead.
+
+## Team and English-only site
+
+- **Team:** Admin → Team manages the trainers shown on the About and home pages: name, photo upload, expertise (one per
+  line), order and visibility. Only trainer expertise is shown, no job titles. Public read: `GET /team`.
+- **English only:** the Hindi site, language switcher and per-item Hindi editors are gone; `/hi/…` links redirect to the
+  English page. The API still accepts a `locale` parameter and keeps its `translations` table, unused, so it can be
+  switched back on later. Dark mode is unchanged.

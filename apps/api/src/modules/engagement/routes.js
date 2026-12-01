@@ -67,6 +67,12 @@ export function engagementRoutes({ db, mailer }) {
     return { data: { confirmed: n > 0 } };
   }));
 
+  // The trainer team: name, expertise and a photo (uploaded one first, else the static image).
+  r.get('/team', cache(300), handle(async () => ({
+    data: await db('team_members as t').where('t.is_active', true).orderBy([{ column: 't.sort_order' }, { column: 't.id' }])
+      .select('t.id', 't.name', 't.expertise', db.raw('coalesce((select url from media m where m.id = t.photo_media_id), t.image_url) as photo_url')),
+  })));
+
   r.get('/stories', cache(600), handle(async (req) => ({
     data: await translate(db, 'story', await db('success_stories as s').where('s.is_active', true).orderBy([{ column: 's.sort_order' }, { column: 's.id' }])
       .select('s.id', 's.name', 's.title', 's.body', 's.rating', db.raw('(select url from media m where m.id = s.photo_media_id) as photo_url')), reqLocale(req)),

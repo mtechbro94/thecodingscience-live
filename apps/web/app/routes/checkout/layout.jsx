@@ -2,7 +2,7 @@ import { Link, Outlet, useLoaderData } from 'react-router';
 import { DashLoading } from '~/components/layout/DashShell';
 import { I18nextProvider } from 'react-i18next';
 import { requireRole } from '~/features/auth/session';
-import { i18nFor, learnerLocale } from '~/i18n';
+import { i18nFor } from '~/i18n';
 import { LogoMark } from '~/components/layout/Logo';
 
 export const meta = () => [{ title: 'Checkout · The Coding Science' }, { name: 'robots', content: 'noindex' }];
@@ -15,7 +15,7 @@ export const HydrateFallback = DashLoading;
 
 export default function CheckoutLayout() {
   const { user } = useLoaderData();
-  const i18n = i18nFor(learnerLocale(user));
+  const i18n = i18nFor();
   const t = i18n.t;
   return (
     <I18nextProvider i18n={i18n}>

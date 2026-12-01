@@ -36,11 +36,11 @@ step. Put both services behind one domain with path routing as above, or give th
 
 Choosing and paying for a host is your call; nothing in the code is tied to one.
 
-## Loading the three AI programmes
+## Loading the AI programmes and the team
 
-After the first migration, run `node apps/api/src/db/cli.js seed-programmes` (in compose:
-`docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.production run --rm api node apps/api/src/db/cli.js seed-programmes`).
-It adds AI Spark, AI Nexus and AI Venture with their 18 courses, and can be re-run safely.
+After the first migration, run `node apps/api/src/db/cli.js seed-content` (in compose:
+`docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.production run --rm api node apps/api/src/db/cli.js seed-content`).
+It adds AI Spark, AI Nexus and AI Venture with their 18 courses, plus the trainer team (add their photos in Admin → Team). It can be re-run safely.
 
 ## Before cutover (can be done days ahead)
 

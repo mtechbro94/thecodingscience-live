@@ -6,7 +6,7 @@ export default {
   nav: {
     main: 'Main', mobile: 'Mobile', menu: 'Menu',
     courses: 'Courses', programs: 'Programs', internships: 'Internships', blog: 'Blog', careers: 'Careers', about: 'About',
-    login: 'Log in', explore: 'Explore courses', more: 'More', contact: 'Contact', language: 'हिन्दी', languageLabel: 'Read this page in Hindi',
+    login: 'Log in', explore: 'Explore courses', more: 'More', contact: 'Contact',
   },
   footer: {
     learn: 'Learn', company: 'Company', resources: 'Resources',
@@ -14,7 +14,7 @@ export default {
     rights: '© {{year}} The Coding Science. All rights reserved.',
     legal: 'Legal', privacy: 'Privacy policy', terms: 'Terms of service', refund: 'Refund and cancellation',
   },
-  legal: { updated: 'Last updated {{date}}', englishOnly: 'This policy is published in English. The English version applies.' },
+  legal: { updated: 'Last updated {{date}}' },
   whatsapp: { chat: 'Chat with us on WhatsApp', hello: "Hi! I'd like to know more about your courses." },
   level: { all: 'All levels', beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },
   common: {
@@ -55,7 +55,7 @@ export default {
     featured: 'Featured courses', allCourses: 'All courses', tracks: 'Our AI programmes', allPrograms: 'All programmes',
     how: 'How it works',
     steps: ['Pick a course or career track', 'Enroll with Razorpay or UPI', 'Join live classes and build projects', 'Get placement and internship support'],
-    stories: 'Success stories', fromBlog: 'From the blog', allPosts: 'All posts',
+    stories: 'Success stories', team: 'Learn from working trainers', meetTeam: 'Meet the team', fromBlog: 'From the blog', allPosts: 'All posts',
     newsTitle: 'New batches, free workshops, career tips', newsBody: 'One email a month. Unsubscribe any time.',
     emailLabel: 'Email address', subscribe: 'Subscribe',
   },
@@ -113,7 +113,7 @@ export default {
       ['Industry certification', 'Certificates on completion that strengthen your resume.'],
       ['Career support', 'Resume reviews, interview preparation and placement assistance.'],
     ],
-    team: 'Meet the team', roles: { ceo: 'Founder & CEO (Director)', coo: 'Co-Founder & COO (Director)' },
+    team: 'Meet our trainers',
     ready: 'Ready to join us?', readyBody: 'Take the first step towards your tech career.',
     viewCourses: 'View courses', contactUs: 'Contact us',
   },
@@ -180,7 +180,7 @@ export default {
     },
     profile: {
       title: 'Profile', saved: 'Profile saved.', photo: 'Photo', photoHint: 'A square JPG, PNG or WebP, up to 2 MB.', email: 'Email',
-      google: 'Linked to your Google account.', name: 'Name', phone: 'Phone', language: 'Language', save: 'Save changes',
+      google: 'Linked to your Google account.', name: 'Name', phone: 'Phone', save: 'Save changes',
     },
   },
   media: { choose: 'Choose file', replace: 'Replace', remove: 'Remove', uploading: 'Uploading…' },

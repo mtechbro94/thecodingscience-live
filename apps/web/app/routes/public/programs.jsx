@@ -5,14 +5,14 @@ import { PageHeader, TrackCard } from '~/components/blocks';
 import { formatINR } from '~/lib/format';
 import { loadOr } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
-import { useI18n, withLocale } from '~/i18n';
+import { useI18n } from '~/i18n';
 
 /** @param {any} args */
 export const meta = (args) => pageSeo(args, 'programs.title', 'meta.programs');
 
 /** @param {{ request: Request }} args */
 export async function loader({ request }) {
-  const [tracks, combos] = await Promise.all([loadOr(withLocale('/tracks', request), { data: [] }), loadOr(withLocale('/combos', request), { data: [] })]);
+  const [tracks, combos] = await Promise.all([loadOr('/tracks', { data: [] }), loadOr('/combos', { data: [] })]);
   return { tracks: tracks.data, combos: combos.data };
 }
 

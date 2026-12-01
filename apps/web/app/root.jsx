@@ -1,5 +1,5 @@
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
-import { localeFromPath } from './i18n/index.js';
+
 import './styles/app.css';
 
 export const links = () => [
@@ -18,7 +18,7 @@ const THEME_SCRIPT = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t
 export function Layout({ children }) {
   const { pathname } = useLocation();
   return (
-    <html lang={localeFromPath(pathname)} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -7,7 +7,7 @@ import { openRazorpay } from '~/features/checkout/razorpay';
 import { emiOffer } from '@tcs/shared';
 import { formatDateTime, formatINR } from '~/lib/format';
 import { cn } from '~/lib/cn';
-import { useI18n, withLearnerLocale } from '~/i18n';
+import { useI18n } from '~/i18n';
 
 const TYPES = ['course', 'career_track', 'combo'];
 
@@ -17,7 +17,7 @@ export async function clientLoader({ params }) {
   await ensureCsrf();
   const [options, quote] = await Promise.all([
     api('/checkout/options'),
-    api(withLearnerLocale('/checkout/quote'), { body: { itemType: params.type, slug: params.slug } }).catch((e) => ({ error: e })),
+    api('/checkout/quote', { body: { itemType: params.type, slug: params.slug } }).catch((e) => ({ error: e })),
   ]);
   return { options: options.data, quote: quote.data ?? null, error: quote.error ? quote.error.message : null };
 }
@@ -52,7 +52,7 @@ export default function CheckoutSummary() {
   const applyCoupon = async (/** @type {string} */ value) => {
     setCouponError('');
     try {
-      const res = await api(withLearnerLocale('/checkout/quote'), { body: { itemType: type, slug, couponCode: value } });
+      const res = await api('/checkout/quote', { body: { itemType: type, slug, couponCode: value } });
       setQuote(res.data);
     } catch (err) {
       setCouponError(err instanceof ApiRequestError ? (err.fields?.couponCode?.[0] ?? err.message) : t('checkout.couponFailed'));

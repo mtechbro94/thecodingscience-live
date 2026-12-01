@@ -228,6 +228,14 @@ export const storySchema = z.object({
   photoMediaId: media,
 });
 
+export const teamMemberSchema = z.object({
+  name: text(120).min(2, 'Enter a name'),
+  expertise: list().default([]),
+  isActive: z.boolean().default(true),
+  sortOrder: z.coerce.number().int().default(0),
+  photoMediaId: media,
+});
+
 export const paymentDecisionSchema = z.object({
   action: z.enum(['verify', 'reject']),
   note: text(500).optional(),

@@ -10,12 +10,12 @@ import { formatDate, formatDateTime, formatINR } from '~/lib/format';
 import { embedUrl } from '~/lib/embed';
 import { load, loadOr } from '~/lib/loaders';
 import { seo } from '~/lib/seo';
-import { localeFromPath, useI18n, withLocale } from '~/i18n';
+import { useI18n } from '~/i18n';
 
 /** @param {{ params: { slug: string }, request: Request }} args */
 export async function loader({ params, request }) {
   const [course, reviews] = await Promise.all([
-    load(withLocale(`/courses/${params.slug}`, request)),
+    load(`/courses/${params.slug}`),
     loadOr(`/courses/${params.slug}/reviews?limit=6`, { data: [] }),
   ]);
   return { course: course.data, reviews: reviews.data };
@@ -24,7 +24,7 @@ export async function loader({ params, request }) {
 /** @param {{ data: any, location: { pathname: string } }} args */
 export const meta = ({ data, location }) =>
   data ? [
-    ...seo({ title: data.course.title, description: data.course.summary, image: data.course.cover_url, locale: localeFromPath(location.pathname) }),
+    ...seo({ title: data.course.title, description: data.course.summary, image: data.course.cover_url }),
     { 'script:ld+json': {
       '@context': 'https://schema.org', '@type': 'Course', name: data.course.title, description: data.course.summary,
       provider: { '@type': 'Organization', name: 'The Coding Science', sameAs: 'https://thecodingscience.com' },

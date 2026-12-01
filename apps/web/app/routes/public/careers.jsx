@@ -8,14 +8,14 @@ import { MediaInput } from '~/components/dash/MediaInput';
 import { api } from '~/lib/api';
 import { loadOr } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
-import { useI18n, withLocale } from '~/i18n';
+import { useI18n } from '~/i18n';
 
 /** @param {any} args */
 export const meta = (args) => pageSeo(args, 'careers.title', 'meta.careers');
 
 /** @param {{ request: Request }} args */
 export async function loader({ request }) {
-  return (await loadOr(withLocale('/careers/positions', request), { data: [] })).data;
+  return (await loadOr('/careers/positions', { data: [] })).data;
 }
 
 /** @param {{ position: any, onDone: () => void }} props */

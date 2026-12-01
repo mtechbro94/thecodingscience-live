@@ -5,15 +5,15 @@ import { CourseCard, PageHeader } from '~/components/blocks';
 import { formatINR } from '~/lib/format';
 import { load } from '~/lib/loaders';
 import { seo } from '~/lib/seo';
-import { localeFromPath, useI18n, withLocale } from '~/i18n';
+import { useI18n } from '~/i18n';
 
 /** @param {{ params: { slug: string }, request: Request }} args */
 export async function loader({ params, request }) {
-  return (await load(withLocale(`/tracks/${params.slug}`, request))).data;
+  return (await load(`/tracks/${params.slug}`)).data;
 }
 
 /** @param {{ data: any, location: { pathname: string } }} args */
-export const meta = ({ data, location }) => (data ? seo({ title: data.name, description: data.summary, locale: localeFromPath(location.pathname) }) : []);
+export const meta = ({ data, location }) => (data ? seo({ title: data.name, description: data.summary }) : []);
 
 export default function TrackDetail() {
   const tr = useLoaderData();

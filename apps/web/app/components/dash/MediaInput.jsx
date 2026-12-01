@@ -16,7 +16,7 @@ export function MediaInput({ label, purpose, url, onChange, error, hint, name })
   const [fileName, setFileName] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const isImage = purpose === 'avatar' || purpose === 'cover' || purpose === 'story';
+  const isImage = purpose === 'avatar' || purpose === 'cover' || purpose === 'story' || purpose === 'team';
 
   async function pick(/** @type {File | undefined} */ file) {
     if (!file) return;

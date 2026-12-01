@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import {
   adminBlogSchema, comboSchema, couponBaseSchema, couponSchema, courseListSchema, courseSchema, idParam,
-  internshipSchema, modulesSchema, positionSchema, slugify, storySchema, trackSchema,
+  internshipSchema, modulesSchema, positionSchema, slugify, storySchema, teamMemberSchema, trackSchema,
   BLOG_STATUSES, INTERNSHIP_CATEGORIES, PUBLISH_STATUSES,
 } from '@tcs/shared';
 import { z } from 'zod';
@@ -209,6 +209,18 @@ export function adminCatalogRoutes({ db }) {
       return columnsFrom(b);
     },
     detail: async (id) => ({ photo_url: await mediaUrl(db, id, 'success_stories', 'photo_media_id') }),
+  });
+
+  crud(r, db, {
+    path: '/admin/team', table: 'team_members',
+    columns: ['id', 'name', 'expertise', 'is_active', 'sort_order', 'photo_media_id', 'created_at'],
+    schema: teamMemberSchema, search: ['name'], filters: { isActive: boolFilter },
+    sort: { sort_order: 'sort_order', created: 'created_at' }, defaultSort: ['sort_order', 'asc'],
+    async toRow(b, ctx) {
+      await assertMedia(db, b.photoMediaId, 'team', { id: ctx.actorId, role: 'admin' }, 'photoMediaId');
+      return columnsFrom(b);
+    },
+    detail: async (id) => ({ photo_url: await mediaUrl(db, id, 'team_members', 'photo_media_id') }),
   });
 
   return r;

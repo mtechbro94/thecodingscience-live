@@ -37,7 +37,7 @@ export default function StudentCourse() {
     return (
       <Card className="mx-auto max-w-lg text-center">
         <h1 className="text-xl font-bold">{t('dash.course.notEnrolled')}</h1>
-        <Button to={locale === 'hi' ? '/hi/courses' : '/courses'} className="mt-4">{t('dash.overview.browse')}</Button>
+        <Button to={'/courses'} className="mt-4">{t('dash.overview.browse')}</Button>
       </Card>
     );
   }

@@ -1,24 +1,23 @@
 import { index, layout, prefix, route } from '@react-router/dev/routes';
 
-/** Public pages, built once per locale. English ids are the defaults; Hindi ones get a "hi-" prefix. @param {string} id */
-function publicRoutes(id) {
-  const o = (/** @type {string} */ name) => (id ? { id: `${id}${name}` } : {});
+/** Public pages. */
+function publicRoutes() {
   return [
-    index('routes/public/home.jsx', o('home')),
-    route('courses', 'routes/public/courses.jsx', o('courses')),
-    route('courses/:slug', 'routes/public/course-detail.jsx', o('course')),
-    route('career-tracks/:slug', 'routes/public/track-detail.jsx', o('track')),
-    route('programs', 'routes/public/programs.jsx', o('programs')),
-    route('blog', 'routes/public/blog.jsx', o('blog')),
-    route('blog/:slug', 'routes/public/blog-post.jsx', o('blog-post')),
-    route('internships', 'routes/public/internships.jsx', o('internships')),
-    route('careers', 'routes/public/careers.jsx', o('careers')),
-    route('about', 'routes/public/about.jsx', o('about')),
-    route('contact', 'routes/public/contact.jsx', o('contact')),
-    route('search', 'routes/public/search.jsx', o('search')),
-    route('privacy', 'routes/public/legal.jsx', { id: `${id}legal-privacy` }), // one file, three pages: ids must differ
-    route('terms', 'routes/public/legal.jsx', { id: `${id}legal-terms` }), // one file, three pages: ids must differ
-    route('refund-policy', 'routes/public/legal.jsx', { id: `${id}legal-refund` }), // one file, three pages: ids must differ
+    index('routes/public/home.jsx'),
+    route('courses', 'routes/public/courses.jsx'),
+    route('courses/:slug', 'routes/public/course-detail.jsx'),
+    route('career-tracks/:slug', 'routes/public/track-detail.jsx'),
+    route('programs', 'routes/public/programs.jsx'),
+    route('blog', 'routes/public/blog.jsx'),
+    route('blog/:slug', 'routes/public/blog-post.jsx'),
+    route('internships', 'routes/public/internships.jsx'),
+    route('careers', 'routes/public/careers.jsx'),
+    route('about', 'routes/public/about.jsx'),
+    route('contact', 'routes/public/contact.jsx'),
+    route('search', 'routes/public/search.jsx'),
+    route('privacy', 'routes/public/legal.jsx', { id: 'legal-privacy' }), // one file, three pages: ids must differ
+    route('terms', 'routes/public/legal.jsx', { id: 'legal-terms' }), // one file, three pages: ids must differ
+    route('refund-policy', 'routes/public/legal.jsx', { id: 'legal-refund' }), // one file, three pages: ids must differ
   ];
 }
 
@@ -28,9 +27,9 @@ function publicRoutes(id) {
  */
 export default [
   layout('components/layout/SiteLayout.jsx', [
-    ...publicRoutes(''),
-    // Hindi versions of every public page (same files, ids prefixed so they stay unique).
-    ...prefix('hi', publicRoutes('hi-')),
+    ...publicRoutes(),
+    route('hi', 'routes/legacy-redirects.jsx', { id: 'legacy-hi-root' }), // the Hindi site is gone; old links go to the English page
+    route('hi/*', 'routes/legacy-redirects.jsx', { id: 'legacy-hi' }),
     route('newsletter/confirm', 'routes/public/newsletter-confirm.jsx'),
     route('verify/:code', 'routes/public/verify.jsx'),
   ]),
@@ -75,7 +74,7 @@ export default [
     route('payments', 'routes/admin/payments.jsx'),
     route('orders', 'routes/admin/orders.jsx'),
     route('courses/:id', 'routes/admin/course.jsx'),
-    ...['users', 'courses', 'tracks', 'combos', 'blog', 'coupons', 'internships', 'positions', 'stories']
+    ...['users', 'courses', 'tracks', 'combos', 'blog', 'coupons', 'internships', 'positions', 'stories', 'team']
       .map((r) => route(r, 'routes/admin/resource.jsx', { id: `admin-${r}` })),
     route('leads/:id?', 'routes/admin/leads.jsx'),
     route('inbox', 'routes/admin/inbox.jsx'),

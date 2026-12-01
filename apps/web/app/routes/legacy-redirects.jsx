@@ -19,6 +19,7 @@ export const LEGACY_REDIRECTS = {
 
 /** Legacy paths with a parameter that maps 1:1. */
 const PATTERNS = [
+  [/^\/hi(\/.*)?$/, (/** @type {string | undefined} */ rest) => rest || '/'],
   [/^\/career-track\/([a-z0-9-]+)$/, (/** @type {string} */ slug) => `/career-tracks/${slug}`],
   [/^\/course-content\/(\d+)$/, (/** @type {string} */ id) => `/dashboard/courses/${id}`],
 ];

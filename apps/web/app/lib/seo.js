@@ -1,14 +1,14 @@
-import { localeFromPath, tFor } from '~/i18n';
+import { tFor } from '~/i18n';
 
 const ORIGIN = 'https://thecodingscience.com';
 
 /**
  * Build route meta tags: title, description and Open Graph. On public pages SiteLayout adds canonical,
- * hreflang and og:url for the current locale; pages outside it (auth) pass `path` to get a canonical.
- * @param {{ title?: string, description?: string, image?: string, locale?: 'en' | 'hi', path?: string }} m
+ * og:url for the current page; pages outside it (auth) pass `path` to get a canonical.
+ * @param {{ title?: string, description?: string, image?: string, path?: string }} m
  */
-export function seo({ title, description, image, locale = 'en', path }) {
-  const t = tFor(locale);
+export function seo({ title, description, image, path }) {
+  const t = tFor();
   const site = t('brand');
   const fullTitle = title ? `${title} · ${site}` : `${site} · ${t('meta.defaultTitle')}`;
   return [
@@ -22,11 +22,10 @@ export function seo({ title, description, image, locale = 'en', path }) {
 }
 
 /**
- * Meta for a static public page from dictionary keys, in the page's locale.
- * @param {{ location: { pathname: string } }} args @param {string} [titleKey] @param {string} [descKey]
+ * Meta for a static public page from dictionary keys.
+ * @param {unknown} _args @param {string} [titleKey] @param {string} [descKey]
  */
-export function pageSeo({ location }, titleKey, descKey) {
-  const locale = localeFromPath(location.pathname);
-  const t = tFor(locale);
-  return seo({ title: titleKey ? t(titleKey) : undefined, description: descKey ? t(descKey) : undefined, locale });
+export function pageSeo(_args, titleKey, descKey) {
+  const t = tFor();
+  return seo({ title: titleKey ? t(titleKey) : undefined, description: descKey ? t(descKey) : undefined });
 }

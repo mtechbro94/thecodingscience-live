@@ -56,10 +56,6 @@ describe('dashboard helpers', () => {
     expect(describeNotification({ type: 'course.recording', payload: { courseId: 2, courseTitle: 'Python', title: 'Loops' } }, tFor('en')).to).toBe('/dashboard/courses/2');
   });
 
-  it('describes notifications in Hindi', () => {
-    expect(describeNotification({ type: 'enrollment.activated', payload: { courseId: 2, courseTitle: 'Python' } }, tFor('hi')).text).toMatch(/Python.*[\u0900-\u097F]/);
-  });
-
   it('colours statuses', () => {
     render(<MemoryRouter><StatusBadge status="paid" /><StatusBadge status="submitted" /></MemoryRouter>);
     expect(screen.getByText('Paid').className).toContain('emerald');

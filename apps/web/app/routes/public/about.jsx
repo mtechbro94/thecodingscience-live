@@ -1,20 +1,22 @@
 import { BadgeCheck, Briefcase, Hammer, Users } from 'lucide-react';
+import { useLoaderData } from 'react-router';
 import { Button, Card } from '~/components/ui';
-import { PageHeader, Photo } from '~/components/blocks';
+import { PageHeader, Photo, TeamGrid } from '~/components/blocks';
+import { loadOr } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
 import { useI18n } from '~/i18n';
 
 /** @param {any} args */
 export const meta = (args) => pageSeo(args, 'about.metaTitle', 'meta.about');
 
-// Text lives in the i18n dictionaries (en/hi); names stay as written.
-const TEAM = [
-  ['Aaqib Rashid Mir', 'about.roles.ceo', '/images/team/aaqib.webp'],
-  ['Jaffar Hameed Bhat', 'about.roles.coo', '/images/team/jaffar.webp'],
-];
+export async function loader() {
+  return (await loadOr('/team', { data: [] })).data;
+}
+
 const WHY_ICONS = [Hammer, Users, BadgeCheck, Briefcase];
 
 export default function About() {
+  const members = useLoaderData();
   const { t, lp } = useI18n();
   const WHY = /** @type {[string, string][]} */ (t('about.reasons', { returnObjects: true }));
   return (
@@ -46,20 +48,12 @@ export default function About() {
             })}
           </div>
         </section>
-        <section aria-labelledby="team" className="reveal">
-          <h2 id="team" className="text-2xl font-bold">{t('about.team')}</h2>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:max-w-3xl">
-            {TEAM.map(([name, role, photo]) => (
-              <Card key={name} className="overflow-hidden p-0">
-                <img src={photo} alt={name} loading="lazy" className="aspect-[4/3] w-full bg-slate-100 object-cover object-top dark:bg-slate-800" />
-                <div className="p-5">
-                  <p className="font-bold">{name}</p>
-                  <p className="text-sm text-slate-500">{t(role)}</p>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </section>
+        {members.length > 0 && (
+          <section aria-labelledby="team" className="reveal">
+            <h2 id="team" className="text-2xl font-bold">{t('about.team')}</h2>
+            <div className="mt-6"><TeamGrid members={members} /></div>
+          </section>
+        )}
         <section className="reveal rounded-card bg-brand-600 p-10 text-center text-white">
           <h2 className="text-2xl font-extrabold">{t('about.ready')}</h2>
           <p className="mt-2 text-brand-100">{t('about.readyBody')}</p>

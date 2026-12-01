@@ -2,7 +2,7 @@ export { formatINR } from '@tcs/shared';
 
 /** @type {Record<string, Intl.DateTimeFormat>} */
 const dateFmts = {};
-/** @param {string | Date | null | undefined} d @param {'en' | 'hi'} [locale] */
+/** @param {string | Date | null | undefined} d @param {'en'} [locale] */
 export function formatDate(d, locale = 'en') {
   if (!d) return '';
   dateFmts[locale] ??= new Intl.DateTimeFormat(`${locale}-IN`, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -16,7 +16,7 @@ export function levelLabel(level) {
 
 /** @type {Record<string, Intl.DateTimeFormat>} */
 const dateTimeFmts = {};
-/** Class times, always shown in India time (classes are scheduled in IST). @param {string | Date | null | undefined} d @param {'en' | 'hi'} [locale] */
+/** Class times, always shown in India time (classes are scheduled in IST). @param {string | Date | null | undefined} d @param {'en'} [locale] */
 export function formatDateTime(d, locale = 'en') {
   if (!d) return '';
   dateTimeFmts[locale] ??= new Intl.DateTimeFormat(`${locale}-IN`, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });

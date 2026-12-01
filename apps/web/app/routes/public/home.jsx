@@ -3,7 +3,7 @@ import { Link, useLoaderData } from 'react-router';
 import { ArrowRight, BadgeCheck, Briefcase, CalendarDays, FolderGit2, Languages, Route, Star, Video } from 'lucide-react';
 import { newsletterSchema } from '@tcs/shared';
 import { Alert, Button, Card, Stars } from '~/components/ui';
-import { Cover, CourseCard, Photo, TrackCard } from '~/components/blocks';
+import { Cover, CourseCard, Photo, TeamGrid, TrackCard } from '~/components/blocks';
 import { nextStart } from '~/components/blocks/CourseCard.jsx';
 import { POST_COVERS } from '~/components/blocks/Cover.jsx';
 import { useApiForm } from '~/features/auth/useApiForm';
@@ -11,7 +11,7 @@ import { api } from '~/lib/api';
 import { formatDate } from '~/lib/format';
 import { loadOr } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
-import { useI18n, withLocale } from '~/i18n';
+import { useI18n } from '~/i18n';
 
 const STATS_MIN_STUDENTS = 100;
 /** Show the average rating only once enough reviews back it up. */
@@ -20,17 +20,16 @@ const PILLAR_ICONS = [Video, Route, Briefcase];
 /** @param {any} args */
 export const meta = (args) => pageSeo(args, undefined, 'meta.home');
 
-/** @param {{ request: Request }} args */
-export async function loader({ request }) {
-  const l = (/** @type {string} */ p) => withLocale(p, request);
-  const [courses, tracks, stories, blogs, stats] = await Promise.all([
-    loadOr(l('/courses?featured=true&limit=4'), { data: [] }),
-    loadOr(l('/tracks'), { data: [] }),
-    loadOr(l('/stories'), { data: [] }),
-    loadOr(l('/blogs?limit=3'), { data: [] }),
+export async function loader() {
+  const [courses, tracks, team, stories, blogs, stats] = await Promise.all([
+    loadOr('/courses?featured=true&limit=4', { data: [] }),
+    loadOr('/tracks', { data: [] }),
+    loadOr('/team', { data: [] }),
+    loadOr('/stories', { data: [] }),
+    loadOr('/blogs?limit=3', { data: [] }),
     loadOr('/stats/public', { data: null }),
   ]);
-  return { courses: courses.data, tracks: tracks.data.slice(0, 3), stories: stories.data, blogs: blogs.data, stats: stats.data };
+  return { courses: courses.data, tracks: tracks.data.slice(0, 3), team: team.data, stories: stories.data, blogs: blogs.data, stats: stats.data };
 }
 
 export const headers = () => ({ 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600' });
@@ -75,7 +74,7 @@ function Newsletter() {
 }
 
 export default function Home() {
-  const { courses, tracks, stories, blogs, stats } = useLoaderData();
+  const { courses, tracks, team, stories, blogs, stats } = useLoaderData();
   const { t, lp, locale } = useI18n();
   const PILLARS = /** @type {{ title: string, body: string }[]} */ (t('home.pillars', { returnObjects: true }));
   const STEPS = /** @type {string[]} */ (t('home.steps', { returnObjects: true }));
@@ -115,7 +114,7 @@ export default function Home() {
             {stats && stats.students >= STATS_MIN_STUDENTS && (
               <dl className="mt-10 flex flex-wrap gap-10 border-t border-white/15 pt-8">
                 {[[t('home.stats.courses'), stats.courses], [t('home.stats.students'), stats.students], [t('home.stats.trainers'), stats.trainers]].filter(([, n]) => Number(n) > 0).map(([label, n]) => (
-                  <div key={label}><dt className="text-sm text-brand-200">{label}</dt><dd className="text-3xl font-extrabold">{Number(n).toLocaleString(locale === 'hi' ? 'hi-IN' : 'en-IN')}</dd></div>
+                  <div key={label}><dt className="text-sm text-brand-200">{label}</dt><dd className="text-3xl font-extrabold">{Number(n).toLocaleString('en-IN')}</dd></div>
                 ))}
               </dl>
             )}
@@ -189,6 +188,12 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {team.length > 0 && (
+        <Section id="team" title={t('home.team')} link={{ to: '/about', label: t('home.meetTeam') }}>
+          <TeamGrid members={team} />
+        </Section>
+      )}
 
       {stories.length > 0 && (
         <Section id="stories" title={t('home.stories')}>

@@ -9,7 +9,7 @@ import { api } from '~/lib/api';
 import { cn } from '~/lib/cn';
 import { loadOr } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
-import { useI18n, withLocale } from '~/i18n';
+import { useI18n } from '~/i18n';
 
 /** @param {any} args */
 export const meta = (args) => pageSeo(args, 'internships.title', 'meta.internships');
@@ -18,7 +18,7 @@ export const meta = (args) => pageSeo(args, 'internships.title', 'meta.internshi
 export async function loader({ request }) {
   const category = new URL(request.url).searchParams.get('category');
   const q = category === 'teaching' || category === 'industrial' ? `?category=${category}` : '';
-  return (await loadOr(withLocale(`/internships${q}`, request), { data: [] })).data;
+  return (await loadOr(`/internships${q}`, { data: [] })).data;
 }
 
 /** @param {{ internship: any, onDone: () => void }} props */

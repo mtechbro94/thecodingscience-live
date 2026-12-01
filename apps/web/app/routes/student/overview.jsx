@@ -14,7 +14,7 @@ export default function StudentOverview() {
   useLiveEvent(['enrollment.activated', 'course.announcement', 'payment.verified', 'class.reminder'], () => { void reload(); });
   /** @type {any} */
   const d = data;
-  const coursesHref = locale === 'hi' ? '/hi/courses' : '/courses';
+  const coursesHref = '/courses';
   return (
     <>
       <DashHeader title={t('dash.nav.learning')} subtitle={t('dash.overview.subtitle')} actions={<Button to={coursesHref} variant="secondary">{t('dash.overview.browse')}</Button>} />

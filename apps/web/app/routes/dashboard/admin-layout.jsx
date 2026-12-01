@@ -17,7 +17,7 @@ const NAV = [
     { to: '/admin/users', label: 'Users' }, { to: '/admin/courses', label: 'Courses' }, { to: '/admin/tracks', label: 'Career tracks' },
     { to: '/admin/combos', label: 'Combos' }, { to: '/admin/coupons', label: 'Coupons' }, { to: '/admin/blog', label: 'Blog' },
     { to: '/admin/inbox', label: 'Inbox' }, { to: '/admin/internships', label: 'Internships' }, { to: '/admin/positions', label: 'Trainer openings' },
-    { to: '/admin/stories', label: 'Stories' }, { to: '/admin/content', label: 'Site content' }, { to: '/admin/settings', label: 'Settings' },
+    { to: '/admin/team', label: 'Team' }, { to: '/admin/stories', label: 'Stories' }, { to: '/admin/content', label: 'Site content' }, { to: '/admin/settings', label: 'Settings' },
     { to: '/admin/audit-log', label: 'Audit log' },
   ];
 

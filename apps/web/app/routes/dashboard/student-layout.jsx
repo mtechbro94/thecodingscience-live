@@ -16,7 +16,7 @@ export const HydrateFallback = DashLoading;
 /** The student area follows the language set on the learner's profile (staff areas stay English). */
 export default function StudentLayout() {
   const { user } = useLoaderData();
-  const i18n = i18nFor(user.locale === 'hi' ? 'hi' : 'en');
+  const i18n = i18nFor();
   const t = i18n.t;
   const nav = [
     { to: '/dashboard', label: t('dash.nav.learning'), end: true }, { to: '/dashboard/orders', label: t('dash.nav.orders') },

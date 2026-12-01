@@ -3,7 +3,7 @@ import { Alert } from '~/components/ui';
 import { PageHeader } from '~/components/blocks';
 import { loadOr } from '~/lib/loaders';
 import { seo } from '~/lib/seo';
-import { localeFromPath, stripLocale, tFor, useI18n } from '~/i18n';
+import { tFor, useI18n } from '~/i18n';
 
 /**
  * Privacy policy, terms of service and refund policy. Razorpay needs all three linked from the site
@@ -99,34 +99,32 @@ const DOCS = {
 
 /** @param {{ request: Request }} args */
 export async function loader({ request }) {
-  const path = stripLocale(new URL(request.url).pathname);
+  const path = new URL(request.url).pathname;
   if (!DOCS[path]) throw new Response('Not found', { status: 404 });
   return (await loadOr('/settings/public', { data: {} })).data;
 }
 
 /** @param {{ location: { pathname: string } }} args */
 export const meta = ({ location }) => {
-  const locale = localeFromPath(location.pathname);
-  const doc = DOCS[stripLocale(location.pathname)];
-  return doc ? seo({ title: tFor(locale)(doc.titleKey), description: doc.intro, locale }) : [];
+  const doc = DOCS[location.pathname];
+  return doc ? seo({ title: tFor()(doc.titleKey), description: doc.intro }) : [];
 };
 
 export default function Legal() {
   const settings = useLoaderData();
   const { pathname } = useLocation();
-  const { t, locale } = useI18n();
-  const doc = DOCS[stripLocale(pathname)];
+  const { t } = useI18n();
+  const doc = DOCS[pathname];
   const ctx = {
     company: settings.company_name || 'The Coding Science',
     email: settings.support_email || settings.contact_email || 'support@thecodingscience.com',
     address: settings.address || '',
   };
-  const date = new Intl.DateTimeFormat(`${locale}-IN`, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(UPDATED));
+  const date = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(UPDATED));
   return (
     <>
       <PageHeader photo="code-laptop" title={t(doc.titleKey)} intro={t('legal.updated', { date })} />
       <article lang="en" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        {locale === 'hi' && <Alert tone="info" className="mb-8"><span lang="hi">{t('legal.englishOnly')}</span></Alert>}
         <p className="text-lg text-slate-700 dark:text-slate-300">{doc.intro}</p>
         {doc.sections(ctx).map((s) => (
           <section key={s.h} className="mt-10">

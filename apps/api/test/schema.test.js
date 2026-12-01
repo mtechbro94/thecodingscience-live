@@ -8,7 +8,7 @@ const EXPECTED_TABLES = [
   'courses', 'course_modules', 'course_recordings', 'course_resources', 'course_reviews',
   'career_tracks', 'career_track_courses', 'combo_programs', 'combo_program_courses',
   'orders', 'payments', 'enrollments', 'coupons', 'coupon_redemptions', 'unclaimed_payments',
-  'blogs', 'content_blocks', 'settings', 'translations', 'success_stories',
+  'blogs', 'content_blocks', 'settings', 'translations', 'success_stories', 'team_members',
   'internships', 'internship_applications', 'trainer_positions', 'trainer_applications',
   'contact_messages', 'newsletter_subscribers', 'notifications', 'analytics_events',
 ];

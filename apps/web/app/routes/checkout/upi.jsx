@@ -6,11 +6,11 @@ import { useApiForm } from '~/features/auth/useApiForm';
 import { api } from '~/lib/api';
 import { formatINR } from '~/lib/format';
 import { useLiveEvent } from '~/features/realtime/socket';
-import { useI18n, withLearnerLocale } from '~/i18n';
+import { useI18n } from '~/i18n';
 
 /** @param {{ params: { id: string } }} args */
 export async function clientLoader({ params }) {
-  return (await api(withLearnerLocale(`/checkout/orders/${params.id}`))).data;
+  return (await api(`/checkout/orders/${params.id}`)).data;
 }
 
 export default function UpiPayment() {

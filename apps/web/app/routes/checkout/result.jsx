@@ -5,11 +5,11 @@ import { Alert, Button, Card } from '~/components/ui';
 import { api } from '~/lib/api';
 import { formatINR } from '~/lib/format';
 import { useLiveEvent } from '~/features/realtime/socket';
-import { useI18n, withLearnerLocale } from '~/i18n';
+import { useI18n } from '~/i18n';
 
 /** @param {{ params: { id: string } }} args */
 export async function clientLoader({ params }) {
-  return (await api(withLearnerLocale(`/checkout/orders/${params.id}`))).data;
+  return (await api(`/checkout/orders/${params.id}`)).data;
 }
 
 /** Success and failure pages for an order. Updates live on payment.verified, with a slow poll as fallback. */
@@ -45,7 +45,7 @@ export default function OrderResult() {
         <p className="mt-2 text-slate-600 dark:text-slate-400">{t('checkout.failedBody')}</p>
         <div className="mt-6 flex justify-center gap-3">
           <Button to={`/checkout/orders/${order.id}/success`} variant="secondary">{t('checkout.checkAgain')}</Button>
-          <Button to={locale === 'hi' ? '/hi/courses' : '/courses'}>{t('checkout.backCourses')}</Button>
+          <Button to={'/courses'}>{t('checkout.backCourses')}</Button>
         </div>
       </Card>
     );

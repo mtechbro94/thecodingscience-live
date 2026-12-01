@@ -11,6 +11,7 @@ export const UPLOAD_PURPOSES = {
   avatar: { mimes: IMAGES, maxBytes: 2 * MB, private: false, roles: ['student', 'trainer', 'admin'], label: 'Profile photo' },
   cover: { mimes: IMAGES, maxBytes: 5 * MB, private: false, roles: ['trainer', 'admin'], label: 'Cover image' },
   story: { mimes: IMAGES, maxBytes: 2 * MB, private: false, roles: ['admin'], label: 'Photo' },
+  team: { mimes: IMAGES, maxBytes: 2 * MB, private: false, roles: ['admin'], label: 'Photo' },
   resume: { mimes: ['application/pdf'], maxBytes: 5 * MB, private: true, roles: ['anonymous', 'student', 'trainer', 'admin'], label: 'Résumé (PDF)' },
   resource: {
     mimes: [...IMAGES, 'application/pdf', 'application/zip', 'application/x-zip-compressed', 'text/plain', 'text/csv', 'application/x-ipynb+json', 'application/json',

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { Button } from '~/components/ui';
-import { alternatePath, useI18n } from '~/i18n';
+import { useI18n } from '~/i18n';
 import { LogoMark } from './Logo.jsx';
 import { cn } from '~/lib/cn';
 
@@ -55,12 +55,10 @@ function MoreMenu() {
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const { t, locale, lp } = useI18n();
-  const { pathname, search } = useLocation();
+  const { t, lp } = useI18n();
   const link = (/** @type {{ isActive: boolean }} */ { isActive }) =>
     cn('rounded-lg px-3 py-2 text-sm font-medium transition-colors',
       isActive ? 'text-brand-600 dark:text-brand-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white');
-  const other = locale === 'hi' ? 'en' : 'hi';
 
   return (
     <header className="sticky top-0 z-40 border-b print:hidden border-slate-200/70 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
@@ -74,10 +72,6 @@ export function SiteHeader() {
           <MoreMenu />
         </nav>
         <div className="flex items-center gap-2">
-          <Link to={alternatePath(pathname, search)} hrefLang={other} lang={other} aria-label={t('nav.languageLabel')}
-            className="rounded-lg px-2 py-2 text-sm font-semibold text-slate-600 hover:text-brand-600 dark:text-slate-300">
-            {t('nav.language')}
-          </Link>
           <Button to="/login" variant="ghost" size="sm" className="hidden sm:inline-flex">{t('nav.login')}</Button>
           <Button to={lp('/courses')} size="sm" className="hidden min-[400px]:inline-flex">{t('nav.explore')}</Button>
           <button

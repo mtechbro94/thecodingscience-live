@@ -4,7 +4,7 @@ import { POST_COVERS } from '~/components/blocks/Cover.jsx';
 import { formatDate } from '~/lib/format';
 import { load } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
-import { useI18n, withLocale } from '~/i18n';
+import { useI18n } from '~/i18n';
 
 /** @param {any} args */
 export const meta = (args) => pageSeo(args, 'blog.title', 'meta.blog');
@@ -12,7 +12,7 @@ export const meta = (args) => pageSeo(args, 'blog.title', 'meta.blog');
 /** @param {{ request: Request }} args */
 export async function loader({ request }) {
   const page = new URL(request.url).searchParams.get('page') ?? '1';
-  return load(withLocale(`/blogs?limit=9&page=${encodeURIComponent(page)}`, request));
+  return load(`/blogs?limit=9&page=${encodeURIComponent(page)}`);
 }
 
 export default function Blog() {
