@@ -21,7 +21,7 @@ export default function About() {
     <>
       <PageHeader title={t('about.title')} />
       <div className="mx-auto max-w-6xl space-y-20 px-4 py-12 sm:px-6 sm:py-16">
-        <section className="grid items-center gap-10 lg:grid-cols-2">
+        <section className="reveal grid items-center gap-10 lg:grid-cols-2">
           <div className="space-y-4 text-lg leading-relaxed text-slate-700 dark:text-slate-300">
             <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{t('about.story')}</h2>
             <p>{t('about.p1')}</p>
@@ -32,7 +32,7 @@ export default function About() {
             <Photo name="workshop" sizes="(min-width: 1024px) 20vw, 40vw" className="col-span-2 mt-12 aspect-[3/4] w-full rounded-card shadow-lg" />
           </div>
         </section>
-        <section aria-labelledby="why">
+        <section aria-labelledby="why" className="reveal">
           <h2 id="why" className="text-2xl font-bold">{t('about.why')}</h2>
           <div className="mt-6 grid gap-6 sm:grid-cols-2">
             {WHY.map(([title, d], i) => {
@@ -46,7 +46,7 @@ export default function About() {
             })}
           </div>
         </section>
-        <section aria-labelledby="team">
+        <section aria-labelledby="team" className="reveal">
           <h2 id="team" className="text-2xl font-bold">{t('about.team')}</h2>
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:max-w-3xl">
             {TEAM.map(([name, role, photo]) => (
@@ -60,7 +60,7 @@ export default function About() {
             ))}
           </div>
         </section>
-        <section className="rounded-card bg-brand-600 p-10 text-center text-white">
+        <section className="reveal rounded-card bg-brand-600 p-10 text-center text-white">
           <h2 className="text-2xl font-extrabold">{t('about.ready')}</h2>
           <p className="mt-2 text-brand-100">{t('about.readyBody')}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
