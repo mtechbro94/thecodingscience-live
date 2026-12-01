@@ -30,3 +30,4 @@ apps/api/uploads/
 *.swp
 .DS_Store
 Thumbs.db
+.vite/
