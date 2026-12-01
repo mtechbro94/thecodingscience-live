@@ -124,7 +124,7 @@ export default function Legal() {
   const date = new Intl.DateTimeFormat(`${locale}-IN`, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(UPDATED));
   return (
     <>
-      <PageHeader title={t(doc.titleKey)} intro={t('legal.updated', { date })} />
+      <PageHeader photo="code-laptop" title={t(doc.titleKey)} intro={t('legal.updated', { date })} />
       <article lang="en" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
         {locale === 'hi' && <Alert tone="info" className="mb-8"><span lang="hi">{t('legal.englishOnly')}</span></Alert>}
         <p className="text-lg text-slate-700 dark:text-slate-300">{doc.intro}</p>

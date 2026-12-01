@@ -12,7 +12,8 @@
     "test": "pnpm -r test",
     "db:migrate": "pnpm --filter @tcs/api db:migrate",
     "db:rollback": "pnpm --filter @tcs/api db:rollback",
-    "db:seed": "pnpm --filter @tcs/api db:seed"
+    "db:seed": "pnpm --filter @tcs/api db:seed",
+    "db:seed:programmes": "pnpm --filter @tcs/api db:seed:programmes"
   },
   "devDependencies": {
     "@types/jsdom": "^30.0.0"

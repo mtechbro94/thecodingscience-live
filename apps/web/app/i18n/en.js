@@ -39,12 +39,12 @@ export default {
   home: {
     badge: 'Live classes · New batches every month',
     title: 'School of Technology and AI Innovations',
-    intro: 'Live, mentor-led courses in full stack development, Python, data science and AI, with real projects and career support.',
+    intro: 'Three AI programmes, from computer science basics to shipping real AI products, taught live by industry mentors with projects and career support.',
     trust: { live: 'Live classes in English and Hindi', cert: 'Certificates anyone can verify', projects: 'Real projects in every course', rating: 'Rated {{rating}}/5 by students' },
     nextBatch: 'Next batch', starts: 'Starts {{date}}', viewCourse: 'View course',
     aiTitle: 'Learn AI the way teams use it at work', aiBody: 'Python, machine learning and generative AI, built into hands-on projects from the first week.', aiCta: 'Explore courses',
     howIntro: 'From your first class to your first offer, a mentor stays with you.',
-    browse: 'Browse courses', seeTracks: 'See career tracks',
+    browse: 'Browse courses', seeTracks: 'Explore AI programmes',
     stats: { courses: 'Courses', students: 'Students', trainers: 'Trainers' },
     why: 'Why The Coding Science',
     pillars: [
@@ -52,7 +52,7 @@ export default {
       { title: 'Career tracks', body: 'Bundled courses that take you from your first line of code to a job-ready portfolio.' },
       { title: 'Internships', body: 'Teaching and industrial internships to turn what you learn into real experience.' },
     ],
-    featured: 'Featured courses', allCourses: 'All courses', tracks: 'Career tracks', allPrograms: 'All programs',
+    featured: 'Featured courses', allCourses: 'All courses', tracks: 'Our AI programmes', allPrograms: 'All programmes',
     how: 'How it works',
     steps: ['Pick a course or career track', 'Enroll with Razorpay or UPI', 'Join live classes and build projects', 'Get placement and internship support'],
     stories: 'Success stories', fromBlog: 'From the blog', allPosts: 'All posts',
@@ -85,8 +85,8 @@ export default {
     oneEnrollment: 'One payment enrolls you in all of them.', enroll: 'Enroll in the track', inTrack: 'Courses in this track',
   },
   programs: {
-    title: 'Career tracks and programs', intro: 'Save with bundles: one enrollment covers every course in the track.',
-    tracks: 'Career tracks', soon: 'New tracks are coming soon.', combos: 'Combo programs',
+    title: 'AI programmes', intro: 'Pick your level. Each programme is six courses in order, and one enrollment covers all of them.',
+    tracks: 'Choose your programme', soon: 'New tracks are coming soon.', combos: 'Combo programs',
   },
   blog: { title: 'Blog', intro: 'Guides, career advice and news.', empty: 'No posts yet.', back: '← All posts' },
   internships: {

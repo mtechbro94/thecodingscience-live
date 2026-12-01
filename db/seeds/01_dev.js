@@ -24,9 +24,9 @@ export async function seed(knex) {
     .onConflict('user_id').ignore();
 
   const courses = [
-    { slug: 'full-stack-development', title: 'Full Stack Development', summary: 'HTML, CSS, JavaScript, React and Node.js with real projects.', level: 'beginner', duration: '6 months', price_paise: 1499900, featured: true },
-    { slug: 'python-programming', title: 'Python Programming', summary: 'Python from zero to confident, with problem solving and projects.', level: 'beginner', duration: '2 months', price_paise: 499900, featured: true },
-    { slug: 'data-science', title: 'Data Science', summary: 'Statistics, pandas, visualisation and machine learning foundations.', level: 'intermediate', duration: '4 months', price_paise: 1199900, featured: true },
+    { slug: 'full-stack-development', title: 'Full Stack Development', summary: 'HTML, CSS, JavaScript, React and Node.js with real projects.', level: 'beginner', duration: '6 months', price_paise: 1499900, featured: false },
+    { slug: 'python-programming', title: 'Python Programming', summary: 'Python from zero to confident, with problem solving and projects.', level: 'beginner', duration: '2 months', price_paise: 499900, featured: false },
+    { slug: 'data-science', title: 'Data Science', summary: 'Statistics, pandas, visualisation and machine learning foundations.', level: 'intermediate', duration: '4 months', price_paise: 1199900, featured: false },
   ];
   for (const c of courses) {
     await knex('courses')
@@ -63,21 +63,7 @@ export async function seed(knex) {
     ]);
   }
 
-  const [track] = await knex('career_tracks')
-    .insert({
-      slug: 'software-developer', name: 'Software Developer Track', summary: 'Python and full stack development together.',
-      duration: '8 months', price_paise: 1799900, original_price_paise: 1999800, badge: 'Popular',
-      outcomes: ['Build and deploy full stack apps', 'Interview-ready portfolio'], requirements: ['A laptop', 'No prior coding needed'],
-      is_featured: true, status: 'published', sort_order: 1,
-    })
-    .onConflict('slug').merge(['name'])
-    .returning('id');
-  await knex('career_track_courses')
-    .insert([
-      { track_id: track.id, course_id: ids['python-programming'], position: 1 },
-      { track_id: track.id, course_id: ids['full-stack-development'], position: 2 },
-    ])
-    .onConflict(['track_id', 'course_id']).ignore();
+  // Programmes (career tracks) come from 02_programmes.js.
 
   await knex('blogs')
     .insert({

@@ -21,7 +21,7 @@ export default function Programs() {
   const { t, lp } = useI18n();
   return (
     <>
-      <PageHeader title={t('programs.title')} intro={t('programs.intro')} />
+      <PageHeader photo="ai-circuit" title={t('programs.title')} intro={t('programs.intro')} />
       <div className="mx-auto max-w-7xl space-y-14 px-4 py-10 sm:px-6">
         <section aria-labelledby="tracks">
           <h2 id="tracks" className="text-2xl font-bold">{t('programs.tracks')}</h2>

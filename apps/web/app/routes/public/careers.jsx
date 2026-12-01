@@ -56,7 +56,7 @@ export default function Careers() {
   const [open, setOpen] = useState(/** @type {number | null} */ (null));
   return (
     <>
-      <PageHeader title={t('careers.title')} intro={t('careers.intro')} />
+      <PageHeader photo="mentor" title={t('careers.title')} intro={t('careers.intro')} />
       <div className="mx-auto max-w-5xl space-y-5 px-4 py-10 sm:px-6">
         {positions.map((/** @type {any} */ p) => (
           <Card key={p.id}>

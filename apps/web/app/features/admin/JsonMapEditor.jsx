@@ -4,14 +4,21 @@ import { Alert, Button, Card } from '~/components/ui';
 /**
  * Edit a flat map of key → JSON value (CMS blocks, site settings). Plain strings can be typed
  * without quotes; anything else must be valid JSON. Removing a key sends null (the API deletes it).
- * @param {{ value: Record<string, unknown>, onSave: (changes: Record<string, unknown>) => Promise<void>, keyPattern?: RegExp, keyHint?: string }} props
+ * `suggestions` (key → default value) adds a picker so staff can start from the built-in text.
+ * @param {{ value: Record<string, unknown>, onSave: (changes: Record<string, unknown>) => Promise<void>, keyPattern?: RegExp, keyHint?: string, suggestions?: Record<string, unknown> }} props
  */
-export function JsonMapEditor({ value, onSave, keyPattern = /^[a-z0-9_.-]{1,60}$/, keyHint = 'lowercase letters, numbers, _ . -' }) {
+export function JsonMapEditor({ value, onSave, keyPattern = /^[a-z0-9_.-]{1,60}$/, keyHint = 'lowercase letters, numbers, _ . -', suggestions = {} }) {
   const toText = (/** @type {unknown} */ v) => (typeof v === 'string' ? v : JSON.stringify(v, null, 2));
   const [rows, setRows] = useState(() => Object.entries(value).map(([k, v]) => ({ key: k, text: toText(v), isNew: false })));
   const [removed, setRemoved] = useState(/** @type {string[]} */ ([]));
   const [msg, setMsg] = useState(/** @type {{ tone: 'success' | 'danger', text: string } | null} */ (null));
   const [busy, setBusy] = useState(false);
+
+  const available = Object.keys(suggestions).filter((k) => !rows.some((r) => r.key === k));
+  /** @param {string} key */
+  function addSuggestion(key) {
+    if (key) setRows((rs) => [...rs, { key, text: toText(suggestions[key]), isNew: true }]);
+  }
 
   async function save() {
     setMsg(null);
@@ -58,7 +65,13 @@ export function JsonMapEditor({ value, onSave, keyPattern = /^[a-z0-9_.-]{1,60}$
         ))}
         {rows.length === 0 && <li className="text-sm text-slate-500">Nothing set yet.</li>}
       </ul>
-      <div className="mt-4 flex gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
+        {available.length > 0 && (
+          <select aria-label="Start from built-in text" value="" onChange={(e) => addSuggestion(e.target.value)} className="h-10 max-w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900">
+            <option value="">Edit built-in text…</option>
+            {available.map((k) => <option key={k} value={k}>{k}</option>)}
+          </select>
+        )}
         <Button variant="secondary" onClick={() => setRows((rs) => [...rs, { key: '', text: '', isNew: true }])}>Add</Button>
         <Button onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
       </div>

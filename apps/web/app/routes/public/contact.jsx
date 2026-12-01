@@ -28,7 +28,7 @@ export default function Contact() {
 
   return (
     <>
-      <PageHeader title={t('contact.title')} intro={t('contact.intro')} />
+      <PageHeader photo="mentor" title={t('contact.title')} intro={t('contact.intro')} />
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_320px]">
         <Card>
           {done && <Alert tone="success" className="mb-5">{done}</Alert>}

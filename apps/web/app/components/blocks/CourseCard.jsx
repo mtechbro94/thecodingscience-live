@@ -5,6 +5,9 @@ import { formatINR } from '~/lib/format';
 import { useI18n } from '~/i18n';
 import { Cover } from './Cover.jsx';
 
+/** Photos used for courses without their own cover (one is picked per title). */
+const COURSE_COVERS = ['code-laptop', 'ai-circuit', 'team-study', 'workshop', 'mentor'];
+
 /** Earliest future start: an open batch, else the course's own next batch date. @param {any} c */
 export function nextStart(c) {
   const at = [c.next_open_batch_at, c.next_batch_at].filter(Boolean).map((d) => new Date(d)).filter((d) => d > new Date());
@@ -20,7 +23,7 @@ export function CourseCard({ course }) {
   return (
     <Link to={lp(`/courses/${course.slug}`)} className="group flex flex-col overflow-hidden rounded-card bg-white shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-lg hover:ring-brand-200 dark:bg-slate-900 dark:ring-slate-800 dark:hover:ring-brand-800">
       <div className="relative">
-        <Cover src={course.cover_url} title={course.title} />
+        <Cover src={course.cover_url} title={course.title} fallback={COURSE_COVERS} />
         <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-slate-800 shadow-sm dark:bg-slate-900/90 dark:text-slate-100">
           <Radio aria-hidden="true" className="size-3.5 text-accent-500" />{t(`course.mode_${course.mode ?? 'online'}`)}
         </span>

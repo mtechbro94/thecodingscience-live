@@ -1,5 +1,5 @@
 import { createInstance } from 'i18next';
-import { useContext } from 'react';
+import { createContext, useContext } from 'react';
 import { I18nContext } from 'react-i18next';
 import { useLocation } from 'react-router';
 import en from './en.js';
@@ -59,6 +59,12 @@ export function i18nFor(locale) {
 /** Translate outside React (meta functions). @param {Locale} locale */
 export const tFor = (locale) => i18nFor(locale).t;
 
+/** Admin-edited text from the CMS, keyed "page.key" (e.g. "home.title"); it wins over the built-in strings. */
+export const ContentContext = createContext(/** @type {Record<string, unknown>} */ ({}));
+
+/** @param {string} text @param {Record<string, unknown> | undefined} vars */
+const fill = (text, vars) => text.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => (vars && k in vars ? String(vars[k]) : m));
+
 /**
  * Locale-aware helpers: t(), the locale and a path prefixer. The nearest I18nextProvider decides the
  * language (SiteLayout from the path, the student area and checkout from the learner's choice); screens
@@ -69,7 +75,12 @@ export function useI18n() {
   const ctx = useContext(I18nContext);
   const i18n = ctx?.i18n ?? i18nFor(localeFromPath(pathname));
   const locale = /** @type {Locale} */ (i18n.language === 'hi' ? 'hi' : 'en');
-  const t = /** @type {import('i18next').TFunction} */ (i18n.t.bind(i18n));
+  const overrides = useContext(ContentContext);
+  const t = /** @type {import('i18next').TFunction} */ (/** @type {unknown} */ ((/** @type {string} */ key, /** @type {any} */ opts) => {
+    const v = overrides[key];
+    if (v === undefined || v === '') return i18n.t(key, opts);
+    return typeof v === 'string' ? fill(v, opts) : v;
+  }));
   return { t, locale, lp: (/** @type {string} */ path) => localePath(localeFromPath(pathname), path) };
 }
 

@@ -246,7 +246,7 @@ export const unclaimedPaymentSchema = z.object({
 
 export const contentPutSchema = z.object({
   locale: z.enum(LOCALES).default('en'),
-  blocks: z.record(z.string().regex(/^[a-z0-9_.-]{1,60}$/), z.unknown()),
+  blocks: z.record(z.string().regex(/^[A-Za-z0-9_.-]{1,60}$/), z.unknown()),
 });
 export const settingsPutSchema = z.record(z.string().regex(/^[a-z0-9_]{1,60}$/), z.unknown());
 

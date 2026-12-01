@@ -180,3 +180,15 @@ run on env placeholders until keys are provided.
 - Admin UI at `/admin/leads` (`/admin/leads/:id` opens one, used by the alert email): stage tabs with counts, a
   "Follow-ups due" view (follow-up before the end of today, IST), call / WhatsApp / email buttons, owner, notes.
   The overview shows new leads and follow-ups due; `lead.new` / `lead.updated` events refresh it live.
+
+## AI programmes and editable site text
+
+- **Programmes** are career tracks. `pnpm db:seed:programmes` creates AI Spark (beginner), AI Nexus (intermediate) and
+  AI Venture (advanced), six courses each. It is safe in production (no accounts are created) and never overwrites
+  rows that already exist, so edits made in the admin panel survive a re-run. Prices, text, covers, order and which
+  courses belong to a programme are all editable under Admin → Tracks and Courses.
+- **Site text:** Admin → Site content lists the built-in text of each section. Pick a line, change it and save; the
+  public site shows it per language and falls back to the original when a block is removed. Behind this,
+  `GET /content?locale=` returns every block as `"page.key"` and `useI18n().t` prefers it over the built-in string.
+- **Page banners and card covers** use the photos in `apps/web/public/images`; a course, programme or post with its own
+  uploaded cover shows that instead.

@@ -72,6 +72,17 @@ export function engagementRoutes({ db, mailer }) {
       .select('s.id', 's.name', 's.title', 's.body', 's.rating', db.raw('(select url from media m where m.id = s.photo_media_id) as photo_url')), reqLocale(req)),
   })));
 
+  // Every CMS block as one flat map keyed "page.key". The web app overlays it on its built-in text.
+  r.get('/content', cache(120),
+    validate('query', z.object({ locale: z.enum(LOCALES).default('en') })),
+    handle(async (_req, res) => {
+      const rows = await db('content_blocks').whereIn('locale', [...new Set(['en', res.locals.query.locale])]);
+      /** @type {Record<string, unknown>} */
+      const blocks = {};
+      for (const row of rows.sort((a, b) => Number(a.locale !== 'en') - Number(b.locale !== 'en'))) blocks[`${row.page}.${row.key}`] = row.value;
+      return { data: blocks };
+    }));
+
   // CMS blocks for a page, falling back to English per key.
   r.get('/content/:page', cache(300),
     validate('params', z.object({ page: z.string().regex(/^[a-z0-9-]{1,50}$/) })),

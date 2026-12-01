@@ -20,7 +20,7 @@ export default function Blog() {
   const { t, lp } = useI18n();
   return (
     <>
-      <PageHeader title={t('blog.title')} intro={t('blog.intro')} />
+      <PageHeader photo="workshop" title={t('blog.title')} intro={t('blog.intro')} />
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         {data.length ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

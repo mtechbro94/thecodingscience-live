@@ -60,7 +60,7 @@ export default function Internships() {
   const category = params.get('category') ?? '';
   return (
     <>
-      <PageHeader title={t('internships.title')} intro={t('internships.intro')} />
+      <PageHeader photo="workshop" title={t('internships.title')} intro={t('internships.intro')} />
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         <nav aria-label={t('internships.type')} className="mb-8 flex gap-2">
           {[['', t('common.all')], ['teaching', t('internships.teaching')], ['industrial', t('internships.industrial')]].map(([v, l]) => (

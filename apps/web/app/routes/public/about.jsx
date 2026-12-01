@@ -19,7 +19,7 @@ export default function About() {
   const WHY = /** @type {[string, string][]} */ (t('about.reasons', { returnObjects: true }));
   return (
     <>
-      <PageHeader title={t('about.title')} />
+      <PageHeader photo="team-study" title={t('about.title')} />
       <div className="mx-auto max-w-6xl space-y-20 px-4 py-12 sm:px-6 sm:py-16">
         <section className="reveal grid items-center gap-10 lg:grid-cols-2">
           <div className="space-y-4 text-lg leading-relaxed text-slate-700 dark:text-slate-300">

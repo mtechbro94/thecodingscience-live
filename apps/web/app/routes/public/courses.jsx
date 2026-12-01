@@ -32,7 +32,7 @@ export default function Courses() {
 
   return (
     <>
-      <PageHeader title={t('courses.title')} intro={t('courses.intro')}>
+      <PageHeader photo="code-laptop" title={t('courses.title')} intro={t('courses.intro')}>
         <Form method="get" role="search" className="mt-6 flex max-w-xl gap-2">
           {level && <input type="hidden" name="level" value={level} />}
           <label htmlFor="course-q" className="sr-only">{t('courses.searchLabel')}</label>

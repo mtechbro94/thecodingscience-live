@@ -188,6 +188,12 @@ describe('admin inbox, content, settings, stats', () => {
     await a.put('/admin/content/home', { locale: 'en', blocks: { faq: null } }).expect(200);
     expect(Object.keys((await a.get('/admin/content/home')).body.data)).toEqual(['hero']);
 
+    // One flat map for the whole site, keys "page.key", Hindi over English per key; camelCase keys are allowed.
+    await a.put('/admin/content/home', { locale: 'en', blocks: { newsTitle: 'Join the next batch', badge: 'Admissions open' } }).expect(200);
+    await a.put('/admin/content/home', { locale: 'hi', blocks: { badge: 'प्रवेश जारी' } }).expect(200);
+    expect((await a.get('/content')).body.data).toMatchObject({ 'home.newsTitle': 'Join the next batch', 'home.badge': 'Admissions open' });
+    expect((await a.get('/content?locale=hi')).body.data).toMatchObject({ 'home.newsTitle': 'Join the next batch', 'home.badge': 'प्रवेश जारी' });
+
     await a.put('/admin/settings', { contact_email: 'hello@example.com', socials: { youtube: 'https://youtube.com/@x' } }).expect(200);
     expect((await a.get('/settings/public')).body.data.contact_email).toBe('hello@example.com');
     expect((await a.get('/admin/audit-log?entity=settings')).body.data[0].action).toBe('settings.update');
