@@ -7,6 +7,7 @@ import { validate } from '../../middleware/validate.js';
 import { limiter } from '../../middleware/rateLimit.js';
 import { cache, handle } from '../../lib/http.js';
 import { hashToken, randomToken } from '../../lib/tokens.js';
+import { leadsService } from '../leads/service.js';
 import { publish } from '../../lib/events.js';
 import { reqLocale, translate } from '../../lib/translate.js';
 import { adminAlertEmail, newsletterConfirmEmail } from '../../emails/index.js';
@@ -34,13 +35,12 @@ export function engagementRoutes({ db, mailer }) {
     const b = res.locals.body;
     const course = await db('courses').where({ slug: b.courseSlug, status: 'published' }).first('id', 'title');
     if (!course) throw notFound('Course');
-    const [msg] = await db('contact_messages').insert({
-      kind: 'demo', course_id: course.id, name: b.name, email: b.email, phone: b.phone, preferred_time: b.preferredTime || null,
-      subject: `Free demo class: ${course.title}`, message: b.message || '(no message)',
-    }).returning(['id']);
-    publish('message.new', ['role:admin'], { id: msg.id, name: b.name, subject: `Free demo class: ${course.title}` });
-    if (env.ADMIN_ALERT_EMAIL) {
-      await mailer.send({ to: env.ADMIN_ALERT_EMAIL, ...adminAlertEmail({ title: `Demo class request: ${course.title}`, lines: [b.name, b.email, b.phone, b.preferredTime || 'Any time'], link: `${env.WEB_ORIGIN}/admin/inbox` }) });
+    const lead = await leadsService(db).fromDemoRequest({
+      courseId: course.id, courseTitle: course.title, name: b.name, email: b.email, phone: b.phone, preferredTime: b.preferredTime, message: b.message,
+    });
+    publish(lead.repeat ? 'lead.updated' : 'lead.new', ['role:admin'], { id: lead.id, name: b.name, course: course.title });
+    if (env.ADMIN_ALERT_EMAIL && !lead.repeat) {
+      await mailer.send({ to: env.ADMIN_ALERT_EMAIL, ...adminAlertEmail({ title: `Demo class request: ${course.title}`, lines: [b.name, b.email, b.phone, b.preferredTime || 'Any time'], link: `${env.WEB_ORIGIN}/admin/leads/${lead.id}` }) });
     }
     res.status(201);
     return { data: { message: "Thanks! We'll call you within one working day to fix a time for your free demo class." } };

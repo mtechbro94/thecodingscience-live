@@ -13,6 +13,7 @@ export const HydrateFallback = DashLoading;
 
 const NAV = [
     { to: '/admin', label: 'Overview', end: true }, { to: '/admin/payments', label: 'Payments' }, { to: '/admin/orders', label: 'Orders' },
+    { to: '/admin/leads', label: 'Leads' },
     { to: '/admin/users', label: 'Users' }, { to: '/admin/courses', label: 'Courses' }, { to: '/admin/tracks', label: 'Career tracks' },
     { to: '/admin/combos', label: 'Combos' }, { to: '/admin/coupons', label: 'Coupons' }, { to: '/admin/blog', label: 'Blog' },
     { to: '/admin/inbox', label: 'Inbox' }, { to: '/admin/internships', label: 'Internships' }, { to: '/admin/positions', label: 'Trainer openings' },

@@ -153,7 +153,7 @@ export function ListToolbar({ filters = [], placeholder = 'Search…' }) {
   return (
     <form role="search" className="mb-4 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); set('q', q.trim()); }}>
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label="Search"
-        className="h-10 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm sm:max-w-xs dark:border-slate-700 dark:bg-slate-900" />
+        className="h-10 min-w-0 flex-1 basis-full rounded-xl border border-slate-300 bg-white px-3 text-sm sm:max-w-xs sm:basis-auto dark:border-slate-700 dark:bg-slate-900" />
       {filters.map((f) => (
         <select key={f.name} aria-label={f.label} value={params.get(f.name) ?? ''} onChange={(e) => set(f.name, e.target.value)}
           className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900">

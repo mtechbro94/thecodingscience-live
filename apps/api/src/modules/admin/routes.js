@@ -56,6 +56,8 @@ export function adminRoutes(deps) {
       (select count(*)::int from course_reviews where status = 'pending') as pending_reviews,
       (select count(*)::int from blogs where status = 'review') as blogs_in_review,
       (select count(*)::int from contact_messages where status = 'new') as new_messages,
+      (select count(*)::int from leads where stage = 'new') as new_leads,
+      (select count(*)::int from leads where stage in ('new', 'contacted', 'demo_scheduled', 'demo_done') and follow_up_at < (date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') + interval '1 day') AT TIME ZONE 'Asia/Kolkata') as follow_ups_due,
       ((select count(*)::int from internship_applications where status = 'new') + (select count(*)::int from trainer_applications where status = 'new')) as new_applications`);
     const { rows: revenueByDay } = await db.raw(`select d::date as day, coalesce(sum(o.total_paise), 0)::bigint as revenue, count(o.id)::int as orders
       from generate_series(current_date - 29, current_date, interval '1 day') d

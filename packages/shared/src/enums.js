@@ -12,6 +12,10 @@ export const COUPON_TYPES = /** @type {const} */ (['pct', 'fixed']);
 export const REVIEW_STATUSES = /** @type {const} */ (['pending', 'approved', 'rejected']);
 export const APPLICATION_STATUSES = /** @type {const} */ (['new', 'shortlisted', 'accepted', 'rejected']);
 export const MESSAGE_STATUSES = /** @type {const} */ (['new', 'read', 'replied']);
+/** Demo-lead pipeline, in order. enrolled and lost are closed stages. */
+export const LEAD_STAGES = /** @type {const} */ (['new', 'contacted', 'demo_scheduled', 'demo_done', 'enrolled', 'lost']);
+export const LEAD_OPEN_STAGES = /** @type {const} */ (['new', 'contacted', 'demo_scheduled', 'demo_done']);
+export const LEAD_SOURCES = /** @type {const} */ (['demo_form', 'phone', 'whatsapp', 'walk_in', 'referral', 'other']);
 export const INTERNSHIP_CATEGORIES = /** @type {const} */ (['teaching', 'industrial']);
 export const LOCALES = /** @type {const} */ (['en', 'hi']);
 export const DEFAULT_LOCALE = 'en';

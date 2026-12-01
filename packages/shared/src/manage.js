@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   APPLICATION_STATUSES, BLOG_STATUSES, COUPON_TYPES, COURSE_LEVELS, ENROLLMENT_STATUSES, INTERNSHIP_CATEGORIES,
-  COURSE_MODES, LOCALES, MESSAGE_STATUSES, PUBLISH_STATUSES, REVIEW_STATUSES,
+  COURSE_MODES, LEAD_SOURCES, LEAD_STAGES, LOCALES, MESSAGE_STATUSES, PUBLISH_STATUSES, REVIEW_STATUSES,
 } from './enums.js';
 import { ROLES, USER_STATUSES } from './roles.js';
 
@@ -249,3 +249,30 @@ export const contentPutSchema = z.object({
   blocks: z.record(z.string().regex(/^[a-z0-9_.-]{1,60}$/), z.unknown()),
 });
 export const settingsPutSchema = z.record(z.string().regex(/^[a-z0-9_]{1,60}$/), z.unknown());
+
+// ---- Demo-lead pipeline (admin) ----
+const optWhen = when.nullable().optional().or(z.literal('')).transform((v) => v || null);
+const leadPhone = z.string().trim().regex(/^[+0-9 ()-]{7,20}$/, 'Enter a valid phone number');
+
+/** A lead added by hand (phone call, WhatsApp, walk-in). Needs an email or a phone number. */
+export const leadCreateSchema = z.object({
+  name: text(120).min(2, 'Enter a name'),
+  email: z.email('Enter a valid email').max(254).optional().or(z.literal('')).transform((v) => v?.toLowerCase() || null),
+  phone: leadPhone.optional().or(z.literal('')).transform((v) => v || null),
+  courseId: id.nullable().optional(),
+  source: z.enum(LEAD_SOURCES).default('phone'),
+  preferredTime: optText(120),
+  message: optText(2000),
+}).refine((v) => v.email || v.phone, { message: 'Add an email or a phone number', path: ['phone'] });
+
+/** Stage moves and scheduling. Moving to "lost" needs a reason (checked against the saved one too). */
+export const leadPatchSchema = z.object({
+  stage: z.enum(LEAD_STAGES).optional(),
+  demoAt: optWhen,
+  followUpAt: optWhen,
+  assignedTo: id.nullable().optional(),
+  courseId: id.nullable().optional(),
+  lostReason: optText(300),
+});
+
+export const leadNoteSchema = z.object({ body: text(2000).min(1, 'Write a note') });

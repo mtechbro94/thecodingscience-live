@@ -168,3 +168,15 @@ run on env placeholders until keys are provided.
 - **Add to calendar:** upcoming classes in the student dashboard offer a Google Calendar link and an `.ics` file
   (`app/lib/calendar.js`), built in the browser. Events link to the course dashboard (the join link only exists
   inside the join window) and carry a 15-minute alarm. Email and in-app reminders already go out an hour before.
+
+## Demo-lead pipeline
+
+- Demo-class requests create `leads` (no longer contact messages); a repeat request from an open lead for the
+  same course goes on its timeline instead. Admins also add leads by hand (phone, WhatsApp, walk-in, referral).
+- Stages: `new → contacted → demo_scheduled → demo_done → enrolled | lost` (`LEAD_STAGES`). Moving to
+  `demo_scheduled` needs a demo time; `lost` needs a reason. Every move, note and edit lands in `lead_activities`.
+- A paid order closes matching leads as `enrolled` inside the same transaction (`leadsService.markEnrolled`,
+  matched by the buyer's email and the bought courses, or leads with no course).
+- Admin UI at `/admin/leads` (`/admin/leads/:id` opens one, used by the alert email): stage tabs with counts, a
+  "Follow-ups due" view (follow-up before the end of today, IST), call / WhatsApp / email buttons, owner, notes.
+  The overview shows new leads and follow-ups due; `lead.new` / `lead.updated` events refresh it live.

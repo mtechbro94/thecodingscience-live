@@ -8,7 +8,7 @@ import { useLiveEvent } from '~/features/realtime/socket';
 /** Admin home: KPIs, 30-day revenue, work queues, top courses. */
 export default function AdminOverview() {
   const { data, loading, error, reload } = useApi('/admin/stats');
-  useLiveEvent(['upi.submitted', 'payment.verified', 'message.new', 'application.new', 'review.pending', 'blog.review'], () => { void reload(); });
+  useLiveEvent(['upi.submitted', 'payment.verified', 'message.new', 'lead.new', 'lead.updated', 'application.new', 'review.pending', 'blog.review'], () => { void reload(); });
   /** @type {any} */
   const d = data;
   return (
@@ -31,6 +31,8 @@ export default function AdminOverview() {
                   ['UPI payments to verify', d.kpis.pending_upi, '/admin/payments'],
                   ['Reviews to moderate', d.kpis.pending_reviews, '/admin/inbox?tab=reviews'],
                   ['Posts in review', d.kpis.blogs_in_review, '/admin/blog?status=review'],
+                  ['New demo leads', d.kpis.new_leads, '/admin/leads?stage=new'],
+                  ['Follow-ups due today', d.kpis.follow_ups_due, '/admin/leads?due=1'],
                   ['New messages', d.kpis.new_messages, '/admin/inbox'],
                   ['New applications', d.kpis.new_applications, '/admin/inbox?tab=applications'],
                 ].map(([label, n, to]) => (
