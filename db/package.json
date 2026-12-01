@@ -1,0 +1,8 @@
+{
+  "name": "@tcs/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Knex migrations and seeds. Run them through the API package: pnpm db:migrate / db:seed.",
+  "dependencies": { "bcryptjs": "^3.0.0" }
+}

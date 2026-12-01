@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+/* Dark mode follows a `dark` class on <html> (set from the user's choice or the OS preference). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Brand tokens taken from the logo. */
+@theme {
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Logo blue (#135299) as the brand scale, logo red (#e02f2c) as the accent. */
+  --color-brand-50: #eff5fc;
+  --color-brand-100: #dbe8f8;
+  --color-brand-200: #bcd4f1;
+  --color-brand-300: #8eb8e6;
+  --color-brand-400: #5893d6;
+  --color-brand-500: #2f72c2;
+  --color-brand-600: #1a5aa8;
+  --color-brand-700: #154a8c;
+  --color-brand-800: #143f74;
+  --color-brand-900: #133661;
+
+  --color-accent-400: #ef5b55;
+  --color-accent-500: #e02f2c;
+  --color-accent-600: #c4231f;
+
+  --color-success: #10b981;
+  --color-danger: #ef4444;
+  --color-warning: #f59e0b;
+  --color-info: #06b6d4;
+
+  --radius-card: 16px;
+}
+
+@layer base {
+  html { @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+}
+
+/* Motion: the hero rises in once, sections reveal on scroll. CSS only, off when the OS asks for reduced motion. */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes settle { from { transform: scale(1.05); } }
+@media (prefers-reduced-motion: no-preference) {
+  .rise > *, .rise-late { animation: rise 0.6s cubic-bezier(0.23, 1, 0.32, 1) both; }
+  .rise > :nth-child(2) { animation-delay: 70ms; }
+  .rise > :nth-child(3) { animation-delay: 140ms; }
+  .rise > :nth-child(n + 4) { animation-delay: 210ms; }
+  .rise-late { animation-delay: 320ms; }
+  .settle { animation: settle 1.8s cubic-bezier(0.23, 1, 0.32, 1) both; }
+  @supports (animation-timeline: view()) {
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; }
+  }
+}

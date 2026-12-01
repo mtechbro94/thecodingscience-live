@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { createRoutesStub } from 'react-router';
+import { Badge, Button, Input } from '~/components/ui';
+import { LEGACY_REDIRECTS, loader } from '~/routes/legacy-redirects.jsx';
+
+describe('UI kit', () => {
+  it('renders a Link when `to` is given', () => {
+    const Stub = createRoutesStub([{ path: '/', Component: () => <Button to="/courses">Go</Button> }]);
+    render(<Stub />);
+    return screen.findByRole('link', { name: 'Go' }).then((el) => expect(el.getAttribute('href')).toBe('/courses'));
+  });
+
+  it('wires Input errors to aria-describedby', () => {
+    render(<Input label="Email" error="Required" />);
+    const input = screen.getByLabelText('Email');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Required');
+  });
+
+  it('renders badges', () => {
+    render(<Badge tone="success">Paid</Badge>);
+    expect(screen.getByText('Paid')).toBeTruthy();
+  });
+});
+
+describe('legacy redirects', () => {
+  it('301s old Flask paths and keeps the query string', () => {
+    const res = loader({ request: new Request('https://x.test/blogs?page=2') });
+    expect(res.status).toBe(301);
+    expect(res.headers.get('Location')).toBe('/blog?page=2');
+    expect(Object.keys(LEGACY_REDIRECTS)).toContain('/student-login');
+  });
+});
+
+describe('auth guard', () => {
+  it('sends signed-out visitors to the right login page with ?next', async () => {
+    const { requireRole } = await import('~/features/auth/session');
+    globalThis.fetch = async () => new Response(JSON.stringify({ data: { user: null, csrfToken: 't', otpPending: false } }), { status: 200 });
+    const err = await requireRole('trainer', new Request('https://x.test/trainer/courses/3')).catch((e) => e);
+    expect(err.status).toBe(302);
+    expect(err.headers.get('Location')).toBe('/login/trainer?next=%2Ftrainer%2Fcourses%2F3');
+  });
+
+  it('sends a signed-in user of another role to their own home', async () => {
+    const { requireRole } = await import('~/features/auth/session');
+    globalThis.fetch = async () => new Response(JSON.stringify({ data: { user: { id: 1, role: 'student' }, csrfToken: 't' } }), { status: 200 });
+    const err = await requireRole('admin', new Request('https://x.test/admin')).catch((e) => e);
+    expect(err.headers.get('Location')).toBe('/dashboard');
+  });
+});
+
+describe('catalog helpers', () => {
+  it('redirects parameterised legacy paths', () => {
+    const res = loader({ request: new Request('https://x.test/career-track/data-analyst') });
+    expect(res.headers.get('Location')).toBe('/career-tracks/data-analyst');
+  });
+
+  it('Cover falls back to a branded panel, or to a stock photo picked per title', async () => {
+    const { Cover } = await import('~/components/blocks');
+    const { POST_COVERS } = await import('~/components/blocks/Cover.jsx');
+    const panel = render(<Cover title="Data Science" />).container;
+    expect(panel.querySelector('img')).toBeNull();
+    expect(panel.querySelector('svg')).not.toBeNull();
+    const a = render(<Cover title="Python tips" fallback={POST_COVERS} />).container.querySelector('img')?.getAttribute('src');
+    const b = render(<Cover title="Python tips" fallback={POST_COVERS} />).container.querySelector('img')?.getAttribute('src');
+    expect(a).toMatch(/^\/images\/(code-laptop|team-study|workshop)-960\.webp$/);
+    expect(a).toBe(b);
+    expect(render(<Cover src="/x.jpg" title="T" fallback={POST_COVERS} />).container.querySelector('img')?.getAttribute('src')).toBe('/x.jpg');
+  });
+});
