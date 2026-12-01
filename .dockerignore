@@ -1,0 +1,9 @@
+**/node_modules
+**/build
+**/.react-router
+apps/api/uploads
+.git
+.github
+**/.env
+legacy
+*.md

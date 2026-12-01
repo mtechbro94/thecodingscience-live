@@ -1,0 +1,52 @@
+import { Link, useLoaderData } from 'react-router';
+import { Check, ChevronRight } from 'lucide-react';
+import { Badge, Button, Card } from '~/components/ui';
+import { CourseCard } from '~/components/blocks';
+import { formatINR } from '~/lib/format';
+import { load } from '~/lib/loaders';
+import { seo } from '~/lib/seo';
+import { localeFromPath, useI18n, withLocale } from '~/i18n';
+
+/** @param {{ params: { slug: string }, request: Request }} args */
+export async function loader({ params, request }) {
+  return (await load(withLocale(`/tracks/${params.slug}`, request))).data;
+}
+
+/** @param {{ data: any, location: { pathname: string } }} args */
+export const meta = ({ data, location }) => (data ? seo({ title: data.name, description: data.summary, locale: localeFromPath(location.pathname) }) : []);
+
+export default function TrackDetail() {
+  const tr = useLoaderData();
+  const { t, lp } = useI18n();
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <nav aria-label={t('common.breadcrumb')} className="text-sm text-slate-500"><Link to={lp('/programs')} className="hover:underline">{t('nav.programs')}</Link> / {tr.name}</nav>
+      <div className="mt-4 grid gap-10 lg:grid-cols-[1fr_340px]">
+        <div>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{tr.name}</h1>
+            {tr.badge && <Badge>{tr.badge}</Badge>}
+          </div>
+          {tr.summary && <p className="mt-3 text-lg text-slate-600 dark:text-slate-400">{tr.summary}</p>}
+          {tr.description && <p className="mt-6 whitespace-pre-line text-slate-700 dark:text-slate-300">{tr.description}</p>}
+          <div className="mt-8 grid gap-6 sm:grid-cols-2">
+            {tr.outcomes?.length > 0 && <Card><h2 className="font-bold">{t('track.achieve')}</h2><ul className="mt-3 space-y-2 text-sm">{tr.outcomes.map((/** @type {string} */ o) => <li key={o} className="flex gap-2"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" strokeWidth={2.5} />{o}</li>)}</ul></Card>}
+            {tr.requirements?.length > 0 && <Card><h2 className="font-bold">{t('track.before')}</h2><ul className="mt-3 space-y-2 text-sm">{tr.requirements.map((/** @type {string} */ o) => <li key={o} className="flex gap-2"><ChevronRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-600 dark:text-brand-300" />{o}</li>)}</ul></Card>}
+          </div>
+        </div>
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <Card className="space-y-4">
+            <div className="flex items-baseline gap-2">
+              <span className="text-3xl font-extrabold">{formatINR(tr.price_paise)}</span>
+              {tr.original_price_paise > tr.price_paise && <s className="text-slate-500">{formatINR(tr.original_price_paise)}</s>}
+            </div>
+            <p className="text-sm text-slate-600 dark:text-slate-400">{t('common.courseCount', { count: tr.courses.length })}{tr.duration ? ` · ${tr.duration}` : ''}. {t('track.oneEnrollment')}</p>
+            <Button to={`/checkout/career_track/${tr.slug}`} size="lg" className="w-full">{t('track.enroll')}</Button>
+          </Card>
+        </aside>
+      </div>
+      <h2 className="mt-14 text-2xl font-bold">{t('track.inTrack')}</h2>
+      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{tr.courses.map((/** @type {any} */ c) => <CourseCard key={c.id} course={c} />)}</div>
+    </div>
+  );
+}
