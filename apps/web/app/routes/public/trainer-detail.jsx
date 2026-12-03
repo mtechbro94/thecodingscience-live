@@ -34,11 +34,11 @@ export default function TrainerDetail() {
       </PageHeader>
 
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:px-6">
-        <Card className="grid gap-8 p-6 sm:p-8 md:grid-cols-[280px_1fr]">
-          <div>
+        <Card className="grid items-start gap-8 p-6 sm:p-8 md:grid-cols-[192px_1fr]">
+          <div className="mx-auto size-44 shrink-0 overflow-hidden rounded-full bg-slate-900 shadow-sm ring-4 ring-brand-50 md:mx-0 dark:ring-brand-900/40">
             {tr.photo_url
-              ? <img src={tr.photo_url} alt={tr.name} className="aspect-square w-full rounded-xl bg-slate-100 object-cover object-top ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-800" />
-              : <div aria-hidden="true" className="grid aspect-square w-full place-items-center rounded-xl bg-gradient-to-br from-brand-700 to-brand-900 text-6xl font-extrabold tracking-wide text-white/90">{trainerInitials(tr.name)}</div>}
+              ? <img src={tr.photo_url} alt={tr.name} className="size-full scale-[1.03] object-cover object-center" />
+              : <div aria-hidden="true" className="grid size-full place-items-center bg-gradient-to-br from-brand-700 to-brand-900 text-5xl font-extrabold tracking-wide text-white/90">{trainerInitials(tr.name)}</div>}
           </div>
 
           <div className="flex flex-col justify-between gap-6">

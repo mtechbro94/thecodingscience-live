@@ -13,7 +13,7 @@ const NAV = [
   ['/internships', 'nav.internships'],
   ['/blog', 'nav.blog'],
   ['/about', 'nav.about'],
-  ['/careers', 'footer.teach'],
+  ['/careers', 'nav.careers'],
   ['/contact', 'nav.contact'],
 ];
 

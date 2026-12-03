@@ -5,9 +5,16 @@ import { useI18n } from '~/i18n';
  * phone; hidden when neither is set. Sits above the mobile enroll bar on course pages.
  * @param {{ number?: string | null }} props
  */
+/** @param {unknown} v @returns {string} */
+function firstPhone(v) {
+  if (Array.isArray(v)) return firstPhone(v[0]);
+  if (v && typeof v === 'object' && 'numbers' in v) return firstPhone(/** @type {{ numbers?: unknown }} */ (v).numbers);
+  return String(v ?? '').split(',')[0];
+}
+
 export function WhatsAppButton({ number }) {
   const { t } = useI18n();
-  const digits = String(number ?? '').replace(/\D/g, '');
+  const digits = firstPhone(number).replace(/\D/g, '');
   if (digits.length < 10) return null;
   const phone = digits.length === 10 ? `91${digits}` : digits; // bare Indian mobile numbers get the country code
   const href = `https://wa.me/${phone}?text=${encodeURIComponent(t('whatsapp.hello'))}`;

@@ -5,7 +5,7 @@ export default {
   skip: 'Skip to content',
   nav: {
     main: 'Main', mobile: 'Mobile', menu: 'Menu',
-    courses: 'Courses', programs: 'Programs', internships: 'Internships', blog: 'Blog', careers: 'Careers', about: 'About',
+    courses: 'Courses', programs: 'Programs', internships: 'Internships', blog: 'Blog', careers: 'Career', about: 'About',
     login: 'Log in', explore: 'Explore courses', more: 'More', contact: 'Contact',
   },
   footer: {
@@ -102,9 +102,9 @@ export default {
     college: 'College', github: 'GitHub URL', linkedin: 'LinkedIn URL', fit: 'Why are you a good fit?',
   },
   careers: {
-    title: 'Teach with us', intro: "We're looking for passionate engineers and educators from Jammu & Kashmir who love mentoring school and college students.",
-    years: '{{count}}+ yrs', lookingFor: 'Looking for:', pay: 'Compensation:',
-    empty: 'No open positions right now. Check back soon.',
+    title: 'Teach with us — Hiring For Trainers', intro: "We're hiring passionate engineers, data practitioners and educators in Jammu & Kashmir to mentor school and college students across AI Spark, AI Nexus and AI Venture.",
+    years: '{{count}}+ yrs', lookingFor: 'Skills required:', pay: 'Compensation:',
+    empty: 'General trainer applications are always open via our form above.',
     experience: 'Years of experience', education: 'Highest education', portfolio: 'Portfolio or LinkedIn URL',
     expertise: 'Expertise', expertiseHint: 'e.g. Python, React, Data Science', coverLetter: 'Why do you want to teach with us? (optional)',
   },

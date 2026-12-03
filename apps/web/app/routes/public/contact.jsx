@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import { useLoaderData } from 'react-router';
 import { contactSchema } from '@tcs/shared';
 import { Alert, Button, Card, Input, Textarea } from '~/components/ui';
@@ -16,6 +17,27 @@ export async function loader() {
   return (await loadOr('/settings/public', { data: {} })).data;
 }
 
+/**
+ * Normalize `contact_phone` into labeled desk groups (supports structured array, string array, or comma-separated string).
+ * @param {unknown} value
+ * @returns {{ label: string, hint?: string, numbers: string[] }[]}
+ */
+function phoneGroups(value) {
+  if (Array.isArray(value) && value.length > 0 && typeof value[0] === 'object' && value[0] !== null) {
+    return value
+      .map((g) => ({
+        label: String(g.label ?? ''),
+        hint: g.hint ? String(g.hint) : undefined,
+        numbers: (Array.isArray(g.numbers) ? g.numbers : []).map((/** @type {unknown} */ n) => String(n ?? '').trim()).filter(Boolean),
+      }))
+      .filter((g) => g.numbers.length > 0);
+  }
+  const flat = (Array.isArray(value) ? value : String(value ?? '').split(','))
+    .map((p) => String(p ?? '').trim())
+    .filter(Boolean);
+  return flat.length ? [{ label: '', numbers: flat }] : [];
+}
+
 export default function Contact() {
   const settings = useLoaderData();
   const { t } = useI18n();
@@ -26,10 +48,12 @@ export default function Contact() {
     form.reset();
   });
 
+  const groups = phoneGroups(settings.contact_phone);
+
   return (
     <>
       <PageHeader photo="mentor" title={t('contact.title')} intro={t('contact.intro')} />
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_320px]">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_340px]">
         <Card>
           {done && <Alert tone="success" className="mb-5">{done}</Alert>}
           <form onSubmit={onSubmit} noValidate className="grid gap-4 sm:grid-cols-2">
@@ -43,9 +67,49 @@ export default function Contact() {
           </form>
         </Card>
         <aside className="space-y-4">
-          {settings.contact_email && <Card><p className="text-sm font-semibold text-slate-500">{t('common.email')}</p><a href={`mailto:${settings.contact_email}`} className="mt-1 block break-all font-semibold text-brand-600">{settings.contact_email}</a></Card>}
-          {settings.contact_phone && <Card><p className="text-sm font-semibold text-slate-500">{t('common.phone')}</p><a href={`tel:${settings.contact_phone}`} className="mt-1 block font-semibold text-brand-600">{settings.contact_phone}</a></Card>}
-          {settings.address && <Card><p className="text-sm font-semibold text-slate-500">{t('contact.address')}</p><p className="mt-1">{settings.address}</p></Card>}
+          {settings.contact_email && (
+            <Card>
+              <p className="flex items-center gap-2 text-sm font-semibold text-slate-500">
+                <Mail aria-hidden="true" className="size-4 text-brand-600 dark:text-brand-300" />
+                {t('common.email')}
+              </p>
+              <a href={`mailto:${settings.contact_email}`} className="mt-1.5 block break-all font-semibold text-brand-600 hover:underline dark:text-brand-300">
+                {settings.contact_email}
+              </a>
+            </Card>
+          )}
+          {groups.length > 0 && (
+            <Card>
+              <p className="flex items-center gap-2 text-sm font-semibold text-slate-500">
+                <Phone aria-hidden="true" className="size-4 text-brand-600 dark:text-brand-300" />
+                {t('common.phone')}
+              </p>
+              <div className="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
+                {groups.map((g, i) => (
+                  <div key={g.label || i} className={i > 0 ? 'pt-3.5 mt-3.5' : ''}>
+                    {g.label && <p className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">{g.label}</p>}
+                    {g.hint && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{g.hint}</p>}
+                    <div className="mt-1.5 space-y-1">
+                      {g.numbers.map((p) => (
+                        <a key={p} href={`tel:${p.replace(/[^+\d]/g, '')}`} className="block font-semibold text-brand-600 hover:underline dark:text-brand-300">
+                          {p}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+          {settings.address && (
+            <Card>
+              <p className="flex items-center gap-2 text-sm font-semibold text-slate-500">
+                <MapPin aria-hidden="true" className="size-4 text-brand-600 dark:text-brand-300" />
+                {t('contact.address')}
+              </p>
+              <p className="mt-1.5">{settings.address}</p>
+            </Card>
+          )}
         </aside>
       </div>
     </>
