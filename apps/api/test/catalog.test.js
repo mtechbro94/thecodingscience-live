@@ -125,12 +125,13 @@ describe('search + sitemap', () => {
     expect(typo.body.data[0]?.slug).toBe('python-programming');
   });
 
-  it('generates sitemap.xml with every locale', async () => {
+  it('generates canonical sitemap.xml including trainer profiles and excluding drafts', async () => {
+    await db('team_members').insert({ name: 'Mentor One', slug: 'mentor-one', specialization: 'AI', is_active: true });
     const res = await request(app).get('/sitemap.xml');
     expect(res.type).toBe('application/xml');
     expect(res.text).toContain('/courses/python-programming</loc>');
-    expect(res.text).toContain('/hi/courses/python-programming</loc>');
-    expect(res.text).toContain('hreflang="hi"');
+    expect(res.text).toContain('/trainers/mentor-one</loc>');
+    expect(res.text).not.toContain('/hi/');
     expect(res.text).not.toContain('secret-draft');
   });
 });

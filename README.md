@@ -1,7 +1,6 @@
 # The Coding Science
 
-Website and learning platform for The Coding Science: public course catalog, blogs, checkout (Razorpay + UPI),
-and dashboards for students, trainers and admins. English and Hindi.
+Website and learning platform for The Coding Science: public course catalog, AI programmes (AI Spark, AI Nexus, AI Venture), blogs, checkout (Razorpay + UPI), and dashboards for students, trainers and admins.
 
 ## Stack
 

@@ -7,7 +7,7 @@ on:
 
 jobs:
   platform:
-    name: New platform (Node + Postgres)
+    name: Typecheck, test & web build
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -34,23 +34,31 @@ jobs:
       - run: pnpm --filter @tcs/web build
 
   images:
-    name: Production images build
+    name: Production images & smoke boot
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
       - run: docker buildx build --target api -t tcs-api --load .
       - run: docker buildx build --target web -t tcs-web --load .
-      - name: API image boots and answers /healthz
+      - name: Boot Postgres, API (migrate + seed-content) and Web SSR
         run: |
           docker network create t
           docker run -d --name pg --network t -e POSTGRES_USER=tcs -e POSTGRES_PASSWORD=tcs -e POSTGRES_DB=tcs postgres:16
           for i in $(seq 1 30); do docker exec pg pg_isready -U tcs && break; sleep 1; done
           docker run --rm --network t -e DATABASE_URL=postgres://tcs:tcs@pg:5432/tcs -e SESSION_SECRET=ci-secret-0123456789abcdef0123456789 tcs-api node apps/api/src/db/cli.js migrate
+          docker run --rm --network t -e DATABASE_URL=postgres://tcs:tcs@pg:5432/tcs -e SESSION_SECRET=ci-secret-0123456789abcdef0123456789 tcs-api node apps/api/src/db/cli.js seed-content
           docker run -d --name api --network t -p 4000:4000 -e DATABASE_URL=postgres://tcs:tcs@pg:5432/tcs -e SESSION_SECRET=ci-secret-0123456789abcdef0123456789 tcs-api
           for i in $(seq 1 30); do curl -fs localhost:4000/healthz && break; sleep 1; done
           curl -fs localhost:4000/healthz
+          curl -fs localhost:4000/sitemap.xml | grep -q "/trainers/er-aaqib-mir"
           docker run -d --name web --network t -p 3000:3000 -e API_ORIGIN=http://api:4000 tcs-web
           for i in $(seq 1 30); do curl -fs -o /dev/null localhost:3000/ && break; sleep 1; done
-          curl -fs -o /dev/null -w "%{http_code}\n" localhost:3000/hi/courses
-
+          for route in / /courses /programs /about /careers /contact /trainers/er-aaqib-mir; do
+            code=$(curl -fs -o /dev/null -w "%{http_code}" "localhost:3000${route}")
+            echo "${route} -> ${code}"
+            [ "$code" = "200" ]
+          done
+          redirect=$(curl -s -o /dev/null -w "%{http_code}" localhost:3000/hi/courses)
+          echo "/hi/courses -> ${redirect}"
+          [ "$redirect" = "301" ]

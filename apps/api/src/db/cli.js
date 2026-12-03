@@ -12,8 +12,8 @@ try {
     const [files] = await db.seed.run();
     console.log(`Ran seeds: ${files.join(', ')}`);
   } else if (cmd === 'seed-content') {
-    // Production-safe: the AI programmes, their courses and the team. No demo accounts, and existing rows are left alone.
-    for (const specific of ['02_programmes.js', '03_team.js']) {
+    // Production-safe: the AI programmes, their courses, team, contact defaults and trainer openings.
+    for (const specific of ['02_programmes.js', '03_team.js', '04_site_defaults.js']) {
       const [files] = await db.seed.run({ specific });
       console.log(`Ran seeds: ${files.join(', ')}`);
     }

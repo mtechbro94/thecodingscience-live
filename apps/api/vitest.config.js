@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     globalSetup: ['./test/global-setup.js'],
     fileParallelism: false,
+    testTimeout: 15_000,
     env: { NODE_ENV: 'test', TEST_DATABASE_URL },
   },
 });

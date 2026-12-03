@@ -1,0 +1,56 @@
+# Production Compose using pre-built GHCR images (used by .github/workflows/deploy.yml).
+# Usage:
+#   TCS_API_IMAGE=ghcr.io/<owner>/tcs-api:latest TCS_WEB_IMAGE=ghcr.io/<owner>/tcs-web:latest \
+#     docker compose -f deploy/docker-compose.ghcr.yml --env-file deploy/.env.production up -d
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tcs
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: tcs
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U tcs"], interval: 5s, retries: 20 }
+
+  migrate:
+    image: ${TCS_API_IMAGE:?set TCS_API_IMAGE}
+    env_file: .env.production
+    environment: &dburl { DATABASE_URL: "postgres://tcs:${POSTGRES_PASSWORD}@postgres:5432/tcs" }
+    command: ["node", "apps/api/src/db/cli.js", "migrate"]
+    depends_on: { postgres: { condition: service_healthy } }
+
+  api:
+    image: ${TCS_API_IMAGE:?set TCS_API_IMAGE}
+    restart: unless-stopped
+    env_file: .env.production
+    environment: { <<: *dburl, WORKER: separate }
+    volumes: [uploads:/app/apps/api/uploads]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  worker:
+    image: ${TCS_API_IMAGE:?set TCS_API_IMAGE}
+    restart: unless-stopped
+    env_file: .env.production
+    environment: *dburl
+    command: ["node", "apps/api/src/worker.js"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  web:
+    image: ${TCS_WEB_IMAGE:?set TCS_WEB_IMAGE}
+    restart: unless-stopped
+    environment: { API_ORIGIN: "http://api:4000" }
+    depends_on: [api]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { SITE_DOMAIN: "${SITE_DOMAIN:?set SITE_DOMAIN}" }
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro, ../legacy/images:/srv/legacy-assets/images:ro, caddy_data:/data]
+    depends_on: [web, api]
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:

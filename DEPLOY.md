@@ -36,11 +36,22 @@ step. Put both services behind one domain with path routing as above, or give th
 
 Choosing and paying for a host is your call; nothing in the code is tied to one.
 
-## Loading the AI programmes and the team
+## Option C: Automated CI/CD (GitHub Actions + GHCR)
+
+Every push to `main` runs `.github/workflows/ci.yml` (typecheck, Postgres-backed API/web/shared tests, SSR build, and Docker boot smoke checks) and `.github/workflows/deploy.yml` (builds and pushes `ghcr.io/<owner>/tcs-api` and `ghcr.io/<owner>/tcs-web`).
+
+To enable automatic SSH deployment to your VPS on every push to `main`:
+
+1. Prepare `/opt/thecodingscience/deploy/.env.production` on your server (from `deploy/.env.production.example`) and run `docker compose -f deploy/docker-compose.ghcr.yml --env-file deploy/.env.production up -d postgres`.
+2. In your GitHub repository **Settings → Secrets and variables → Actions**:
+   - **Secrets**: `DEPLOY_HOST` (server IP/host), `DEPLOY_USER` (SSH user), `DEPLOY_SSH_KEY` (private SSH key).
+   - **Variables**: `DEPLOY_ENABLED` = `true`, `SITE_DOMAIN` = `thecodingscience.com` (and optionally `DEPLOY_PATH` = `/opt/thecodingscience`).
+
+## Loading the AI programmes, team and site defaults
 
 After the first migration, run `node apps/api/src/db/cli.js seed-content` (in compose:
 `docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.production run --rm api node apps/api/src/db/cli.js seed-content`).
-It adds AI Spark, AI Nexus and AI Venture with their 18 courses, plus the trainer team (add their photos in Admin → Team). It can be re-run safely.
+It adds AI Spark, AI Nexus and AI Venture with their 18 courses, the 5 team members, the grouped contact numbers, and the Hiring For Trainers openings. It is idempotent and never overwrites admin edits.
 
 ## Before cutover (can be done days ahead)
 
