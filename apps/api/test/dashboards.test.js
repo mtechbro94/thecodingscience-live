@@ -120,4 +120,36 @@ describe('trainer', () => {
     // Same title → unique slug.
     expect((await t.post('/trainer/blogs', { title: 'My first post' })).body.data.slug).toBe('my-first-post-2');
   });
+
+  it('updates their public profile from the dashboard and syncs with /team and /trainers/:slug', async () => {
+    const a = await signIn('admin', 'admin@x.com');
+    const t = await signIn('trainer', 'trainer@x.com');
+    await db('courses').where({ id: ids.py }).update({ trainer_id: t.userId });
+    await a.post('/admin/team', { name: 'Demo Trainer', userId: t.userId, specialization: 'Initial', expertise: ['Python'] }).expect(201);
+
+    await t.patch('/trainer/profile', {
+      specialization: 'AI & Python Mentor',
+      education: 'M.Tech, Computer Science',
+      experienceYears: 7,
+      bio: 'Helping Kashmiri school and college students build real software.',
+      expertise: ['Python', 'Machine Learning', 'SQL'],
+    }).expect(200);
+
+    // Partial update preserves existing fields.
+    const partial = await t.patch('/trainer/profile', { experienceYears: 8 }).expect(200);
+    expect(partial.body.data).toMatchObject({ specialization: 'AI & Python Mentor', experience_years: 8, team_slug: 'demo-trainer', is_listed: true });
+
+    const team = (await t.get('/team')).body.data;
+    expect(team[0]).toMatchObject({ slug: 'demo-trainer', specialization: 'AI & Python Mentor' });
+
+    const pub = (await t.get('/trainers/demo-trainer')).body.data;
+    expect(pub).toMatchObject({
+      slug: 'demo-trainer',
+      specialization: 'AI & Python Mentor',
+      education: 'M.Tech, Computer Science',
+      experience_years: 8,
+      expertise: ['Python', 'Machine Learning', 'SQL'],
+    });
+    expect(pub.courses.map((/** @type {any} */ c) => c.slug)).toEqual(['python']);
+  });
 });

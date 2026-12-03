@@ -13,6 +13,7 @@ function publicRoutes() {
     route('internships', 'routes/public/internships.jsx'),
     route('careers', 'routes/public/careers.jsx'),
     route('about', 'routes/public/about.jsx'),
+    route('trainers/:slug', 'routes/public/trainer-detail.jsx'),
     route('contact', 'routes/public/contact.jsx'),
     route('search', 'routes/public/search.jsx'),
     route('privacy', 'routes/public/legal.jsx', { id: 'legal-privacy' }), // one file, three pages: ids must differ
@@ -67,7 +68,7 @@ export default [
     route('blog/new', 'routes/trainer/blog-edit.jsx', { id: 'trainer-blog-new' }),
     route('blog/:id', 'routes/trainer/blog-edit.jsx', { id: 'trainer-blog-edit' }),
     route('notifications', 'routes/shared/notifications.jsx', { id: 'trainer-notifications' }),
-    route('profile', 'routes/shared/profile.jsx', { id: 'trainer-profile' }),
+    route('profile', 'routes/trainer/profile.jsx', { id: 'trainer-profile' }),
   ])]),
   ...prefix('admin', [layout('routes/dashboard/admin-layout.jsx', [
     index('routes/admin/overview.jsx'),

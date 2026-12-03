@@ -8,6 +8,7 @@ import { limiter } from '../../middleware/rateLimit.js';
 import { cache, handle } from '../../lib/http.js';
 import { hashToken, randomToken } from '../../lib/tokens.js';
 import { leadsService } from '../leads/service.js';
+import { catalogRepo } from '../catalog/repo.js';
 import { publish } from '../../lib/events.js';
 import { reqLocale, translate } from '../../lib/translate.js';
 import { adminAlertEmail, newsletterConfirmEmail } from '../../emails/index.js';
@@ -67,11 +68,49 @@ export function engagementRoutes({ db, mailer }) {
     return { data: { confirmed: n > 0 } };
   }));
 
-  // The trainer team: name, expertise and a photo (uploaded one first, else the static image).
-  r.get('/team', cache(300), handle(async () => ({
-    data: await db('team_members as t').where('t.is_active', true).orderBy([{ column: 't.sort_order' }, { column: 't.id' }])
-      .select('t.id', 't.name', 't.expertise', db.raw('coalesce((select url from media m where m.id = t.photo_media_id), t.image_url) as photo_url')),
+  // The trainer team: name, primary specialization, expertise and a photo (user avatar or team photo, else static image).
+  const teamQuery = () =>
+    db('team_members as t')
+      .leftJoin('users as u', 'u.id', 't.user_id')
+      .leftJoin('trainer_profiles as tp', 'tp.user_id', 't.user_id')
+      .where('t.is_active', true);
+
+  r.get('/team', cache(60), handle(async () => ({
+    data: await teamQuery().orderBy([{ column: 't.sort_order' }, { column: 't.id' }])
+      .select(
+        't.id',
+        't.slug',
+        db.raw('coalesce(u.name, t.name) as name'),
+        db.raw("coalesce(nullif(tp.specialization, ''), nullif(t.specialization, ''), tp.expertise[1], t.expertise[1]) as specialization"),
+        db.raw('case when t.user_id is not null and cardinality(tp.expertise) > 0 then tp.expertise else t.expertise end as expertise'),
+        db.raw('coalesce((select url from media m where m.id = u.avatar_media_id), (select url from media m where m.id = t.photo_media_id), t.image_url) as photo_url'),
+      ),
   })));
+
+  // Public trainer profile page data by team slug, including courses taught when linked to a user account.
+  const catalog = catalogRepo(db);
+  r.get('/trainers/:slug', cache(60), validate('params', z.object({ slug: z.string().max(100) })), handle(async (_req, res) => {
+    const member = await teamQuery()
+      .where('t.slug', res.locals.params.slug)
+      .first(
+        't.id',
+        't.slug',
+        't.user_id',
+        db.raw('coalesce(u.name, t.name) as name'),
+        db.raw("coalesce(nullif(tp.specialization, ''), nullif(t.specialization, ''), tp.expertise[1], t.expertise[1]) as specialization"),
+        db.raw('case when t.user_id is not null and cardinality(tp.expertise) > 0 then tp.expertise else t.expertise end as expertise'),
+        db.raw('coalesce((select url from media m where m.id = u.avatar_media_id), (select url from media m where m.id = t.photo_media_id), t.image_url) as photo_url'),
+        'tp.bio',
+        'tp.education',
+        'tp.experience_years',
+      );
+    if (!member) throw notFound('Trainer');
+    const courses = member.user_id
+      ? await catalog.courseCard(db('courses as c')).where({ 'c.trainer_id': member.user_id, 'c.status': 'published' }).orderBy([{ column: 'c.featured', order: 'desc' }, { column: 'c.title' }])
+      : [];
+    const { user_id: _uid, ...publicProfile } = member;
+    return { data: { ...publicProfile, courses } };
+  }));
 
   r.get('/stories', cache(600), handle(async (req) => ({
     data: await translate(db, 'story', await db('success_stories as s').where('s.is_active', true).orderBy([{ column: 's.sort_order' }, { column: 's.id' }])

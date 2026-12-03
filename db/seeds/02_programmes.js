@@ -6,20 +6,32 @@
  */
 
 const AUDIENCE = {
-  beginner: ['School and college students curious about AI', 'Career switchers with no coding background', 'Professionals who want to understand AI before using it'],
-  intermediate: ['Learners who finished AI Spark or know basic Python', 'Graduates preparing for data and ML roles', 'Developers adding machine learning to their skills'],
-  advanced: ['Learners who finished AI Nexus or build ML models already', 'Engineers who want to ship AI products', 'Founders and builders with an AI idea to launch'],
+  beginner: [
+    'School students (Class 5 onwards) across Jammu & Kashmir',
+    'Complete beginners taking their first step into coding and AI',
+    'Curious young minds looking for practical skills beyond textbooks',
+  ],
+  intermediate: [
+    'Higher secondary and college students with a basic coding foundation',
+    'Learners who finished AI Spark or already know basic programming',
+    'Students preparing for data science, machine learning and internships',
+  ],
+  advanced: [
+    'Learners with strong programming fundamentals and intermediate AI skills',
+    'Builders who finished AI Nexus or already train machine learning models',
+    'Aspiring AI engineers ready to design, deploy and ship full AI products',
+  ],
 };
 const SCHEDULE = { beginner: 'Weekends, 10 AM to 12 PM IST', intermediate: 'Mon, Wed, Fri, 7 to 9 PM IST', advanced: 'Tue, Thu, Sat, 7 to 9 PM IST' };
 
 /** @type {{ slug: string, name: string, badge: string, summary: string, description: string, duration: string, price: number, original: number, level: 'beginner' | 'intermediate' | 'advanced', outcomes: string[], requirements: string[], courses: any[] }[]} */
 const PROGRAMMES = [
   {
-    slug: 'ai-spark', name: 'AI Spark', badge: 'Foundational Programme', level: 'beginner', duration: '6 months', price: 24999, original: 33994,
-    summary: 'Start from zero. Learn how computers work, write Python, and build your first AI projects.',
-    description: 'AI Spark takes you from computer science basics to your first working AI projects. No prior coding experience is needed. You learn how computers and programs work, write Python every week, pick up the maths behind AI, and finish by building with machine learning and generative AI tools.',
-    outcomes: ['Understand how computers, programs and the internet work', 'Write Python programs with confidence', 'Read data and answer questions with it', 'Train and test a simple machine learning model', 'Use generative AI tools well and responsibly'],
-    requirements: ['A laptop with internet', 'No coding experience needed'],
+    slug: 'ai-spark', name: 'AI Spark', badge: 'Class 5+ & Beginners', level: 'beginner', duration: '6 months', price: 24999, original: 33994,
+    summary: 'Built for school students (Class 5 onwards) and first-time learners — start from zero, learn Python and build your first AI projects.',
+    description: 'AI Spark is designed especially for school learners from Class 5 upwards across Jammu & Kashmir and anyone starting completely fresh in computer science and AI. No prior coding experience is needed. Students learn how computers and the web work, write Python every week, explore the maths and logic behind AI visually, and finish by building real machine learning and generative AI projects in a supportive, school-friendly batch.',
+    outcomes: ['Understand how computers, programs and the internet work', 'Write Python programs with confidence', 'Read data and answer questions with it', 'Train and test a simple machine learning model', 'Use generative AI tools thoughtfully and responsibly'],
+    requirements: ['A laptop with internet', 'Open to Class 5+ school students and beginners — no coding experience needed'],
     courses: [
       { slug: 'spark-computer-science-fundamentals', title: 'Computer Science Fundamentals', duration: '5 weeks', price: 3999, original: 5999,
         summary: 'How computers, programs, networks and the web really work, explained from the ground up.',
@@ -54,11 +66,11 @@ const PROGRAMMES = [
     ],
   },
   {
-    slug: 'ai-nexus', name: 'AI Nexus', badge: 'Intermediate Programme', level: 'intermediate', duration: '8 months', price: 44999, original: 61994,
-    summary: 'Go deeper. Master data structures, data analysis, machine learning and deep learning on real datasets.',
-    description: 'AI Nexus is for learners who can already write Python. You study data structures and algorithms, analyse real data, build and tune machine learning models, train neural networks, and learn the databases and APIs that connect models to applications.',
+    slug: 'ai-nexus', name: 'AI Nexus', badge: 'Higher Secondary & College', level: 'intermediate', duration: '8 months', price: 44999, original: 61994,
+    summary: 'For intermediate learners with basic CS foundations — master DSA, data analysis, machine learning, deep learning and APIs.',
+    description: 'AI Nexus is crafted for higher secondary students, college learners and intermediate coders who already have a foundation in computer science and basic programming. You sharpen algorithmic thinking with data structures, analyse real-world datasets, train and tune machine learning and neural network models, and connect everything through databases and REST APIs.',
     outcomes: ['Solve problems with data structures and algorithms', 'Analyse and visualise real datasets', 'Build, tune and evaluate machine learning models', 'Train neural networks for text and images', 'Serve model results through a database-backed API'],
-    requirements: ['Basic Python', 'Comfort with high-school maths'],
+    requirements: ['Basic Python or foundational CS knowledge', 'Comfort with high-school maths'],
     courses: [
       { slug: 'nexus-data-structures-and-algorithms', title: 'Data Structures and Algorithms with Python', duration: '8 weeks', price: 7999, original: 11999,
         summary: 'Arrays, stacks, trees, graphs and the algorithms that make programs fast.',
@@ -93,11 +105,11 @@ const PROGRAMMES = [
     ],
   },
   {
-    slug: 'ai-venture', name: 'AI Venture', badge: 'Advanced Programme', level: 'advanced', duration: '10 months', price: 69999, original: 94994,
-    summary: 'Build and ship AI products: LLM apps, agents, MLOps and a portfolio-grade capstone.',
-    description: 'AI Venture is the advanced programme for people who build. You engineer LLM applications and agents, deploy and monitor models in production, go deep on modern vision and transformer models, build a full-stack AI product, and finish with a capstone you present to industry mentors.',
+    slug: 'ai-venture', name: 'AI Venture', badge: 'Advanced Builders', level: 'advanced', duration: '10 months', price: 69999, original: 94994,
+    summary: 'For learners with solid CS & ML foundations — architect LLM apps, AI agents, MLOps pipelines and production AI products.',
+    description: 'AI Venture is the advanced track for learners who already have strong programming and intermediate machine learning skills and are ready to engineer at an industry level. You build LLM-powered applications and autonomous agents, deploy and monitor models with MLOps pipelines, dive deep into transformers and vision architectures, and launch a full-stack AI capstone mentored by practitioners.',
     outcomes: ['Build LLM applications with retrieval and tools', 'Design AI agents that complete multi-step tasks', 'Deploy, monitor and scale models in production', 'Ship a full-stack AI product with a real user flow', 'Present a capstone project to industry mentors'],
-    requirements: ['Solid Python', 'Experience training a machine learning model', 'Basic SQL and Git'],
+    requirements: ['Strong Python and core computer science skills', 'Prior experience with machine learning fundamentals', 'Basic SQL and Git'],
     courses: [
       { slug: 'venture-llm-engineering', featured: true, title: 'Generative AI and LLM Engineering', duration: '8 weeks', price: 12999, original: 18999,
         summary: 'How large language models work and how to build reliable applications on top of them.',

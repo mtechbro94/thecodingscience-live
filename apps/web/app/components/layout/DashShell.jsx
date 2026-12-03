@@ -8,6 +8,7 @@ import { cn } from '~/lib/cn';
 import { closeSocket, useLiveEvent } from '~/features/realtime/socket';
 import { useI18n } from '~/i18n';
 import { LogoMark } from './Logo.jsx';
+import { ThemeToggle } from './ThemeToggle.jsx';
 
 /**
  * Shared shell for the student, trainer and admin areas: sidebar nav + top bar.
@@ -40,6 +41,7 @@ export function DashShell({ user, title, nav }) {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-end gap-3 border-b border-slate-200 bg-white px-4 sm:px-6 dark:border-slate-800 dark:bg-slate-900">
+          <ThemeToggle />
           {user.role !== 'admin' && <NotificationBell href={`${ROLE_HOME[user.role]}/notifications`} />}
           <span className="truncate text-sm text-slate-600 dark:text-slate-400">{user.name}</span>
           <Button variant="secondary" size="sm" onClick={signOut}>{t('dash.signOut')}</Button>

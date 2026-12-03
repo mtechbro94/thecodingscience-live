@@ -11,8 +11,8 @@ export const links = () => [
   { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap' },
 ];
 
-// Applies the saved/OS theme before paint so dark mode doesn't flash.
-const THEME_SCRIPT = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
+// Default to light mode; only apply `dark` when explicitly chosen by the user.
+const THEME_SCRIPT = `try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}`;
 
 /** @param {{ children: import('react').ReactNode }} props */
 export function Layout({ children }) {

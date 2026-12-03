@@ -213,12 +213,18 @@ export function adminCatalogRoutes({ db }) {
 
   crud(r, db, {
     path: '/admin/team', table: 'team_members',
-    columns: ['id', 'name', 'expertise', 'is_active', 'sort_order', 'photo_media_id', 'created_at'],
-    schema: teamMemberSchema, search: ['name'], filters: { isActive: boolFilter },
+    columns: ['id', 'slug', 'name', 'specialization', 'expertise', 'user_id', 'is_active', 'sort_order', 'photo_media_id', 'created_at'],
+    listExtras: [db.raw('(select name from users u where u.id = team_members.user_id) as user_name')],
+    schema: teamMemberSchema, search: ['name', 'slug', 'specialization'], filters: { isActive: boolFilter },
     sort: { sort_order: 'sort_order', created: 'created_at' }, defaultSort: ['sort_order', 'asc'],
     async toRow(b, ctx) {
+      await assertTrainer(b.userId);
+      if (b.userId != null) {
+        const linked = await db('team_members').where({ user_id: b.userId }).modify((q) => { if (ctx.id) q.whereNot('id', ctx.id); }).first('id');
+        if (linked) throw new AppError('conflict', 'That trainer is already linked to another team card', { userId: ['That trainer is already linked to another team card'] });
+      }
       await assertMedia(db, b.photoMediaId, 'team', { id: ctx.actorId, role: 'admin' }, 'photoMediaId');
-      return columnsFrom(b);
+      return columnsFrom({ ...b, slug: await withSlug('team_members', b, ctx, 'name') });
     },
     detail: async (id) => ({ photo_url: await mediaUrl(db, id, 'team_members', 'photo_media_id') }),
   });

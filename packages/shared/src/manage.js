@@ -230,10 +230,21 @@ export const storySchema = z.object({
 
 export const teamMemberSchema = z.object({
   name: text(120).min(2, 'Enter a name'),
+  slug: slug.optional(),
+  specialization: optText(120),
   expertise: list().default([]),
+  userId: id.nullable().optional(),
   isActive: z.boolean().default(true),
   sortOrder: z.coerce.number().int().default(0),
   photoMediaId: media,
+});
+
+export const trainerProfileSchema = z.object({
+  specialization: optText(120),
+  education: optText(300),
+  experienceYears: z.coerce.number().int().min(0).max(60).nullable().optional(),
+  bio: z.string().trim().max(3000).optional().or(z.literal('')).transform((v) => v || null),
+  expertise: list(30).default([]),
 });
 
 export const paymentDecisionSchema = z.object({

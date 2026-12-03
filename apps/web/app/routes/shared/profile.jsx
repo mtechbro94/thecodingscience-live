@@ -22,7 +22,7 @@ export default function Profile() {
 }
 
 /** @param {{ profile: { email: string, name: string, phone: string | null, role: string, locale: string, avatar_url: string | null } }} props */
-function ProfileForm({ profile }) {
+export function ProfileForm({ profile }) {
   const user = profile;
   const { t } = useI18n();
   const [saved, setSaved] = useState(false);

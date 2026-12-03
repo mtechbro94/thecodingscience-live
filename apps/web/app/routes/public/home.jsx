@@ -34,13 +34,16 @@ export async function loader() {
 
 export const headers = () => ({ 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600' });
 
-/** @param {{ title: string, link?: { to: string, label: string }, children: import('react').ReactNode, id: string }} props */
-function Section({ title, link, children, id }) {
+/** @param {{ title: string, subtitle?: string, link?: { to: string, label: string }, children: import('react').ReactNode, id: string }} props */
+function Section({ title, subtitle, link, children, id }) {
   const { lp } = useI18n();
   return (
     <section aria-labelledby={id} className="reveal mx-auto max-w-7xl px-4 py-16 sm:px-6">
       <div className="flex items-end justify-between gap-4">
-        <h2 id={id} className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
+        <div>
+          <h2 id={id} className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
+          {subtitle && <p className="mt-2 max-w-2xl text-slate-600 dark:text-slate-400">{subtitle}</p>}
+        </div>
         {link && <Link to={lp(link.to)} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-brand-600 hover:underline dark:text-brand-300">{link.label}<ArrowRight aria-hidden="true" className="size-4" /></Link>}
       </div>
       <div className="mt-8">{children}</div>
@@ -166,7 +169,7 @@ export default function Home() {
       </section>
 
       {tracks.length > 0 && (
-        <Section id="tracks" title={t('home.tracks')} link={{ to: '/programs', label: t('home.allPrograms') }}>
+        <Section id="tracks" title={t('home.tracks')} subtitle={t('home.tracksIntro')} link={{ to: '/programs', label: t('home.allPrograms') }}>
           <div className={`grid gap-6 ${cols(tracks.length)}`}>{tracks.map((/** @type {any} */ tr) => <TrackCard key={tr.id} track={tr} />)}</div>
         </Section>
       )}

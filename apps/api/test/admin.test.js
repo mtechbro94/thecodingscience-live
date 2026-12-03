@@ -160,15 +160,17 @@ describe('admin payments + enrollments', () => {
 });
 
 describe('team', () => {
-  it('admin manages members; the public list shows active ones in order, with expertise only', async () => {
+  it('admin manages members; the public list shows active ones in order with specialization and profile slug', async () => {
     const a = await signIn('admin', 'admin@x.com');
     await a.post('/admin/team', { name: 'Second Trainer', expertise: ['SQL'], sortOrder: 2 }).expect(201);
-    await a.post('/admin/team', { name: 'First Trainer', expertise: ['Python', 'Machine Learning'], sortOrder: 1 }).expect(201);
+    await a.post('/admin/team', { name: 'First Trainer', specialization: 'AI & Python', expertise: ['Python', 'Machine Learning'], sortOrder: 1 }).expect(201);
     const hidden = await a.post('/admin/team', { name: 'Hidden Person', expertise: [], isActive: false }).expect(201);
     const list = (await a.get('/team')).body.data;
     expect(list.map((/** @type {any} */ m) => m.name)).toEqual(['First Trainer', 'Second Trainer']);
-    expect(list[0]).toMatchObject({ expertise: ['Python', 'Machine Learning'], photo_url: null });
-    expect(Object.keys(list[0]).sort()).toEqual(['expertise', 'id', 'name', 'photo_url']);
+    expect(list[0]).toMatchObject({ slug: 'first-trainer', specialization: 'AI & Python', expertise: ['Python', 'Machine Learning'], photo_url: null });
+    expect(Object.keys(list[0]).sort()).toEqual(['expertise', 'id', 'name', 'photo_url', 'slug', 'specialization']);
+    const detail = (await a.get('/trainers/first-trainer')).body.data;
+    expect(detail).toMatchObject({ slug: 'first-trainer', name: 'First Trainer', specialization: 'AI & Python', courses: [] });
     await a.patch(`/admin/team/${hidden.body.data.id}`, { isActive: true }).expect(200);
     expect((await a.get('/team')).body.data).toHaveLength(3);
     const s = await signIn('student', 'stu@gmail.com');

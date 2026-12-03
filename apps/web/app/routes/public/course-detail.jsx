@@ -171,8 +171,14 @@ export default function CourseDetail() {
               </div>
               <div>
                 <p className="font-bold">{course.trainer.name}</p>
+                {course.trainer.specialization && <p className="text-sm font-medium text-brand-600 dark:text-brand-300">{course.trainer.specialization}</p>}
                 {course.trainer.experience_years != null && <p className="text-sm text-slate-500">{t('course.experience', { count: course.trainer.experience_years })}</p>}
                 {course.trainer.bio && <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{course.trainer.bio}</p>}
+                {course.trainer.team_slug && (
+                  <Link to={lp(`/trainers/${course.trainer.team_slug}`)} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline dark:text-brand-300">
+                    View trainer profile <ChevronRight aria-hidden="true" className="size-4" />
+                  </Link>
+                )}
               </div>
             </Card>
           </section>

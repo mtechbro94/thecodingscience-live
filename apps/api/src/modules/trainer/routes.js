@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { idParam, listQuery, slugify, trainerBlogSchema } from '@tcs/shared';
+import { idParam, listQuery, slugify, trainerBlogSchema, trainerProfileSchema } from '@tcs/shared';
 import { validate } from '../../middleware/validate.js';
 import { requireRole } from '../../middleware/requireRole.js';
 import { AppError, notFound } from '../../middleware/errors.js';
@@ -46,6 +46,53 @@ export function trainerRoutes({ db }) {
         profile: profile ?? null,
       },
     };
+  }));
+
+  r.get('/trainer/profile', handle(async (_req, res) => {
+    const me = res.locals.user.id;
+    const [profile, team] = await Promise.all([
+      db('trainer_profiles').where({ user_id: me }).first('specialization', 'education', 'experience_years', 'bio', 'expertise', 'is_approved'),
+      db('team_members').where({ user_id: me }).first('slug', 'is_active'),
+    ]);
+    return {
+      data: {
+        specialization: profile?.specialization ?? null,
+        education: profile?.education ?? null,
+        experience_years: profile?.experience_years ?? null,
+        bio: profile?.bio ?? null,
+        expertise: profile?.expertise ?? [],
+        is_approved: profile?.is_approved ?? false,
+        team_slug: team?.slug ?? null,
+        is_listed: Boolean(team?.is_active),
+      },
+    };
+  }));
+
+  r.patch('/trainer/profile', validate('body', trainerProfileSchema.partial()), handle(async (req, res) => {
+    const me = res.locals.user.id;
+    const b = res.locals.body;
+    const sent = req.body && typeof req.body === 'object' ? Object.keys(req.body) : [];
+    const existing = await db('trainer_profiles').where({ user_id: me }).first();
+    const next = {
+      user_id: me,
+      specialization: sent.includes('specialization') ? (b.specialization ?? null) : (existing?.specialization ?? null),
+      education: sent.includes('education') ? (b.education ?? null) : (existing?.education ?? null),
+      experience_years: sent.includes('experienceYears') ? (b.experienceYears ?? null) : (existing?.experience_years ?? null),
+      bio: sent.includes('bio') ? (b.bio ?? null) : (existing?.bio ?? null),
+      expertise: sent.includes('expertise') ? (b.expertise ?? []) : (existing?.expertise ?? []),
+    };
+    const [saved] = await db('trainer_profiles')
+      .insert(next)
+      .onConflict('user_id')
+      .merge(['specialization', 'education', 'experience_years', 'bio', 'expertise'])
+      .returning(['specialization', 'education', 'experience_years', 'bio', 'expertise', 'is_approved']);
+    // Keep any linked public team card in sync so Admin → Team reflects the trainer's latest specialization/skills.
+    await db('team_members').where({ user_id: me }).update({
+      specialization: next.specialization,
+      expertise: next.expertise,
+    });
+    const team = await db('team_members').where({ user_id: me }).first('slug', 'is_active');
+    return { data: { ...saved, team_slug: team?.slug ?? null, is_listed: Boolean(team?.is_active) } };
   }));
 
   r.get('/trainer/courses/:id', validate('params', idParam), handle(async (_req, res) => {

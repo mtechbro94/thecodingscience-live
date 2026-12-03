@@ -38,7 +38,9 @@ export function catalogRepo(db) {
     /** @param {number} userId */
     trainer: (userId) =>
       db('users as u').leftJoin('trainer_profiles as t', 't.user_id', 'u.id').where('u.id', userId)
-        .first('u.id', 'u.name', db.raw('(select url from media m where m.id = u.avatar_media_id) as avatar_url'), 't.bio', 't.expertise', 't.experience_years', 't.education'),
+        .first('u.id', 'u.name', db.raw('(select url from media m where m.id = u.avatar_media_id) as avatar_url'),
+          't.bio', 't.specialization', 't.expertise', 't.experience_years', 't.education',
+          db.raw('(select slug from team_members tm where tm.user_id = u.id and tm.is_active = true limit 1) as team_slug')),
     /** @param {number} courseId */
     reviewsQuery: (courseId) =>
       db('course_reviews as r').join('users as u', 'u.id', 'r.user_id').where({ 'r.course_id': courseId, 'r.status': 'approved' }),
