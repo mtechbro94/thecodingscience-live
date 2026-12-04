@@ -48,6 +48,29 @@ describe('auth guard', () => {
     const err = await requireRole('admin', new Request('https://x.test/admin')).catch((e) => e);
     expect(err.headers.get('Location')).toBe('/dashboard');
   });
+
+  it('redirects signed-in users away from login pages and enforces role-safe ?next', async () => {
+    const { redirectIfSignedIn, safeNextForRole } = await import('~/features/auth/session');
+    expect(safeNextForRole('/admin/users', 'student')).toBe('/dashboard');
+    expect(safeNextForRole('/trainer/blog', 'student')).toBe('/dashboard');
+    expect(safeNextForRole('/courses/python', 'student')).toBe('/courses/python');
+    expect(safeNextForRole('//evil.com', 'admin')).toBe('/admin');
+
+    globalThis.fetch = async () => new Response(JSON.stringify({ data: { user: { id: 2, role: 'trainer' }, csrfToken: 't', googleConfigured: true } }), { status: 200 });
+    const err = await redirectIfSignedIn(new Request('https://x.test/login?next=%2Fadmin')).catch((e) => e);
+    expect(err.status).toBe(302);
+    expect(err.headers.get('Location')).toBe('/trainer');
+  });
+
+  it('clears cached CSRF token on logout', async () => {
+    const { logout } = await import('~/features/auth/session');
+    const { hasCsrfToken, setCsrfToken } = await import('~/lib/api');
+    setCsrfToken('old-token');
+    expect(hasCsrfToken()).toBe(true);
+    globalThis.fetch = async () => new Response(null, { status: 204 });
+    await logout();
+    expect(hasCsrfToken()).toBe(false);
+  });
 });
 
 describe('catalog helpers', () => {
@@ -67,5 +90,25 @@ describe('catalog helpers', () => {
     expect(a).toMatch(/^\/images\/(code-laptop|team-study|workshop)-960\.webp$/);
     expect(a).toBe(b);
     expect(render(<Cover src="/x.jpg" title="T" fallback={POST_COVERS} />).container.querySelector('img')?.getAttribute('src')).toBe('/x.jpg');
+  });
+});
+
+describe('seo helper', () => {
+  it('builds indexable Open Graph, Twitter, and absolute image tags by default', async () => {
+    const { seo } = await import('~/lib/seo');
+    const tags = seo({ title: 'Python', description: 'Learn Python live.', image: '/images/team/aaqib.jpg', path: '/courses/python' });
+    expect(tags).toContainEqual({ name: 'robots', content: 'index, follow' });
+    expect(tags).toContainEqual({ name: 'description', content: 'Learn Python live.' });
+    expect(tags).toContainEqual({ property: 'og:image', content: 'https://thecodingscience.com/images/team/aaqib.jpg' });
+    expect(tags).toContainEqual({ property: 'og:site_name', content: 'The Coding Science' });
+    expect(tags).toContainEqual({ name: 'twitter:card', content: 'summary_large_image' });
+    expect(tags).toContainEqual({ tagName: 'link', rel: 'canonical', href: 'https://thecodingscience.com/courses/python' });
+  });
+
+  it('supports explicit noindex without index, follow', async () => {
+    const { seo } = await import('~/lib/seo');
+    const tags = seo({ title: 'Admin', noindex: true });
+    expect(tags).toContainEqual({ name: 'robots', content: 'noindex, nofollow' });
+    expect(tags).not.toContainEqual({ name: 'robots', content: 'index, follow' });
   });
 });

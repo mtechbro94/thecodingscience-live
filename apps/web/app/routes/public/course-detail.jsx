@@ -24,7 +24,11 @@ export async function loader({ params, request }) {
 /** @param {{ data: any, location: { pathname: string } }} args */
 export const meta = ({ data, location }) =>
   data ? [
-    ...seo({ title: data.course.title, description: data.course.summary, image: data.course.cover_url }),
+    ...seo({
+      title: data.course.title,
+      description: data.course.summary || `${data.course.title} — live mentor-led course at The Coding Science.`,
+      image: data.course.cover_url,
+    }),
     { 'script:ld+json': {
       '@context': 'https://schema.org', '@type': 'Course', name: data.course.title, description: data.course.summary,
       provider: { '@type': 'Organization', name: 'The Coding Science', sameAs: 'https://thecodingscience.com' },

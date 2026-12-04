@@ -13,7 +13,11 @@ export async function loader({ params, request }) {
 }
 
 /** @param {{ data: any, location: { pathname: string } }} args */
-export const meta = ({ data, location }) => (data ? seo({ title: data.name, description: data.summary }) : []);
+export const meta = ({ data, location }) => (data ? seo({
+  title: data.name,
+  description: data.summary || data.description || `${data.name} — structured AI career track at The Coding Science.`,
+  image: data.cover_url,
+}) : []);
 
 export default function TrackDetail() {
   const tr = useLoaderData();

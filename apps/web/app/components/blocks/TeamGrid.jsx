@@ -18,8 +18,8 @@ export function TeamGrid({ members }) {
       {members.map((m) => {
         const specialization = m.specialization || m.expertise?.[0] || null;
         const inner = (
-          <Card className="flex h-full flex-col items-center p-6 text-center transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-            <div className="size-36 shrink-0 overflow-hidden rounded-full bg-slate-900 shadow-sm ring-4 ring-brand-50 dark:ring-brand-900/40">
+          <Card className="flex h-full flex-col items-center p-6 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:ring-brand-300 dark:hover:ring-brand-700">
+            <div className="size-36 shrink-0 overflow-hidden rounded-full bg-slate-900 shadow-sm ring-2 ring-slate-200/80 dark:ring-slate-700">
               {m.photo_url
                 ? <img src={m.photo_url} alt={m.name} loading="lazy" decoding="async" className="size-full scale-[1.03] object-cover object-center transition duration-500 group-hover:scale-[1.07]" />
                 : <div aria-hidden="true" className="grid size-full place-items-center bg-gradient-to-br from-brand-700 to-brand-900 text-3xl font-extrabold tracking-wide text-white/90">{trainerInitials(m.name)}</div>}

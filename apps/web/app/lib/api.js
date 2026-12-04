@@ -13,6 +13,9 @@ let csrfToken = '';
 export function setCsrfToken(token) {
   if (token) csrfToken = token;
 }
+export function clearCsrfToken() {
+  csrfToken = '';
+}
 export const hasCsrfToken = () => !!csrfToken;
 
 export class ApiRequestError extends Error {
@@ -27,7 +30,7 @@ export class ApiRequestError extends Error {
 
 /**
  * @param {string} path
- * @param {{ method?: string, body?: unknown, headers?: Record<string, string>, signal?: AbortSignal }} [opts]
+ * @param {{ method?: string, body?: unknown, headers?: Record<string, string>, signal?: AbortSignal, _retried?: boolean }} [opts]
  */
 export async function api(path, opts = {}) {
   const method = opts.method ?? (opts.body ? 'POST' : 'GET');
@@ -45,7 +48,16 @@ export async function api(path, opts = {}) {
   });
   if (res.status === 204) return null;
   const json = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiRequestError(res.status, json?.error ?? { code: 'internal', message: res.statusText });
+  if (!res.ok) {
+    const err = json?.error ?? { code: 'internal', message: res.statusText };
+    // Recover once when a session rotated or expired in another tab and the CSRF token went stale.
+    if (res.status === 403 && err.code === 'csrf_invalid' && method !== 'GET' && !opts._retried && path !== '/auth/me') {
+      clearCsrfToken();
+      await api('/auth/me', { signal: opts.signal }).catch(() => null);
+      if (csrfToken) return api(path, { ...opts, _retried: true });
+    }
+    throw new ApiRequestError(res.status, err);
+  }
   // Login responses rotate the session, and with it the CSRF token.
   setCsrfToken(json?.data?.csrfToken);
   return json;

@@ -3,6 +3,8 @@ import { env } from '../../config/env.js';
 import { handle } from '../../lib/http.js';
 
 const STATIC_PATHS = ['/', '/courses', '/programs', '/blog', '/internships', '/careers', '/about', '/contact', '/privacy', '/terms', '/refund-policy'];
+const PRIVATE_PATHS = ['/admin', '/dashboard', '/trainer', '/checkout', '/login', '/forgot-password', '/reset-password', '/api'];
+const ROBOTS_AGENTS = ['GPTBot', 'ClaudeBot', 'PerplexityBot', '*'];
 const xmlEscape = (/** @type {string} */ s) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c] ?? c);
 
 /** Root-level platform routes: robots.txt and a canonical sitemap generated from the database. @param {{ db: import('knex').Knex }} deps */
@@ -10,9 +12,12 @@ export function platformRoutes({ db }) {
   const r = Router();
 
   r.get('/robots.txt', (_req, res) => {
-    res.type('text/plain').send(
-      ['User-agent: *', 'Disallow: /admin', 'Disallow: /dashboard', 'Disallow: /trainer', 'Disallow: /checkout', 'Disallow: /login', `Sitemap: ${env.WEB_ORIGIN}/sitemap.xml`, ''].join('\n'),
-    );
+    const blocks = ROBOTS_AGENTS.map((agent) => [
+      `User-agent: ${agent}`,
+      'Allow: /',
+      ...PRIVATE_PATHS.map((p) => `Disallow: ${p}`),
+    ].join('\n'));
+    res.type('text/plain').send([...blocks, `Sitemap: ${env.WEB_ORIGIN}/sitemap.xml`, ''].join('\n\n'));
   });
 
   r.get('/sitemap.xml', handle(async (_req, res) => {

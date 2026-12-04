@@ -150,7 +150,9 @@ export function adminRoutes(deps) {
       }
     });
     // Access changes take effect immediately: drop every session for this user.
-    if (b.status === 'deactivated' || (b.role && b.role !== existing.role) || b.password) await destroyUserSessions(db, id);
+    if (b.status === 'deactivated' || (b.role && b.role !== existing.role) || b.password || b.trainerApproved === false) {
+      await destroyUserSessions(db, id);
+    }
     await log(res, 'users.update', 'users', id, { ...b, password: b.password ? '[changed]' : undefined });
     return { data: await userDetail(id) };
   }));

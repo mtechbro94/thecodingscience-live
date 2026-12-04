@@ -12,7 +12,7 @@ export async function loader({ params, request }) {
 
 /** @param {{ data: any, location: { pathname: string } }} args */
 export const meta = ({ data, location }) => (data ? [
-  ...seo({ title: data.title, description: data.excerpt, image: data.cover_url }),
+  ...seo({ title: data.title, description: data.excerpt || data.title, image: data.cover_url, type: 'article' }),
   { 'script:ld+json': { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: data.title, datePublished: data.published_at, author: data.author ? { '@type': 'Person', name: data.author } : undefined } },
 ] : []);
 

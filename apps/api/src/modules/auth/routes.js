@@ -30,7 +30,7 @@ export function authRoutes({ db, mailer, google }) {
     try {
       const csrfToken = ensureCsrfToken(req);
       const user = res.locals.user ? publicUser(await svc.me(res.locals.user.id)) : null;
-      res.json({ data: { user, csrfToken, otpPending: !!req.session.pendingOtpUserId } });
+      res.json({ data: { user, csrfToken, otpPending: !!req.session.pendingOtpUserId, googleConfigured: google.configured() } });
     } catch (err) {
       next(err);
     }
@@ -93,7 +93,9 @@ export function authRoutes({ db, mailer, google }) {
 
   // ---- Student: Google OAuth (state + PKCE) ----
   r.get('/google', validate('query', z.object({ next: z.string().max(500).optional() })), (req, res, next) => {
-    if (!google.configured()) return next(new AppError('bad_request', 'Google sign-in is not configured yet.'));
+    if (!google.configured()) {
+      return res.redirect(`${env.WEB_ORIGIN}/login?error=${encodeURIComponent('Google sign-in is not configured yet.')}`);
+    }
     const { url, state, codeVerifier } = google.authorizationUrl(callbackUrl);
     req.session.oauth = { state, codeVerifier, next: res.locals.query.next };
     req.session.save((err) => (err ? next(err) : res.redirect(url)));

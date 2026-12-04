@@ -19,10 +19,11 @@ export async function loader({ params }) {
 }
 
 /** @param {{ data: any }} args */
-export const meta = ({ data }) => (data ? [
-  ...seo({ title: `Certificate ${data.cert.code}`, description: `${data.cert.name} completed ${data.cert.course_title} at ${data.company}.` }),
-  { name: 'robots', content: 'noindex' },
-] : []);
+export const meta = ({ data }) => (data ? seo({
+  title: `Certificate ${data.cert.code}`,
+  description: `${data.cert.name} completed ${data.cert.course_title} at ${data.company}.`,
+  noindex: true,
+}) : []);
 
 export default function Verify() {
   const { cert, company } = useLoaderData();

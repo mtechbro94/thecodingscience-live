@@ -24,7 +24,6 @@ export default function SiteLayout() {
       <ContentContext.Provider value={content}>
       <link rel="canonical" href={ORIGIN + pathname} />
       <meta property="og:url" content={ORIGIN + pathname} />
-      <meta property="og:locale" content="en_IN" />
       <div className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">{i18n.t('skip')}</a>
         <SiteHeader />

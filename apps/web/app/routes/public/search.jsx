@@ -6,7 +6,7 @@ import { pageSeo } from '~/lib/seo';
 import { useI18n } from '~/i18n';
 
 /** @param {any} args */
-export const meta = (args) => [...pageSeo(args, 'search.title'), { name: 'robots', content: 'noindex' }];
+export const meta = (args) => pageSeo(args, 'search.title', 'meta.courses', { noindex: true });
 
 const HREF = { course: '/courses/', track: '/career-tracks/', blog: '/blog/' };
 

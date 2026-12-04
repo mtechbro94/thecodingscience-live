@@ -126,6 +126,13 @@ describe('trainer login (password → OTP)', () => {
     const { agent, csrf } = await agentWithCsrf();
     expect((await post(agent, csrf, '/trainer/verify-otp', { code: '123456' })).status).toBe(401);
   });
+
+  it('reports googleConfigured on /auth/me', async () => {
+    const { agent } = await agentWithCsrf();
+    const me = await agent.get('/api/v1/auth/me');
+    expect(me.status).toBe(200);
+    expect(typeof me.body.data.googleConfigured).toBe('boolean');
+  });
 });
 
 describe('student Google login', () => {

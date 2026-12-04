@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import { Form, Link, useLoaderData, useSearchParams } from 'react-router';
 import { COURSE_LEVELS } from '@tcs/shared';
 import { CourseCard, PageHeader, Pagination } from '~/components/blocks';
@@ -5,6 +6,12 @@ import { cn } from '~/lib/cn';
 import { load } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
 import { useI18n } from '~/i18n';
+
+const LEVEL_META = {
+  beginner: { dot: 'bg-emerald-500', summary: 'Start from zero — CS fundamentals, Python programming & introductory AI' },
+  intermediate: { dot: 'bg-brand-500', summary: 'Build engineering depth — DSA, Data Science, ML, Deep Learning & REST APIs' },
+  advanced: { dot: 'bg-amber-500', summary: 'Ship production AI — LLMs, RAG, autonomous agents, MLOps & full-stack apps' },
+};
 
 /** @param {any} args */
 export const meta = (args) => pageSeo(args, 'courses.title', 'meta.courses');
@@ -14,7 +21,8 @@ export async function loader({ request }) {
   const url = new URL(request.url);
   const p = new URLSearchParams();
   for (const k of ['q', 'level', 'page', 'sort']) if (url.searchParams.get(k)) p.set(k, /** @type {string} */ (url.searchParams.get(k)));
-  p.set('limit', '12');
+  const isAllUnfiltered = !url.searchParams.get('level') && !url.searchParams.get('q');
+  p.set('limit', isAllUnfiltered ? '60' : '12');
   return load(`/courses?${p}`);
 }
 
@@ -23,6 +31,9 @@ export default function Courses() {
   const [params] = useSearchParams();
   const { t } = useI18n();
   const level = params.get('level') ?? '';
+  const q = params.get('q') ?? '';
+  const showGrouped = !level && !q && data.length > 0;
+
   const tab = (/** @type {string} */ l) => {
     const p = new URLSearchParams(params);
     p.delete('page');
@@ -30,33 +41,100 @@ export default function Courses() {
     return `?${p}`;
   };
 
+  const levels = COURSE_LEVELS.filter((l) => l !== 'all');
+
   return (
     <>
       <PageHeader photo="code-laptop" title={t('courses.title')} intro={t('courses.intro')}>
         <Form method="get" role="search" className="mt-6 flex max-w-xl gap-2">
           {level && <input type="hidden" name="level" value={level} />}
           <label htmlFor="course-q" className="sr-only">{t('courses.searchLabel')}</label>
-          <input id="course-q" name="q" defaultValue={params.get('q') ?? ''} placeholder={t('courses.searchLabel')}
-            className="h-11 flex-1 rounded-xl border border-slate-300 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-950" />
-          <button className="h-11 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700">{t('common.search')}</button>
+          <input id="course-q" name="q" defaultValue={q} placeholder={t('courses.searchLabel')}
+            className="h-11 flex-1 rounded-xl border border-white/20 bg-white/10 px-4 text-sm text-white placeholder:text-slate-300 backdrop-blur-sm focus:bg-white/15" />
+          <button className="h-11 rounded-xl bg-white px-5 text-sm font-semibold text-slate-950 transition hover:bg-brand-50">{t('common.search')}</button>
         </Form>
       </PageHeader>
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <nav aria-label={t('courses.filter')} className="mb-8 flex flex-wrap gap-2">
-          {['', ...COURSE_LEVELS.filter((l) => l !== 'all')].map((l) => (
-            <Link key={l || 'any'} to={tab(l)} preventScrollReset aria-current={level === l ? 'page' : undefined}
-              className={cn('rounded-full px-4 py-1.5 text-sm font-semibold ring-1',
-                level === l ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-700 ring-slate-200 hover:ring-brand-300 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700')}>
-              {l ? t(`level.${l}`) : t('common.all')}
-            </Link>
-          ))}
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
+        <nav aria-label={t('courses.filter')} className="mb-10 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <Link
+            to={tab('')}
+            preventScrollReset
+            aria-current={level === '' ? 'page' : undefined}
+            className={cn(
+              'flex flex-col justify-between rounded-xl p-3.5 text-left ring-1 transition',
+              level === ''
+                ? 'bg-slate-900 text-white ring-slate-900 dark:bg-white dark:text-slate-950 dark:ring-white'
+                : 'bg-white text-slate-700 ring-slate-200/90 hover:ring-brand-300 dark:bg-slate-900/90 dark:text-slate-200 dark:ring-slate-800',
+            )}
+          >
+            <span className="text-sm font-bold">{t('common.all')}</span>
+            <span className={cn('mt-1 text-xs', level === '' ? 'text-slate-300 dark:text-slate-600' : 'text-slate-500')}>Browse every stage together</span>
+          </Link>
+          {levels.map((l) => {
+            const active = level === l;
+            const info = LEVEL_META[/** @type {keyof typeof LEVEL_META} */ (l)];
+            return (
+              <Link
+                key={l}
+                to={tab(l)}
+                preventScrollReset
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'flex flex-col justify-between rounded-xl p-3.5 text-left ring-1 transition',
+                  active
+                    ? 'bg-brand-600 text-white ring-brand-600 shadow-sm'
+                    : 'bg-white text-slate-700 ring-slate-200/90 hover:ring-brand-300 dark:bg-slate-900/90 dark:text-slate-200 dark:ring-slate-800',
+                )}
+              >
+                <span className="flex items-center gap-2 text-sm font-bold">
+                  <span aria-hidden="true" className={cn('size-2 rounded-full', active ? 'bg-white' : info?.dot)} />
+                  {t(`level.${l}`)}
+                </span>
+                {info && <span className={cn('mt-1 line-clamp-1 text-xs', active ? 'text-brand-100' : 'text-slate-500 dark:text-slate-400')}>{info.summary}</span>}
+              </Link>
+            );
+          })}
         </nav>
-        {data.length ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{data.map((c) => <CourseCard key={c.id} course={c} />)}</div>
+
+        {showGrouped ? (
+          <div className="space-y-14">
+            {levels.map((l, idx) => {
+              const items = data.filter((/** @type {any} */ c) => c.level === l);
+              if (!items.length) return null;
+              const info = LEVEL_META[/** @type {keyof typeof LEVEL_META} */ (l)];
+              return (
+                <section key={l} aria-labelledby={`level-${l}`}>
+                  <div className="mb-6 flex flex-col justify-between gap-3 border-b border-slate-200/80 pb-4 sm:flex-row sm:items-end dark:border-slate-800">
+                    <div>
+                      <div className="flex items-center gap-2.5">
+                        <span className="tabular-nums text-xs font-semibold text-slate-400">0{idx + 1}</span>
+                        <span aria-hidden="true" className={cn('size-2 rounded-full', info?.dot)} />
+                        <h2 id={`level-${l}`} className="text-xl font-extrabold tracking-tight sm:text-2xl">{t(`level.${l}`)}</h2>
+                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                          {t('common.courseCount', { count: items.length })}
+                        </span>
+                      </div>
+                      {info && <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">{info.summary}</p>}
+                    </div>
+                    <Link to={tab(l)} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-brand-600 hover:underline dark:text-brand-300">
+                      Filter {t(`level.${l}`)} <ArrowRight aria-hidden="true" className="size-3.5" />
+                    </Link>
+                  </div>
+                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {items.map((/** @type {any} */ c) => <CourseCard key={c.id} course={c} />)}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        ) : data.length ? (
+          <>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{data.map((/** @type {any} */ c) => <CourseCard key={c.id} course={c} />)}</div>
+            <Pagination meta={meta} />
+          </>
         ) : (
           <p className="py-16 text-center text-slate-600 dark:text-slate-400">{t('courses.empty')}</p>
         )}
-        <Pagination meta={meta} />
       </div>
     </>
   );

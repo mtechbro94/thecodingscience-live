@@ -17,13 +17,13 @@ const SKILL_TRACKS = [
   {
     icon: Code2,
     title: 'Coding & CS Foundations',
-    summary: 'Ideal for mentoring Class 5+ school learners and beginners in AI Spark.',
+    summary: 'Ideal for mentoring Beginner-level learners and first-time coders in AI Spark.',
     skills: ['Python Programming', 'C / C++', 'Data Structures & Algorithms', 'Computer Fundamentals', 'SQL & Databases', 'Git & GitHub'],
   },
   {
     icon: Cpu,
     title: 'AI, Data Science & ML',
-    summary: 'Guide intermediate and advanced cohorts through hands-on data and AI projects.',
+    summary: 'Guide Intermediate and Advanced cohorts through hands-on data science and AI projects.',
     skills: ['Machine Learning', 'Deep Learning (PyTorch / TF)', 'Generative AI & LLMs', 'AI Agents & RAG', 'Pandas, NumPy & Visualisation', 'Power BI & Excel'],
   },
   {
@@ -35,14 +35,14 @@ const SKILL_TRACKS = [
 ];
 
 const BENEFITS = [
-  { icon: Users, title: 'Shape J&K’s next builders', body: 'Mentor curious school and college students across Kashmir and Jammu in small, high-interaction cohorts.' },
+  { icon: Users, title: 'Shape J&K’s next builders', body: 'Mentor learners across Jammu & Kashmir in small, high-interaction Beginner, Intermediate, and Advanced cohorts.' },
   { icon: Clock, title: 'Flexible live schedules', body: 'Teach evening or weekend batches (part-time or full-time) alongside your engineering or academic work.' },
   { icon: Award, title: 'Project-first teaching', body: 'Focus on real coding, labs and student capstones rather than rote textbook slides.' },
 ];
 
 const EXPECTATIONS = [
   'Strong practical grasp of at least one track above (real projects, teaching or industry experience).',
-  'Ability to explain technical concepts clearly and patiently — especially to first-time school learners.',
+  'Ability to explain technical concepts clearly and patiently — from first-time Beginner learners to Advanced builders.',
   'Commitment to live doubt-solving, code reviews and guiding students to complete weekly projects.',
   'Reliable internet connection and a quiet setup for delivering live interactive sessions.',
 ];

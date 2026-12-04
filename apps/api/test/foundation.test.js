@@ -17,10 +17,24 @@ describe('platform', () => {
     expect(res.body).toEqual({ status: 'ok', db: 'ok' });
   });
 
-  it('serves robots.txt that hides private areas', async () => {
+  it('serves robots.txt allowing AI search bots while hiding private areas', async () => {
     const res = await request(app).get('/robots.txt');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('User-agent: GPTBot');
+    expect(res.text).toContain('User-agent: ClaudeBot');
+    expect(res.text).toContain('User-agent: PerplexityBot');
+    expect(res.text).toContain('Allow: /');
     expect(res.text).toContain('Disallow: /admin');
     expect(res.text).toContain('Sitemap:');
+  });
+
+  it('serves sitemap.xml with public URLs', async () => {
+    const res = await request(app).get('/sitemap.xml');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/application\/xml/);
+    expect(res.text).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+    expect(res.text).toContain('/courses</loc>');
+    expect(res.text).toContain('/careers</loc>');
   });
 
   it('returns the standard error shape for unknown routes', async () => {

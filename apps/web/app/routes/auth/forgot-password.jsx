@@ -6,7 +6,11 @@ import { useApiForm } from '~/features/auth/useApiForm';
 import { api } from '~/lib/api';
 import { seo } from '~/lib/seo';
 
-export const meta = () => seo({ title: 'Forgot password', path: '/forgot-password' });
+export const meta = () => seo({
+  title: 'Forgot password',
+  description: 'Request a secure password reset link for your The Coding Science trainer or staff account.',
+  path: '/forgot-password',
+});
 
 export default function ForgotPassword() {
   const [done, setDone] = useState('');

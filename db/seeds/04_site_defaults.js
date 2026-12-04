@@ -22,9 +22,9 @@ export async function seed(knex) {
   if (!(await knex('trainer_positions').first('id'))) {
     await knex('trainer_positions').insert([
       {
-        title: 'Python & CS Foundations Mentor (AI Spark)',
-        description: 'Teach school learners (Class 5 onwards) and first-time coders computer science basics, Python programming, logic, and introductory AI projects in engaging live batches.',
-        expertise_required: 'Python, Computer Science Fundamentals, Clear student-friendly communication',
+        title: 'Python & CS Foundations Mentor (AI Spark · Beginner)',
+        description: 'Teach Beginner-level learners and first-time coders computer science basics, Python programming, logic, and introductory AI projects in engaging live batches.',
+        expertise_required: 'Python, Computer Science Fundamentals, Clear learner-friendly communication',
         min_experience: 1,
         location: 'Jammu & Kashmir / Remote',
         employment_type: 'Part-time / Full-time',
@@ -33,8 +33,8 @@ export async function seed(knex) {
         is_active: true,
       },
       {
-        title: 'Data Science & Machine Learning Trainer (AI Nexus)',
-        description: 'Mentor higher secondary and college students in Data Structures & Algorithms, NumPy/Pandas, SQL/APIs, and practical Machine Learning & Deep Learning.',
+        title: 'Data Science & Machine Learning Trainer (AI Nexus · Intermediate)',
+        description: 'Mentor Intermediate learners in Data Structures & Algorithms, NumPy/Pandas, SQL/APIs, and practical Machine Learning & Deep Learning.',
         expertise_required: 'Python, DSA, Pandas, scikit-learn, PyTorch/TensorFlow, SQL & FastAPI',
         min_experience: 2,
         location: 'Jammu & Kashmir / Remote',
@@ -44,8 +44,8 @@ export async function seed(knex) {
         is_active: true,
       },
       {
-        title: 'Generative AI, Agents & Full Stack Mentor (AI Venture)',
-        description: 'Guide advanced builders through LLM engineering, RAG pipelines, AI agents, MLOps, and full-stack AI product capstones.',
+        title: 'Generative AI, Agents & Full Stack Mentor (AI Venture · Advanced)',
+        description: 'Guide Advanced learners through LLM engineering, RAG pipelines, AI agents, MLOps, and full-stack AI product capstones.',
         expertise_required: 'LLMs, LangChain/LlamaIndex, RAG, Docker/MLOps, React & FastAPI',
         min_experience: 2,
         location: 'Jammu & Kashmir / Remote',
