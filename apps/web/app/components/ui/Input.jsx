@@ -17,8 +17,8 @@ export function Input({ label, error, hint, className, id, ...rest }) {
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          'block h-10 w-full rounded-xl border bg-white px-3 text-sm shadow-xs transition dark:bg-slate-900',
-          error ? 'border-danger' : 'border-slate-300 focus:border-brand-500 dark:border-slate-700',
+          'block h-11 w-full rounded-xl border bg-white/80 px-3.5 text-sm transition placeholder:text-slate-400 focus:outline-none focus:ring-4 dark:bg-white/[0.04] dark:placeholder:text-slate-500',
+          error ? 'border-danger focus:ring-danger/15' : 'border-slate-900/12 focus:border-brand-600 focus:ring-brand-300/30 dark:border-white/12 dark:focus:border-brand-300 dark:focus:ring-brand-300/12',
         )}
         {...rest}
       />

@@ -40,14 +40,14 @@ export function SiteHeader() {
   };
 
   const link = (/** @type {{ isActive: boolean }} */ { isActive }) =>
-    cn('whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors xl:px-3',
-      isActive ? 'bg-brand-50/90 text-brand-700 dark:bg-brand-900/35 dark:text-brand-200' : 'text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white');
+    cn('nav-ink whitespace-nowrap rounded-full px-2.5 py-1.5 text-[0.84rem] font-medium transition-colors xl:px-3',
+      isActive ? 'text-slate-950 dark:text-brand-300' : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white');
 
   return (
-    <header className="sticky top-0 z-40 border-b print:hidden border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/85">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
-        <Link to={lp('/')} className="flex shrink-0 items-center gap-2 font-extrabold tracking-tight">
-          <LogoMark />
+    <header className="sticky top-0 z-40 px-3 pt-3 print:hidden sm:px-5">
+      <div className="glass mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 rounded-full pl-3 pr-2 sm:pl-4">
+        <Link to={lp('/')} className="font-display flex shrink-0 items-center gap-2.5 text-[0.95rem] font-semibold tracking-[-0.02em]">
+          <LogoMark className="size-7" />
           <span className="hidden whitespace-nowrap sm:inline">{t('brand')}</span>
         </Link>
         <nav aria-label={t('nav.main')} className="hidden items-center gap-0.5 lg:flex xl:gap-1">
@@ -58,7 +58,7 @@ export function SiteHeader() {
             to={lp('/search')}
             aria-label={t('common.search')}
             title={t('common.search')}
-            className="grid size-9 place-items-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="grid size-9 place-items-center rounded-full text-slate-600 transition-colors hover:bg-slate-900/5 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.07] dark:hover:text-white"
           >
             <Search aria-hidden="true" className="size-4" />
           </Link>
@@ -74,7 +74,7 @@ export function SiteHeader() {
                 onClick={signOut}
                 title={t('dash.signOut')}
                 aria-label={t('dash.signOut')}
-                className="hidden h-8 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 sm:inline-flex dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                className="hidden size-9 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-900/5 hover:text-slate-900 sm:inline-flex dark:text-slate-400 dark:hover:bg-white/[0.07] dark:hover:text-white"
               >
                 <LogOut aria-hidden="true" className="size-3.5" />
               </button>
@@ -87,7 +87,7 @@ export function SiteHeader() {
           )}
           <button
             type="button"
-            className="grid size-10 place-items-center rounded-lg lg:hidden"
+            className="grid size-10 place-items-center rounded-full hover:bg-slate-900/5 lg:hidden dark:hover:bg-white/[0.07]"
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((o) => !o)}
@@ -98,14 +98,14 @@ export function SiteHeader() {
         </div>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label={t('nav.mobile')} className="border-t border-slate-200 px-4 py-3 lg:hidden dark:border-slate-800">
+        <nav id="mobile-nav" aria-label={t('nav.mobile')} className="glass page-in mx-auto mt-2 max-w-7xl rounded-3xl p-3 lg:hidden">
           {NAV.map(([to, key]) => (
             <NavLink key={to} to={lp(to)} className={(s) => cn(link(s), 'block')} onClick={() => setOpen(false)}>{t(key)}</NavLink>
           ))}
           {user ? (
-            <div className="mt-2 flex flex-col gap-1 border-t border-slate-200 pt-2 dark:border-slate-800">
+            <div className="mt-2 flex flex-col gap-1 border-t border-slate-900/10 pt-2 dark:border-white/10">
               <NavLink to={ROLE_HOME[user.role]} className={(s) => cn(link(s), 'block font-semibold')} onClick={() => setOpen(false)}>Dashboard ({user.name})</NavLink>
-              <button type="button" onClick={signOut} className="rounded-lg px-2.5 py-2 text-left text-sm font-medium text-danger hover:bg-slate-100 dark:hover:bg-slate-800">
+              <button type="button" onClick={signOut} className="rounded-full px-2.5 py-2 text-left text-sm font-medium text-danger hover:bg-slate-900/5 dark:hover:bg-white/[0.06]">
                 {t('dash.signOut')}
               </button>
             </div>

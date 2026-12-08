@@ -6,6 +6,7 @@ import { Alert, Badge, Button, Card, Input, Stars, Textarea } from '~/components
 import { useApiForm } from '~/features/auth/useApiForm';
 import { api } from '~/lib/api';
 import { Cover, Prose } from '~/components/blocks';
+import { accentFor } from '~/components/blocks/Cover.jsx';
 import { formatDate, formatDateTime, formatINR } from '~/lib/format';
 import { embedUrl } from '~/lib/embed';
 import { load, loadOr } from '~/lib/loaders';
@@ -48,8 +49,8 @@ export const meta = ({ data, location }) =>
 function ListSection({ id, title, items, tick, icon: Icon = tick ? Check : ChevronRight }) {
   if (!items?.length) return null;
   return (
-    <section aria-labelledby={id} className="mt-12">
-      <h2 id={id} className="text-2xl font-bold">{title}</h2>
+    <section aria-labelledby={id} className="mt-16">
+      <h2 id={id} className="text-3xl font-medium tracking-[-0.035em]">{title}</h2>
       <ul className={tick ? 'mt-4 grid gap-3 sm:grid-cols-2' : 'mt-4 space-y-2'}>
         {items.map((x) => (
           <li key={x} className="flex gap-2 text-slate-700 dark:text-slate-300">
@@ -71,9 +72,10 @@ function DemoForm({ slug }) {
     form.reset({ courseSlug: slug });
   }, { courseSlug: slug });
   return (
-    <section id="demo" aria-labelledby="demo-title" className="mt-12 scroll-mt-24">
-      <Card className="bg-gradient-to-br from-brand-50 to-white dark:from-brand-900/30 dark:to-slate-900">
-        <h2 id="demo-title" className="text-2xl font-bold">{t('course.demoTitle')}</h2>
+    <section id="demo" aria-labelledby="demo-title" className="mt-16 scroll-mt-24">
+      <Card className="relative overflow-hidden p-7 sm:p-9">
+        <div aria-hidden="true" className="absolute -right-16 -top-16 size-64 rounded-full bg-brand-300/15 blur-3xl" />
+        <h2 id="demo-title" className="text-3xl font-medium tracking-[-0.035em]">{t('course.demoTitle')}</h2>
         <p className="mt-1 text-slate-600 dark:text-slate-400">{t('course.demoIntro')}</p>
         {done ? <Alert tone="success" className="mt-5">{done}</Alert> : (
           <form onSubmit={onSubmit} noValidate className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -104,23 +106,30 @@ export default function CourseDetail() {
   const lessonCount = course.modules.reduce((/** @type {number} */ n, /** @type {any} */ m) => n + m.lessons.length, 0);
   const batch = !batches.length && course.next_batch_at ? new Intl.DateTimeFormat(`${locale}-IN`, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(course.next_batch_at)) : null;
   return (
-    <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-28 pt-10 sm:px-6 lg:grid-cols-[1fr_360px] lg:pb-10">
-      <article>
-        <nav aria-label={t('common.breadcrumb')} className="text-sm text-slate-500"><Link to={lp('/courses')} className="hover:underline">{t('courses.title')}</Link> / {course.title}</nav>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{course.title}</h1>
-        {course.summary && <p className="mt-3 text-lg text-slate-600 dark:text-slate-400">{course.summary}</p>}
-        <div className="mt-4 flex flex-wrap gap-2">
+    <>
+    <header className="grain relative isolate -mt-[4.25rem] overflow-hidden bg-slate-950 pt-[4.25rem] text-white">
+      <div aria-hidden="true" className="drift absolute -right-20 -top-24 -z-10 size-[34rem] rounded-full blur-[110px]" style={{ background: `${accentFor(course.title)}33` }} />
+      <div aria-hidden="true" className="bg-grid-dark absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_70%_20%,black,transparent_70%)]" />
+      <div className="rise mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:pr-[440px]">
+        <nav aria-label={t('common.breadcrumb')} className="text-sm text-slate-500"><Link to={lp('/courses')} className="transition-colors hover:text-white">{t('courses.title')}</Link> <span aria-hidden="true">/</span> <span className="text-slate-400">{course.title}</span></nav>
+        <h1 className="mt-6 text-[clamp(2.4rem,5.4vw,4.6rem)] font-medium leading-[0.98] tracking-[-0.045em] text-balance">{course.title}</h1>
+        {course.summary && <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-400">{course.summary}</p>}
+        <div className="mt-8 flex flex-wrap gap-2 [&>span]:bg-white/[0.06] [&>span]:text-slate-200 [&>span]:ring-white/12">
           <Badge tone="neutral">{t(`level.${course.level}`)}</Badge>
           {course.duration && <Badge tone="neutral">{course.duration}</Badge>}
           <Badge tone="neutral">{t(`course.mode_${course.mode ?? 'online'}`)}</Badge>
           {course.certificate && <Badge tone="success">{t('course.certificate')}</Badge>}
           {course.review_count > 0 && <Badge tone="warning" className="gap-1"><Star aria-hidden="true" className="size-3.5" fill="currentColor" />{course.rating} · {t('course.reviews', { count: course.review_count })}</Badge>}
         </div>
+      </div>
+    </header>
+    <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-28 pt-12 sm:px-6 lg:grid-cols-[1fr_380px] lg:gap-16 lg:pb-16">
+      <article className="min-w-0">
 
         {preview && (
-          <section aria-labelledby="preview" className="mt-10">
+          <section aria-labelledby="preview">
             <h2 id="preview" className="sr-only">{t('course.preview')}</h2>
-            <div className="aspect-video overflow-hidden rounded-card bg-slate-900 shadow-lg ring-1 ring-slate-200 dark:ring-slate-800">
+            <div className="aspect-video overflow-hidden rounded-card bg-slate-900 shadow-2xl ring-1 ring-slate-900/10 dark:ring-white/10">
               <iframe src={preview} title={`${t('course.preview')}: ${course.title}`} loading="lazy" className="size-full" allow="encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" />
             </div>
           </section>
@@ -136,19 +145,19 @@ export default function CourseDetail() {
         {course.description_html && <section className="mt-10"><Prose html={course.description_html} /></section>}
 
         {course.modules.length > 0 && (
-          <section aria-labelledby="curriculum" className="mt-12">
+          <section aria-labelledby="curriculum" className="mt-16">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="curriculum" className="text-2xl font-bold">{t('course.curriculum')}</h2>
+              <h2 id="curriculum" className="text-3xl font-medium tracking-[-0.035em]">{t('course.curriculum')}</h2>
               <p className="text-sm text-slate-500">{t('course.modules', { count: course.modules.length })} · {t('course.totals', { count: lessonCount })}</p>
             </div>
-            <div className="mt-4 divide-y divide-slate-200 overflow-hidden rounded-card ring-1 ring-slate-200 dark:divide-slate-800 dark:ring-slate-800">
+            <div className="glass mt-6 divide-y divide-slate-900/[0.07] overflow-hidden rounded-card dark:divide-white/[0.07]">
               {course.modules.map((/** @type {any} */ m, /** @type {number} */ i) => (
-                <details key={m.id} className="group bg-white dark:bg-slate-900" open={i === 0}>
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
-                    <span>{i + 1}. {m.title}</span>
+                <details key={m.id} className="group transition-colors open:bg-slate-900/[0.02] dark:open:bg-white/[0.03]" open={i === 0}>
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-5 font-medium transition-colors hover:text-brand-700 dark:hover:text-brand-300 [&::-webkit-details-marker]:hidden">
+                    <span className="flex items-baseline gap-4"><span className="font-display tabular-nums text-sm text-slate-400">{String(i + 1).padStart(2, '0')}</span>{m.title}</span>
                     <span className="flex shrink-0 items-center gap-2 text-sm font-normal text-slate-500">{t('course.lessons', { count: m.lessons.length })}<ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" /></span>
                   </summary>
-                  <ul className="space-y-2 px-5 pb-4 text-sm text-slate-600 dark:text-slate-400">
+                  <ul className="space-y-2.5 px-6 pb-5 pl-[3.75rem] text-sm text-slate-600 dark:text-slate-400">
                     {m.lessons.map((/** @type {any} */ l, /** @type {number} */ j) => <li key={j} className="flex gap-2"><PlayCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-slate-400" />{typeof l === 'string' ? l : l.title}</li>)}
                   </ul>
                 </details>
@@ -159,18 +168,18 @@ export default function CourseDetail() {
 
         <ListSection id="projects" title={t('course.projects')} items={course.projects} />
         {course.tools?.length > 0 && (
-          <section aria-labelledby="tools" className="mt-12">
-            <h2 id="tools" className="text-2xl font-bold">{t('course.tools')}</h2>
+          <section aria-labelledby="tools" className="mt-16">
+            <h2 id="tools" className="text-3xl font-medium tracking-[-0.035em]">{t('course.tools')}</h2>
             <ul className="mt-4 flex flex-wrap gap-2">{course.tools.map((/** @type {string} */ x) => <li key={x}><Badge tone="neutral">{x}</Badge></li>)}</ul>
           </section>
         )}
         <ListSection id="prerequisites" title={t('course.prerequisites')} items={course.prerequisites} />
 
         {course.trainer && (
-          <section aria-labelledby="trainer" className="mt-12">
-            <h2 id="trainer" className="text-2xl font-bold">{t('course.trainer')}</h2>
+          <section aria-labelledby="trainer" className="mt-16">
+            <h2 id="trainer" className="text-3xl font-medium tracking-[-0.035em]">{t('course.trainer')}</h2>
             <Card className="mt-4 flex gap-4">
-              <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-100 text-lg font-bold text-brand-700">
+              <div className="font-display grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-300 text-xl font-medium text-slate-950">
                 {course.trainer.avatar_url ? <img src={course.trainer.avatar_url} alt="" className="size-full object-cover" /> : course.trainer.name[0]}
               </div>
               <div>
@@ -189,8 +198,8 @@ export default function CourseDetail() {
         )}
 
         {reviews.length > 0 && (
-          <section aria-labelledby="reviews" className="mt-12">
-            <h2 id="reviews" className="text-2xl font-bold">{t('course.studentsSay')}</h2>
+          <section aria-labelledby="reviews" className="mt-16">
+            <h2 id="reviews" className="text-3xl font-medium tracking-[-0.035em]">{t('course.studentsSay')}</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {reviews.map((/** @type {any} */ r) => (
                 <Card key={r.id}>
@@ -203,13 +212,13 @@ export default function CourseDetail() {
           </section>
         )}
         {course.faqs?.length > 0 && (
-          <section aria-labelledby="faq" className="mt-12">
-            <h2 id="faq" className="text-2xl font-bold">{t('course.faq')}</h2>
-            <div className="mt-4 divide-y divide-slate-200 overflow-hidden rounded-card ring-1 ring-slate-200 dark:divide-slate-800 dark:ring-slate-800">
+          <section aria-labelledby="faq" className="mt-16">
+            <h2 id="faq" className="text-3xl font-medium tracking-[-0.035em]">{t('course.faq')}</h2>
+            <div className="glass mt-6 divide-y divide-slate-900/[0.07] overflow-hidden rounded-card dark:divide-white/[0.07]">
               {course.faqs.map((/** @type {{ q: string, a: string }} */ f) => (
-                <details key={f.q} className="group bg-white dark:bg-slate-900">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">{f.q}<ChevronDown aria-hidden="true" className="size-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" /></summary>
-                  <p className="whitespace-pre-line px-5 pb-4 text-sm text-slate-600 dark:text-slate-400">{f.a}</p>
+                <details key={f.q} className="group transition-colors open:bg-slate-900/[0.02] dark:open:bg-white/[0.03]">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-5 font-medium transition-colors hover:text-brand-700 dark:hover:text-brand-300 [&::-webkit-details-marker]:hidden">{f.q}<ChevronDown aria-hidden="true" className="size-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" /></summary>
+                  <p className="whitespace-pre-line px-6 pb-5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{f.a}</p>
                 </details>
               ))}
             </div>
@@ -219,13 +228,13 @@ export default function CourseDetail() {
         <DemoForm slug={course.slug} />
       </article>
 
-      <aside className="lg:sticky lg:top-24 lg:self-start">
-        <Card className="overflow-hidden p-0">
-          <Cover src={course.cover_url} title={course.title} />
-          <div className="space-y-4 p-6">
+      <aside className="lg:sticky lg:top-24 lg:-mt-72 lg:self-start">
+        <Card className="overflow-hidden p-2 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)]">
+          <div className="overflow-hidden rounded-[16px]"><Cover src={course.cover_url} title={course.title} /></div>
+          <div className="space-y-4 p-5">
             <div>
               <p className="flex flex-wrap items-baseline gap-x-3">
-                <span className="text-3xl font-extrabold">{formatINR(course.price_paise)}</span>
+                <span className="font-display text-4xl font-medium tracking-[-0.04em]">{formatINR(course.price_paise)}</span>
                 {strike && <s className="text-lg text-slate-500" aria-label={`${t('course.originalPrice')} ${formatINR(strike)}`}>{formatINR(strike)}</s>}
               </p>
               {strike && <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400">{t('course.save', { amount: formatINR(strike - course.price_paise) })}</p>}
@@ -245,7 +254,7 @@ export default function CourseDetail() {
                 <h2 id="batches" className="text-sm font-bold">{t('classes.batches')}</h2>
                 <ul className="mt-2 space-y-2">
                   {batches.map((b) => (
-                    <li key={b.id} className="rounded-xl p-3 text-sm ring-1 ring-slate-200 dark:ring-slate-700">
+                    <li key={b.id} className="rounded-2xl p-3.5 text-sm ring-1 ring-slate-900/10 transition-colors hover:ring-brand-500/50 dark:ring-white/10 dark:hover:ring-brand-300/40">
                       <p className="font-semibold">{b.name}</p>
                       <p className="text-slate-600 dark:text-slate-400">{t('classes.starts', { date: formatDateTime(b.starts_at, locale) })}</p>
                       {b.schedule && <p className="text-slate-600 dark:text-slate-400">{b.schedule}</p>}
@@ -270,10 +279,11 @@ export default function CourseDetail() {
       </aside>
 
       {/* Mobile: keep price + enroll in reach while reading. */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-950/95">
-        <span className="flex items-baseline gap-2"><span className="text-xl font-extrabold">{formatINR(course.price_paise)}</span>{strike && <s className="text-sm text-slate-500">{formatINR(strike)}</s>}</span>
+      <div className="glass fixed inset-x-3 bottom-3 z-30 flex items-center justify-between gap-4 rounded-full py-2 pl-5 pr-2 lg:hidden">
+        <span className="flex items-baseline gap-2"><span className="font-display text-xl font-medium">{formatINR(course.price_paise)}</span>{strike && <s className="text-sm text-slate-500">{formatINR(strike)}</s>}</span>
         <Button to={`/checkout/course/${course.slug}`}>{t('common.enrollNow')}</Button>
       </div>
     </div>
+    </>
   );
 }

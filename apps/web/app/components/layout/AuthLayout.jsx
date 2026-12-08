@@ -1,5 +1,6 @@
 import { ArrowLeft, BadgeCheck, LockKeyhole, Sparkles } from 'lucide-react';
 import { Link, Outlet } from 'react-router';
+import { AiCore, Particles } from '~/components/blocks/AiCore.jsx';
 import { LogoMark } from './Logo.jsx';
 import { ThemeToggle } from './ThemeToggle.jsx';
 
@@ -12,27 +13,30 @@ const HIGHLIGHTS = [
 export default function AuthLayout() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <aside className="relative isolate hidden flex-col justify-between overflow-hidden bg-slate-950 p-10 text-white lg:flex">
-        <img src="/images/hero-tech.jpg" alt="" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 size-full object-cover object-right opacity-75" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-br from-slate-950/92 via-brand-950/80 to-slate-950/45" />
-        <div aria-hidden="true" className="bg-grid-dark absolute inset-0 -z-10 opacity-50" />
+      <aside className="grain relative isolate m-3 hidden flex-col justify-between overflow-hidden rounded-[32px] bg-slate-950 p-10 text-white ring-1 ring-white/10 lg:flex">
+        <div aria-hidden="true" className="drift absolute -left-24 -top-24 -z-10 size-96 rounded-full bg-violet-soft/20 blur-[100px]" />
+        <div aria-hidden="true" className="drift absolute -bottom-24 right-0 -z-10 size-96 rounded-full bg-brand-300/15 blur-[100px] [--drift-dur:24s]" />
+        <div aria-hidden="true" className="bg-grid-dark absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_70%_40%,black,transparent_70%)]" />
+        <Particles className="-z-10" />
+        <AiCore className="absolute -right-20 -top-6 -z-10 w-[26rem] opacity-80" />
 
-        <Link to="/" className="flex w-fit items-center gap-2.5 text-lg font-extrabold tracking-tight">
+        <Link to="/" className="font-display flex w-fit items-center gap-2.5 text-lg font-semibold tracking-[-0.02em]">
           <LogoMark className="size-10" />
           <span>The Coding Science</span>
         </Link>
 
         <div className="max-w-md space-y-6">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 text-xs font-semibold text-brand-100 backdrop-blur-md">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3 py-1 text-xs font-medium text-slate-300 backdrop-blur-md">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-brand-300" />
             J&amp;K&apos;s First School of Technology and AI Innovations
           </p>
-          <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-balance">
+          <h2 className="text-5xl font-medium leading-[0.98] tracking-[-0.045em] text-balance">
             Your coding &amp; AI classroom, built for every stage.
           </h2>
           <ul className="space-y-4 pt-2">
             {HIGHLIGHTS.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-start gap-3 text-sm text-brand-100">
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/10 text-white ring-1 ring-white/15">
+              <li key={text} className="flex items-start gap-3 text-sm text-slate-300">
+                <span className="glass-dark grid size-8 shrink-0 place-items-center rounded-full text-brand-300">
                   <Icon aria-hidden="true" className="size-4" />
                 </span>
                 <span className="pt-1 leading-relaxed">{text}</span>
@@ -41,14 +45,15 @@ export default function AuthLayout() {
           </ul>
         </div>
 
-        <Link to="/" className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-brand-100 transition hover:text-white">
+        <Link to="/" className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-slate-400 transition hover:text-white">
           <ArrowLeft aria-hidden="true" className="size-4" /> Back to website
         </Link>
       </aside>
 
-      <div className="flex min-h-dvh flex-col bg-slate-50 dark:bg-slate-950">
+      <div className="relative isolate flex min-h-dvh flex-col overflow-hidden">
+        <div aria-hidden="true" className="absolute right-[-10%] top-[10%] -z-10 size-[28rem] rounded-full bg-brand-300/10 blur-[120px]" />
         <header className="flex h-16 items-center justify-between px-4 sm:px-8">
-          <Link to="/" className="flex items-center gap-2 font-extrabold tracking-tight lg:invisible">
+          <Link to="/" className="font-display flex items-center gap-2 font-semibold tracking-[-0.02em] lg:invisible">
             <LogoMark className="size-9" />
             <span className="text-sm sm:text-base">The Coding Science</span>
           </Link>
@@ -61,11 +66,11 @@ export default function AuthLayout() {
         </header>
 
         <main className="flex flex-1 flex-col items-center justify-center px-4 pb-12 pt-4 sm:px-8">
-          <div className="w-full max-w-md rounded-card bg-white p-6 shadow-xl ring-1 ring-slate-200/80 sm:p-8 dark:bg-slate-900 dark:ring-slate-800">
+          <div className="glass page-in relative w-full max-w-md rounded-[28px] p-6 sm:p-9">
             <Outlet />
           </div>
           <p className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
-            Having trouble signing in? <Link to="/contact" className="font-semibold text-brand-600 hover:underline dark:text-brand-300">Contact support</Link>
+            Having trouble signing in? <Link to="/contact" className="font-medium text-brand-700 hover:underline dark:text-brand-300">Contact support</Link>
           </p>
         </main>
       </div>

@@ -38,7 +38,7 @@ export default function Notifications() {
               const { text, to } = describeNotification(n, t);
               return (
                 <li key={n.id} className={cn('flex items-start gap-3 p-4', !n.read_at && 'bg-brand-50/50 dark:bg-brand-950/30')}>
-                  <span aria-hidden="true" className={cn('mt-1.5 size-2 shrink-0 rounded-full', n.read_at ? 'bg-transparent' : 'bg-brand-600')} />
+                  <span aria-hidden="true" className={cn('mt-1.5 size-2 shrink-0 rounded-full', n.read_at ? 'bg-transparent' : 'bg-brand-600 dark:bg-brand-300')} />
                   <div className="min-w-0 flex-1">
                     {to ? <Link to={to} onClick={() => !n.read_at && read(n.id)} className="text-sm font-medium hover:underline">{text}</Link> : <p className="text-sm font-medium">{text}</p>}
                     <p className="mt-0.5 text-xs text-slate-500">{formatDate(n.created_at, locale)}{!n.read_at && <span className="sr-only"> · {t('dash.notif.unread')}</span>}</p>

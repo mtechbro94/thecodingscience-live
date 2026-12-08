@@ -94,7 +94,7 @@ export default function Careers() {
 
   return (
     <>
-      <PageHeader photo="mentor" title={t('careers.title')} intro={t('careers.intro')}>
+      <PageHeader accent="coral" title={t('careers.title')} intro={t('careers.intro')}>
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <a
             href={TRAINER_FORM_URL}
@@ -175,7 +175,7 @@ export default function Careers() {
               href={TRAINER_FORM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white transition hover:bg-brand-700"
+              className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-300 px-5 text-sm font-semibold text-slate-950 transition hover:bg-brand-200"
             >
               Apply Now <ExternalLink aria-hidden="true" className="size-4" />
             </a>
@@ -212,7 +212,7 @@ export default function Careers() {
                           href={p.application_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700"
+                          className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-300 px-4 text-sm font-semibold text-slate-950 transition hover:bg-brand-200"
                         >
                           {t('common.apply')} <ExternalLink aria-hidden="true" className="size-3.5" />
                         </a>

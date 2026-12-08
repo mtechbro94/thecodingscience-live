@@ -77,7 +77,7 @@ function StageControl({ lead, onSaved }) {
         {LEAD_STAGES.map((s) => (
           <button key={s} type="button" aria-pressed={lead.stage === s} onClick={() => pick(s)}
             className={cn('h-9 rounded-full px-3 text-sm font-semibold ring-1 transition-colors',
-              lead.stage === s ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-800')}>
+              lead.stage === s ? 'bg-brand-300 text-slate-950 ring-brand-300' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-800')}>
             {STAGE_LABEL[s]}
           </button>
         ))}
@@ -145,7 +145,7 @@ function LeadDetail({ id, courses, admins, onChanged }) {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {lead.phone && <a href={`tel:${lead.phone.replace(/[^\d+]/g, '')}`} className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"><Phone aria-hidden="true" className="size-4" />Call</a>}
+            {lead.phone && <a href={`tel:${lead.phone.replace(/[^\d+]/g, '')}`} className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-300 px-4 text-sm font-semibold text-slate-950 hover:bg-brand-200"><Phone aria-hidden="true" className="size-4" />Call</a>}
             {lead.phone && (
               <a href={`https://wa.me/${waNumber(lead.phone)}?text=${encodeURIComponent(`Hi ${lead.name.split(' ')[0]}, this is The Coding Science about your free demo class${lead.course_title ? ` for ${lead.course_title}` : ''}.`)}`}
                 target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#1fa855] px-4 text-sm font-semibold text-white hover:bg-[#178a45]"><MessageCircle aria-hidden="true" className="size-4" />WhatsApp</a>
