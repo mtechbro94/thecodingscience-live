@@ -79,17 +79,15 @@ describe('catalog helpers', () => {
     expect(res.headers.get('Location')).toBe('/career-tracks/data-analyst');
   });
 
-  it('Cover falls back to a branded panel, or to a stock photo picked per title', async () => {
+  it('Cover renders generated artwork stable per title, and uses a real cover when given', async () => {
     const { Cover } = await import('~/components/blocks');
-    const { POST_COVERS } = await import('~/components/blocks/Cover.jsx');
     const panel = render(<Cover title="Data Science" />).container;
     expect(panel.querySelector('img')).toBeNull();
     expect(panel.querySelector('svg')).not.toBeNull();
-    const a = render(<Cover title="Python tips" fallback={POST_COVERS} />).container.querySelector('img')?.getAttribute('src');
-    const b = render(<Cover title="Python tips" fallback={POST_COVERS} />).container.querySelector('img')?.getAttribute('src');
-    expect(a).toMatch(/^\/images\/(code-laptop|team-study|workshop)-960\.webp$/);
+    const a = render(<Cover title="Python tips" />).container.innerHTML;
+    const b = render(<Cover title="Python tips" />).container.innerHTML;
     expect(a).toBe(b);
-    expect(render(<Cover src="/x.jpg" title="T" fallback={POST_COVERS} />).container.querySelector('img')?.getAttribute('src')).toBe('/x.jpg');
+    expect(render(<Cover src="/x.jpg" title="T" />).container.querySelector('img')?.getAttribute('src')).toBe('/x.jpg');
   });
 });
 

@@ -22,12 +22,12 @@ export default function Search() {
   const { t, lp } = useI18n();
   return (
     <>
-      <PageHeader photo="code-laptop" title={t('search.title')}>
+      <PageHeader accent="cyan" title={t('search.title')}>
         <Form method="get" role="search" className="mt-6 flex max-w-xl gap-2">
           <label htmlFor="q" className="sr-only">{t('search.title')}</label>
           <input id="q" name="q" defaultValue={q} autoFocus placeholder={t('search.placeholder')}
             className="h-11 flex-1 rounded-xl border border-slate-300 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-950" />
-          <button className="h-11 rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white">{t('common.search')}</button>
+          <button className="h-11 rounded-xl bg-brand-300 px-5 text-sm font-semibold text-slate-950">{t('common.search')}</button>
         </Form>
       </PageHeader>
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">

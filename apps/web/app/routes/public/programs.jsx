@@ -27,7 +27,7 @@ export default function Programs() {
   const { t, lp } = useI18n();
   return (
     <>
-      <PageHeader photo="ai-circuit" title={t('programs.title')} intro={t('programs.intro')} />
+      <PageHeader accent="violet" title={t('programs.title')} intro={t('programs.intro')} />
       <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6">
         <section aria-labelledby="tracks">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">

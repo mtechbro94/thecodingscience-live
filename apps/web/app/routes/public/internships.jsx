@@ -60,12 +60,12 @@ export default function Internships() {
   const category = params.get('category') ?? '';
   return (
     <>
-      <PageHeader photo="workshop" title={t('internships.title')} intro={t('internships.intro')} />
+      <PageHeader accent="coral" title={t('internships.title')} intro={t('internships.intro')} />
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         <nav aria-label={t('internships.type')} className="mb-8 flex gap-2">
           {[['', t('common.all')], ['teaching', t('internships.teaching')], ['industrial', t('internships.industrial')]].map(([v, l]) => (
             <Link key={v} to={v ? `?category=${v}` : '?'} preventScrollReset aria-current={category === v ? 'page' : undefined}
-              className={cn('rounded-full px-4 py-1.5 text-sm font-semibold ring-1', category === v ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white ring-slate-200 dark:bg-slate-900 dark:ring-slate-700')}>{l}</Link>
+              className={cn('rounded-full px-4 py-1.5 text-sm font-semibold ring-1', category === v ? 'bg-brand-300 text-slate-950 ring-brand-300' : 'bg-white ring-slate-200 dark:bg-slate-900 dark:ring-slate-700')}>{l}</Link>
           ))}
         </nav>
         <div className="space-y-5">
@@ -77,7 +77,7 @@ export default function Internships() {
                   <div className="mt-2 flex flex-wrap gap-2"><Badge>{i.category === 'teaching' ? t('internships.teaching') : t('internships.industrial')}</Badge>{i.duration && <Badge tone="neutral">{i.duration}</Badge>}</div>
                 </div>
                 {i.external_form_url
-                  ? <a href={i.external_form_url} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">{t('common.apply')}</a>
+                  ? <a href={i.external_form_url} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-brand-300 px-4 py-2 text-sm font-semibold text-slate-950">{t('common.apply')}</a>
                   : open !== i.id && <Button size="sm" onClick={() => setOpen(i.id)}>{t('common.apply')}</Button>}
               </div>
               {i.description && <p className="mt-3 whitespace-pre-line text-sm text-slate-600 dark:text-slate-400">{i.description}</p>}

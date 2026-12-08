@@ -6,3 +6,4 @@ export { Pagination } from './Pagination.jsx';
 export { Prose } from './Prose.jsx';
 export { Photo } from './Photo.jsx';
 export { TeamGrid } from './TeamGrid.jsx';
+export { AiCore, Particles } from './AiCore.jsx';

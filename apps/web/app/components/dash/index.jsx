@@ -7,9 +7,9 @@ import { useI18n } from '~/i18n';
 /** Page title row with optional actions on the right. @param {{ title: string, subtitle?: string, actions?: import('react').ReactNode }} props */
 export function DashHeader({ title, subtitle, actions }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
+        <h1 className="text-[2rem] font-medium leading-tight tracking-[-0.04em] sm:text-[2.6rem]">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -20,9 +20,9 @@ export function DashHeader({ title, subtitle, actions }) {
 /** KPI tile. @param {{ label: string, value: import('react').ReactNode, hint?: string, tone?: 'default' | 'warning' }} props */
 export function Stat({ label, value, hint, tone = 'default' }) {
   return (
-    <Card className={cn('p-5', tone === 'warning' && 'ring-amber-300 dark:ring-amber-700')}>
-      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</p>
-      <p className="mt-1 text-2xl font-extrabold tabular-nums">{value}</p>
+    <Card className={cn('lift p-5', tone === 'warning' && 'border-amber-400/50 dark:border-amber-400/40')}>
+      <p className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="font-display mt-2 text-3xl font-medium tracking-[-0.03em] tabular-nums">{value}</p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </Card>
   );
@@ -39,8 +39,8 @@ export function DataState({ loading, error, empty, emptyText, onRetry, children 
       </Alert>
     );
   }
-  if (loading && empty !== false) return <p role="status" className="py-10 text-center text-sm text-slate-500">{t('dash.loading')}</p>;
-  if (empty) return <p className="rounded-card border border-dashed border-slate-300 py-10 text-center text-sm text-slate-500 dark:border-slate-700">{emptyText ?? t('dash.empty')}</p>;
+  if (loading && empty !== false) return <div role="status" className="flex items-center justify-center gap-3 py-12 text-sm text-slate-500"><span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-slate-900/10 border-t-brand-500 dark:border-white/10 dark:border-t-brand-300" />{t('dash.loading')}</div>;
+  if (empty) return <div className="relative overflow-hidden rounded-card border border-dashed border-slate-900/15 py-14 text-center text-sm text-slate-500 dark:border-white/12"><span aria-hidden="true" className="mx-auto mb-4 block size-10 rounded-full border border-dashed border-current opacity-40" />{emptyText ?? t('dash.empty')}</div>;
   return <>{children}</>;
 }
 
@@ -57,15 +57,15 @@ export function DataState({ loading, error, empty, emptyText, onRetry, children 
 export function DataTable({ columns, rows, onRowClick, rowKey = (/** @type {any} */ r) => r.id }) {
   const cell = (/** @type {Column<R>} */ c, /** @type {R} */ row) => (c.render ? c.render(row) : /** @type {any} */ (row)[c.key] ?? '—');
   return (
-    <div className="overflow-hidden rounded-card bg-white ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+    <div className="glass overflow-hidden rounded-card">
       <table className="hidden w-full text-left text-sm sm:table">
-        <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-800/60">
-          <tr>{columns.map((c) => <th key={c.key} scope="col" className={cn('px-4 py-3 font-semibold', c.className)}>{c.label}</th>)}</tr>
+        <thead className="border-b border-slate-900/10 text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:border-white/[0.08]">
+          <tr>{columns.map((c) => <th key={c.key} scope="col" className={cn('px-4 py-3.5 font-medium', c.className)}>{c.label}</th>)}</tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+        <tbody className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06]">
           {rows.map((row) => (
             <tr key={rowKey(row)} onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={cn(onRowClick && 'cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50')}>
+              className={cn('transition-colors', onRowClick && 'cursor-pointer hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.04]')}>
               {columns.map((c, i) => (
                 <td key={c.key} className={cn('px-4 py-3 align-top', c.className)}>
                   {i === 0 && onRowClick
@@ -77,7 +77,7 @@ export function DataTable({ columns, rows, onRowClick, rowKey = (/** @type {any}
           ))}
         </tbody>
       </table>
-      <ul className="divide-y divide-slate-100 sm:hidden dark:divide-slate-800">
+      <ul className="divide-y divide-slate-900/[0.06] sm:hidden dark:divide-white/[0.06]">
         {rows.map((row) => (
           <li key={rowKey(row)}>
             <button type="button" disabled={!onRowClick} onClick={() => onRowClick?.(row)} className="block w-full px-4 py-3 text-left text-sm">
@@ -109,11 +109,11 @@ export function Drawer({ open, title, onClose, children, wide }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <button type="button" aria-label={t('dash.close')} className="absolute inset-0 bg-slate-950/40" onClick={onClose} />
+      <button type="button" aria-label={t('dash.close')} className="page-in absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
-        className={cn('relative flex h-full w-full flex-col bg-white shadow-xl outline-none dark:bg-slate-900', wide ? 'sm:max-w-2xl' : 'sm:max-w-lg')}>
-        <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-5 dark:border-slate-800">
-          <h2 id={titleId} className="truncate text-lg font-bold">{title}</h2>
+        className={cn('drawer-in relative flex h-full w-full flex-col border-l border-slate-900/10 bg-white/95 shadow-2xl outline-none backdrop-blur-2xl dark:border-white/10 dark:bg-[#0d0d0e]/95', wide ? 'sm:max-w-2xl' : 'sm:max-w-lg')}>
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-900/10 px-5 dark:border-white/[0.08]">
+          <h2 id={titleId} className="truncate text-xl font-medium tracking-[-0.03em]">{title}</h2>
           <Button variant="ghost" size="sm" onClick={onClose}>{t('dash.close')}</Button>
         </div>
         <div className="flex-1 overflow-y-auto p-5">{children}</div>
@@ -128,8 +128,8 @@ export function Tabs({ tabs, value, onChange }) {
     <div role="tablist" className="mb-4 flex gap-1 overflow-x-auto">
       {tabs.map((t) => (
         <button key={t.id} type="button" role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
-          className={cn('whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold',
-            value === t.id ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300')}>
+          className={cn('whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
+            value === t.id ? 'bg-brand-300 text-slate-950' : 'bg-slate-900/[0.05] text-slate-700 hover:bg-slate-900/10 dark:bg-white/[0.05] dark:text-slate-300 dark:hover:bg-white/[0.1]')}>
           {t.label}{t.count ? <span className="ml-1.5 opacity-80">({t.count})</span> : null}
         </button>
       ))}
@@ -216,12 +216,12 @@ export function StatusBadge({ status }) {
     : ['pending', 'submitted', 'review', 'new', 'shortlisted', 'created', 'draft'].includes(status) ? 'warning'
       : ['failed', 'rejected', 'cancelled', 'revoked', 'deactivated', 'refunded', 'unsubscribed'].includes(status) ? 'danger' : 'neutral';
   const cls = {
-    success: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-    warning: 'bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-    danger: 'bg-red-50 text-red-700 dark:bg-red-900/40 dark:text-red-300',
-    neutral: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+    success: 'bg-emerald-50 text-emerald-700 dark:bg-brand-300/10 dark:text-brand-300',
+    warning: 'bg-amber-50 text-amber-700 dark:bg-amber-300/10 dark:text-amber-300',
+    danger: 'bg-red-50 text-red-700 dark:bg-coral/10 dark:text-coral',
+    neutral: 'bg-slate-100 text-slate-700 dark:bg-white/[0.06] dark:text-slate-300',
   }[tone];
-  return <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize', cls)}>{t(`status.${status}`, { defaultValue: status.replace(/_/g, ' ') })}</span>;
+  return <span className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize', cls)}>{t(`status.${status}`, { defaultValue: status.replace(/_/g, ' ') })}</span>;
 }
 
 /** Thin progress bar. @param {{ value: number, label?: string }} props */
@@ -230,8 +230,8 @@ export function Progress({ value, label }) {
   const v = Math.max(0, Math.min(100, Math.round(value)));
   return (
     <div>
-      <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="progressbar" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? t('dash.progress')}>
-        <div className="h-full rounded-full bg-brand-600" style={{ width: `${v}%` }} />
+      <div className="h-1.5 overflow-hidden rounded-full bg-slate-900/[0.07] dark:bg-white/[0.08]" role="progressbar" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? t('dash.progress')}>
+        <div className="h-full rounded-full bg-brand-600 dark:bg-brand-300" style={{ width: `${v}%` }} />
       </div>
       <p className="mt-1 text-xs text-slate-500">{t('dash.complete', { value: v })}</p>
     </div>

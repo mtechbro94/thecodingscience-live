@@ -45,7 +45,7 @@ export default function Courses() {
 
   return (
     <>
-      <PageHeader photo="code-laptop" title={t('courses.title')} intro={t('courses.intro')}>
+      <PageHeader accent="lime" title={t('courses.title')} intro={t('courses.intro')}>
         <Form method="get" role="search" className="mt-6 flex max-w-xl gap-2">
           {level && <input type="hidden" name="level" value={level} />}
           <label htmlFor="course-q" className="sr-only">{t('courses.searchLabel')}</label>
@@ -82,7 +82,7 @@ export default function Courses() {
                 className={cn(
                   'flex flex-col justify-between rounded-xl p-3.5 text-left ring-1 transition',
                   active
-                    ? 'bg-brand-600 text-white ring-brand-600 shadow-sm'
+                    ? 'bg-brand-300 text-slate-950 ring-brand-300 shadow-sm'
                     : 'bg-white text-slate-700 ring-slate-200/90 hover:ring-brand-300 dark:bg-slate-900/90 dark:text-slate-200 dark:ring-slate-800',
                 )}
               >
