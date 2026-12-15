@@ -110,3 +110,28 @@ describe('seo helper', () => {
     expect(tags).not.toContainEqual({ name: 'robots', content: 'index, follow' });
   });
 });
+
+describe('SiteFooter', () => {
+  it('renders only safe http(s) social links from settings', async () => {
+    const { SiteFooter } = await import('~/components/layout/SiteFooter.jsx');
+    const Stub = createRoutesStub([
+      {
+        path: '/',
+        Component: () => (
+          <SiteFooter
+            socials={{
+              linkedin: 'https://linkedin.com/company/thecodingscience',
+              youtube: 'https://youtube.com/@thecodingscience',
+              bad: 'javascript:alert(1)',
+            }}
+          />
+        ),
+      },
+    ]);
+    render(<Stub />);
+    const linkedin = await screen.findByRole('link', { name: 'LinkedIn' });
+    expect(linkedin.getAttribute('href')).toBe('https://linkedin.com/company/thecodingscience');
+    expect(screen.getByRole('link', { name: 'YouTube' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'bad' })).toBeNull();
+  });
+});
