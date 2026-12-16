@@ -53,9 +53,13 @@ Business plans run Node.js apps but have no PostgreSQL, no Docker and no reverse
 `apps/api/src/hostinger.js` runs everything in one process: API, server-rendered pages, static files and the
 mail queue. It routes paths the way `deploy/Caddyfile` does and runs migrations on every start.
 
-1. **Postgres:** create a database at an external provider (Neon or Supabase both work) and copy its
-   **direct** (non-pooled) connection string with `sslmode=require`. pg-boss and the session store need a
-   direct connection, not a transaction pooler.
+1. **Postgres:** create a project at Supabase (or Neon). In Supabase, open **Connect** and copy the
+   **Session pooler** string (port 5432, works over IPv4). Not the direct connection (IPv6 only unless you
+   buy the IPv4 add-on) and not the Transaction pooler on 6543 (pg-boss and the session store need session
+   semantics). Append `?sslmode=require&uselibpqcompat=true`: the connection is encrypted, and node-postgres
+   treats a bare `sslmode=require` as full certificate verification, which commonly fails against Supabase's certificate.
+   Hostinger's "Database → Connect → Supabase" wizard sets Supabase API keys, not `DATABASE_URL`, so set
+   `DATABASE_URL` by hand.
 2. **hPanel → Websites → Node.js app → Import Git repository**, then:
    - Repository: this repo, branch `main`. Root directory: the repository root.
    - Node.js version: 22. Package manager: pnpm (detected from `pnpm-lock.yaml`).
