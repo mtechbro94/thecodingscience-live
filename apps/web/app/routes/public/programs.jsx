@@ -8,9 +8,9 @@ import { pageSeo } from '~/lib/seo';
 import { useI18n } from '~/i18n';
 
 const STAGE_GUIDE = [
-  { level: 'Beginner', track: 'AI Spark', prerequisite: 'No prior coding needed', focus: 'Computer science basics, Python, maths & logic, data literacy, and your first AI models.' },
-  { level: 'Intermediate', track: 'AI Nexus', prerequisite: 'Basic Python & CS familiarity', focus: 'Data structures & algorithms, pandas, practical ML, deep learning, SQL & FastAPI.' },
-  { level: 'Advanced', track: 'AI Venture', prerequisite: 'Strong coding & ML basics', focus: 'LLM engineering, RAG pipelines, AI agents, MLOps deployment & full-stack AI capstones.' },
+  { level: 'Beginner', track: 'AI Explorers · 192 hrs', prerequisite: 'No prior coding needed (Class 6+)', focus: 'Digital essentials, Scratch coding, Python basics, responsive web dev, beginner data science & GenAI prompts.' },
+  { level: 'Intermediate', track: 'AI Innovators · 288 hrs', prerequisite: 'AE-103 Python or placement test', focus: 'Python software engineering, DSA, Full Stack Web, SQL & Power BI analytics, Machine Learning & GenAI apps.' },
+  { level: 'Advanced', track: 'AI Architects · 360 hrs', prerequisite: 'Strong coding, ML & API foundations', focus: 'Deep Learning, Computer Vision & Multimodal AI, LLM Engineering & RAG, Agentic AI, MLOps & AI Product launch.' },
 ];
 
 /** @param {any} args */

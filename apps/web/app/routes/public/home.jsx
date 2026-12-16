@@ -137,7 +137,7 @@ function FloatingCourses({ courses }) {
   );
 }
 
-/** Interactive pathway switcher matching the 3 seeded programmes (AI Spark, AI Nexus, AI Venture). @param {{ tracks: any[] }} props */
+/** Interactive pathway switcher matching the 3 seeded programmes (AI Explorers, AI Innovators, AI Architects). @param {{ tracks: any[] }} props */
 function PathwayExplorer({ tracks }) {
   const { t, lp } = useI18n();
   const [selectedIdx, setSelectedIdx] = useState(0);

@@ -163,7 +163,7 @@ describe('certificates', () => {
     const samples = [
       { kind: 'course', name: 'Summi Zargar', title: 'Machine Learning', trackLabel: 'Explorers · Grades 5-6', period: '8 weeks' },
       { kind: 'internship', name: 'Preeti Yadav', title: 'AI Intern', domain: 'Coding & AI Education', period: '01 Jun - 31 Jul 2026' },
-      { kind: 'program', name: 'Sagar Ali', title: 'AI Nexus', trackLabel: 'Builders · Grades 7-8', period: '3 courses · 120 hours' },
+      { kind: 'program', name: 'Sagar Ali', title: 'AI Innovators', trackLabel: 'Intermediate · 6 Courses', period: '6 courses · 288 hours' },
       { kind: 'appreciation', name: 'Mehak Priya', title: 'AI Community Workshop' },
       { kind: 'participation', name: 'Sahil Kumar', title: 'Agentic AI BootCamp', venue: 'Online' },
     ];

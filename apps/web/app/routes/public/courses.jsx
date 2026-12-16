@@ -8,9 +8,9 @@ import { pageSeo } from '~/lib/seo';
 import { useI18n } from '~/i18n';
 
 const LEVEL_META = {
-  beginner: { dot: 'bg-emerald-500', summary: 'Start from zero — CS fundamentals, Python programming & introductory AI' },
-  intermediate: { dot: 'bg-brand-500', summary: 'Build engineering depth — DSA, Data Science, ML, Deep Learning & REST APIs' },
-  advanced: { dot: 'bg-amber-500', summary: 'Ship production AI — LLMs, RAG, autonomous agents, MLOps & full-stack apps' },
+  beginner: { dot: 'bg-emerald-500', summary: 'AI Explorers — Digital essentials, Scratch, Python basics, web design, beginner data science & GenAI' },
+  intermediate: { dot: 'bg-brand-500', summary: 'AI Innovators — Python engineering, DSA, Full Stack web, SQL analytics, Machine Learning & GenAI apps' },
+  advanced: { dot: 'bg-amber-500', summary: 'AI Architects — Deep Learning, Computer Vision, RAG, Agentic AI, MLOps & AI Product Engineering' },
 };
 
 /** @param {any} args */

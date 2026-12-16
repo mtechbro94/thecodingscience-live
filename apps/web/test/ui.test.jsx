@@ -120,8 +120,11 @@ describe('SiteFooter', () => {
         Component: () => (
           <SiteFooter
             socials={{
-              linkedin: 'https://linkedin.com/company/thecodingscience',
-              youtube: 'https://youtube.com/@thecodingscience',
+              linkedin: 'https://linkedin.com/in/aaqib-rashid-mir',
+              website: 'https://thecodingscience.com',
+              facebook: 'https://facebook.com/share/1HNErweGNF',
+              instagram: 'https://instagram.com/aiwithaaqib?igsh=MXZtamFoaGxpaDFmNg==',
+              youtube: 'https://www.youtube.com/@aiwithmir',
               bad: 'javascript:alert(1)',
             }}
           />
@@ -130,8 +133,16 @@ describe('SiteFooter', () => {
     ]);
     render(<Stub />);
     const linkedin = await screen.findByRole('link', { name: 'LinkedIn' });
-    expect(linkedin.getAttribute('href')).toBe('https://linkedin.com/company/thecodingscience');
-    expect(screen.getByRole('link', { name: 'YouTube' })).toBeTruthy();
+    expect(linkedin.getAttribute('href')).toBe('https://linkedin.com/in/aaqib-rashid-mir');
+    expect(linkedin.querySelector('svg[data-icon="linkedin"]')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Website' }).getAttribute('href')).toBe('https://thecodingscience.com');
+    expect(screen.getByRole('link', { name: 'Website' }).querySelector('svg[data-icon="website"]')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Facebook' }).getAttribute('href')).toBe('https://facebook.com/share/1HNErweGNF');
+    expect(screen.getByRole('link', { name: 'Facebook' }).querySelector('svg[data-icon="facebook"]')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Instagram' }).getAttribute('href')).toBe('https://instagram.com/aiwithaaqib?igsh=MXZtamFoaGxpaDFmNg==');
+    expect(screen.getByRole('link', { name: 'Instagram' }).querySelector('svg[data-icon="instagram"]')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'YouTube' }).getAttribute('href')).toBe('https://www.youtube.com/@aiwithmir');
+    expect(screen.getByRole('link', { name: 'YouTube' }).querySelector('svg[data-icon="youtube"]')).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'bad' })).toBeNull();
   });
 });
@@ -142,7 +153,7 @@ describe('CertificateTemplate', () => {
     const cases = [
       { kind: 'course', name: 'Summi Zargar', course_title: 'Machine Learning', code: 'TCS-CC-2026-0001', subtitle: /O F\s+C O U R S E\s+C O M P L E T I O N/ },
       { kind: 'internship', name: 'Ms Preeti Yadav', course_title: 'AI Intern', code: 'TCS-IN-2026-0001', subtitle: /O F\s+I N T E R N S H I P\s+C O M P L E T I O N/ },
-      { kind: 'program', name: 'Sagar Ali', course_title: 'AI Nexus', code: 'TCS-PC-2026-0001', subtitle: /O F\s+P R O G R A M\s+C O M P L E T I O N/ },
+      { kind: 'program', name: 'Sagar Ali', course_title: 'AI Innovators', code: 'TCS-PC-2026-0001', subtitle: /O F\s+P R O G R A M\s+C O M P L E T I O N/ },
       { kind: 'appreciation', name: 'Mehak Priya', course_title: 'Community Event', code: 'TCS-AP-2026-0001', subtitle: /O F\s+A P P R E C I A T I O N/ },
       { kind: 'participation', name: 'Sahil Kumar', course_title: 'Agentic AI BootCamp', venue: 'Online', code: 'TCS-PA-2026-0001', subtitle: /O F\s+P A R T I C I P A T I O N/ },
     ];

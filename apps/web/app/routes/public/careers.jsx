@@ -17,7 +17,7 @@ const SKILL_TRACKS = [
   {
     icon: Code2,
     title: 'Coding & CS Foundations',
-    summary: 'Ideal for mentoring Beginner-level learners and first-time coders in AI Spark.',
+    summary: 'Ideal for mentoring Beginner-level learners and first-time coders in AI Explorers.',
     skills: ['Python Programming', 'C / C++', 'Data Structures & Algorithms', 'Computer Fundamentals', 'SQL & Databases', 'Git & GitHub'],
   },
   {
