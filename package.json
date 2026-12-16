@@ -8,12 +8,15 @@
   "scripts": {
     "dev": "pnpm --parallel --filter @tcs/api --filter @tcs/web dev",
     "build": "pnpm -r build",
+    "build:hostinger": "pnpm install --frozen-lockfile --prod=false && pnpm --filter @tcs/web build",
+    "start": "node apps/api/src/hostinger.js",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "db:migrate": "pnpm --filter @tcs/api db:migrate",
     "db:rollback": "pnpm --filter @tcs/api db:rollback",
     "db:seed": "pnpm --filter @tcs/api db:seed",
-    "db:seed:content": "pnpm --filter @tcs/api db:seed:content"
+    "db:seed:content": "pnpm --filter @tcs/api db:seed:content",
+    "db:create-admin": "pnpm --filter @tcs/api db:create-admin"
   },
   "devDependencies": {
     "@types/jsdom": "^30.0.0"

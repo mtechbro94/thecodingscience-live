@@ -13,6 +13,7 @@
     "db:rollback": "node --env-file-if-exists=.env src/db/cli.js rollback",
     "db:seed": "node --env-file-if-exists=.env src/db/cli.js seed",
     "db:seed:content": "node --env-file-if-exists=.env src/db/cli.js seed-content",
+    "db:create-admin": "node --env-file-if-exists=.env src/db/cli.js create-admin",
     "db:import-legacy": "node --env-file-if-exists=.env src/etl/cli.js"
   },
   "dependencies": {
