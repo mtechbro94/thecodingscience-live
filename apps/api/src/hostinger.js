@@ -65,7 +65,8 @@ await new Promise((resolve, reject) => {
   net.Server.prototype.listen.call(internal, 0, '127.0.0.1', resolve);
 });
 // The API's config already read the public API_ORIGIN; SSR loaders read it again at import time.
-process.env.API_ORIGIN = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (internal.address()).port}`;
+// lsnode also replaces http.Server.prototype.address, so read the real one from net.Server.
+process.env.API_ORIGIN = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (net.Server.prototype.address.call(internal)).port}`;
 const webRequire = createRequire(path.join(webRoot, 'package.json'));
 const { createRequestListener } = await import(pathToFileURL(webRequire.resolve('@react-router/node')).href);
 const build = await import(pathToFileURL(path.join(webRoot, 'build/server/index.js')).href);
