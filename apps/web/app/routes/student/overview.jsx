@@ -1,5 +1,7 @@
 import { Link } from 'react-router';
-import { Button, Card } from '~/components/ui';
+import { Award } from 'lucide-react';
+import { Badge, Button, Card } from '~/components/ui';
+import { CERTIFICATE_TEMPLATE_META } from '~/components/blocks';
 import { DashHeader, DataState, Progress, StatusBadge } from '~/components/dash';
 import { useApi } from '~/features/dash/useApi';
 import { formatDate, formatINR } from '~/lib/format';
@@ -86,6 +88,30 @@ export default function StudentOverview() {
                   )}
                 </Card>
               </section>
+              {d.certificates?.length > 0 && (
+                <section aria-labelledby="my-certificates">
+                  <h2 id="my-certificates" className="mb-3 flex items-center gap-2 text-lg font-bold">
+                    <Award aria-hidden="true" className="size-5 text-brand-600 dark:text-brand-300" />
+                    Certificates
+                  </h2>
+                  <Card className="p-0">
+                    <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {d.certificates.map((/** @type {any} */ cert) => (
+                        <li key={cert.code} className="p-4 text-sm">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="font-semibold">{cert.title}</p>
+                            <Badge>{CERTIFICATE_TEMPLATE_META[/** @type {keyof typeof CERTIFICATE_TEMPLATE_META} */ (cert.kind)]?.label ?? cert.kind}</Badge>
+                          </div>
+                          <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500">
+                            <span className="font-mono">{cert.code}</span>
+                            <Link to={`/verify/${cert.code}`} className="font-semibold text-brand-700 hover:underline dark:text-brand-300">View / Print PDF →</Link>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                </section>
+              )}
             </aside>
           </div>
         )}

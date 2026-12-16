@@ -41,7 +41,7 @@ export function SiteHeader() {
 
   const link = (/** @type {{ isActive: boolean }} */ { isActive }) =>
     cn('nav-ink whitespace-nowrap rounded-full px-2.5 py-1.5 text-[0.84rem] font-medium transition-colors xl:px-3',
-      isActive ? 'text-slate-950 dark:text-brand-300' : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white');
+      isActive ? 'text-slate-950 dark:text-brand-300' : 'text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white');
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 print:hidden sm:px-5">
@@ -98,19 +98,19 @@ export function SiteHeader() {
         </div>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label={t('nav.mobile')} className="glass page-in mx-auto mt-2 max-w-7xl rounded-3xl p-3 lg:hidden">
+        <nav id="mobile-nav" aria-label={t('nav.mobile')} className="page-in mx-auto mt-2 max-w-7xl rounded-3xl border border-slate-900/12 bg-white/95 p-3 shadow-2xl backdrop-blur-xl lg:hidden dark:border-white/15 dark:bg-slate-950/95">
           {NAV.map(([to, key]) => (
-            <NavLink key={to} to={lp(to)} className={(s) => cn(link(s), 'block')} onClick={() => setOpen(false)}>{t(key)}</NavLink>
+            <NavLink key={to} to={lp(to)} className={(s) => cn(link(s), 'block py-2')} onClick={() => setOpen(false)}>{t(key)}</NavLink>
           ))}
           {user ? (
             <div className="mt-2 flex flex-col gap-1 border-t border-slate-900/10 pt-2 dark:border-white/10">
-              <NavLink to={ROLE_HOME[user.role]} className={(s) => cn(link(s), 'block font-semibold')} onClick={() => setOpen(false)}>Dashboard ({user.name})</NavLink>
+              <NavLink to={ROLE_HOME[user.role]} className={(s) => cn(link(s), 'block py-2 font-semibold')} onClick={() => setOpen(false)}>Dashboard ({user.name})</NavLink>
               <button type="button" onClick={signOut} className="rounded-full px-2.5 py-2 text-left text-sm font-medium text-danger hover:bg-slate-900/5 dark:hover:bg-white/[0.06]">
                 {t('dash.signOut')}
               </button>
             </div>
           ) : (
-            <NavLink to="/login" className={(s) => cn(link(s), 'block')} onClick={() => setOpen(false)}>{t('nav.login')}</NavLink>
+            <NavLink to="/login" className={(s) => cn(link(s), 'block py-2')} onClick={() => setOpen(false)}>{t('nav.login')}</NavLink>
           )}
         </nav>
       )}

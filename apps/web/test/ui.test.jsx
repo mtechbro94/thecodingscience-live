@@ -135,3 +135,42 @@ describe('SiteFooter', () => {
     expect(screen.queryByRole('link', { name: 'bad' })).toBeNull();
   });
 });
+
+describe('CertificateTemplate', () => {
+  it('renders all 5 certificate template variants cleanly with signatures and IDs', async () => {
+    const { CertificateTemplate } = await import('~/components/blocks');
+    const cases = [
+      { kind: 'course', name: 'Summi Zargar', course_title: 'Machine Learning', code: 'TCS-CC-2026-0001', subtitle: /O F\s+C O U R S E\s+C O M P L E T I O N/ },
+      { kind: 'internship', name: 'Ms Preeti Yadav', course_title: 'AI Intern', code: 'TCS-IN-2026-0001', subtitle: /O F\s+I N T E R N S H I P\s+C O M P L E T I O N/ },
+      { kind: 'program', name: 'Sagar Ali', course_title: 'AI Nexus', code: 'TCS-PC-2026-0001', subtitle: /O F\s+P R O G R A M\s+C O M P L E T I O N/ },
+      { kind: 'appreciation', name: 'Mehak Priya', course_title: 'Community Event', code: 'TCS-AP-2026-0001', subtitle: /O F\s+A P P R E C I A T I O N/ },
+      { kind: 'participation', name: 'Sahil Kumar', course_title: 'Agentic AI BootCamp', venue: 'Online', code: 'TCS-PA-2026-0001', subtitle: /O F\s+P A R T I C I P A T I O N/ },
+    ];
+    for (const c of cases) {
+      const { unmount } = render(<CertificateTemplate cert={c} />);
+      expect(screen.getByText(c.name)).toBeTruthy();
+      expect(screen.getByText(c.course_title)).toBeTruthy();
+      expect(screen.getByText(c.subtitle)).toBeTruthy();
+      expect(screen.getByText(`Certificate ID: ${c.code}`)).toBeTruthy();
+      expect(screen.getByText('Er. Aaqib Rashid')).toBeTruthy();
+      expect(screen.getByText('Aamir Hameed Mir')).toBeTruthy();
+      expect(screen.getByText('Muzamil Aslam')).toBeTruthy();
+      unmount();
+    }
+
+    const { container } = render(
+      <>
+        <CertificateTemplate
+          cert={{ kind: 'course', name: 'Amina', course_title: 'Python', code: 'TCS-CC-2026-1001', trainer_name: 'Er. Aaqib Mir', qr_data_url: 'data:image/png;base64,AA==' }}
+          cinNumber="U12345JK2026PTC000111"
+        />
+        <CertificateTemplate cert={{ kind: 'participation', name: 'Bilal', course_title: 'Bootcamp', code: 'TCS-PA-2026-1002' }} />
+      </>,
+    );
+    expect(screen.getByText('Er. Aaqib Mir')).toBeTruthy();
+    expect(screen.getByText('U12345JK2026PTC000111')).toBeTruthy();
+    expect(screen.getByAltText('QR code to verify TCS-CC-2026-1001')).toBeTruthy();
+    const sealIds = Array.from(container.querySelectorAll('defs path')).map((el) => el.id);
+    expect(new Set(sealIds).size).toBe(sealIds.length);
+  });
+});

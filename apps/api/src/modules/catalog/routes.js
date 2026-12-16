@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import QRCode from 'qrcode';
 import { COURSE_LEVELS, listQuery, parseFaq } from '@tcs/shared';
+import { env } from '../../config/env.js';
 import { validate } from '../../middleware/validate.js';
 import { notFound } from '../../middleware/errors.js';
 import { cache, handle } from '../../lib/http.js';
@@ -50,10 +52,14 @@ export function catalogRoutes({ db }) {
   }));
 
   // Public certificate verification (employers open /verify/:code on the website).
-  r.get('/certificates/:code', cache(60), validate('params', z.object({ code: z.string().trim().regex(/^[A-Za-z0-9-]{6,20}$/) })), handle(async (_req, res) => {
+  r.get('/certificates/:code', cache(60), validate('params', z.object({ code: z.string().trim().regex(/^[A-Za-z0-9-]{6,32}$/) })), handle(async (_req, res) => {
     const cert = await classesService(db).certificateByCode(res.locals.params.code);
     if (!cert) throw notFound('Certificate');
-    return { data: { ...cert, valid: !cert.revoked_at } };
+    const valid = !cert.revoked_at;
+    const qr_data_url = valid
+      ? await QRCode.toDataURL(`${env.WEB_ORIGIN}/verify/${cert.code}`, { margin: 1, width: 160, color: { dark: '#071A4B', light: '#FCFBF6' } })
+      : null;
+    return { data: { ...cert, valid, qr_data_url } };
   }));
 
   r.get('/courses/:slug/reviews', cache(300), validate('params', slugParam), validate('query', listQuery), handle(async (_req, res) => {

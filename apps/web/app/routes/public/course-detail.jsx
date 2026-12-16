@@ -49,7 +49,7 @@ export const meta = ({ data, location }) =>
 function ListSection({ id, title, items, tick, icon: Icon = tick ? Check : ChevronRight }) {
   if (!items?.length) return null;
   return (
-    <section aria-labelledby={id} className="mt-16">
+    <section aria-labelledby={id} className="mt-12 first:mt-0 sm:mt-16 sm:first:mt-0">
       <h2 id={id} className="text-3xl font-medium tracking-[-0.035em]">{title}</h2>
       <ul className={tick ? 'mt-4 grid gap-3 sm:grid-cols-2' : 'mt-4 space-y-2'}>
         {items.map((x) => (
@@ -60,6 +60,14 @@ function ListSection({ id, title, items, tick, icon: Icon = tick ? Check : Chevr
       </ul>
     </section>
   );
+}
+
+/** Remove seeded markdown sections that duplicate structured Outcomes/Projects lists. @param {string} html @param {{ hasOutcomes: boolean, hasProjects: boolean }} opts */
+function cleanDescriptionHtml(html, { hasOutcomes, hasProjects }) {
+  let out = html || '';
+  if (hasOutcomes) out = out.replace(/<h2[^>]*>\s*What you(?:'ll| will) learn\s*<\/h2>\s*<ul>[\s\S]*?<\/ul>/gi, '');
+  if (hasProjects) out = out.replace(/<h2[^>]*>\s*Projects(?:\s+you(?:'ll| will)\s+build)?\s*<\/h2>\s*<ul>[\s\S]*?<\/ul>/gi, '');
+  return out.trim();
 }
 
 /** "Book a free demo class": a lead form for visitors who aren't ready to pay. @param {{ slug: string }} props */
@@ -105,12 +113,16 @@ export default function CourseDetail() {
   const emi = emiOffer(course.price_paise, /** @type {any} */ (useRouteLoaderData('components/layout/SiteLayout')));
   const lessonCount = course.modules.reduce((/** @type {number} */ n, /** @type {any} */ m) => n + m.lessons.length, 0);
   const batch = !batches.length && course.next_batch_at ? new Intl.DateTimeFormat(`${locale}-IN`, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(course.next_batch_at)) : null;
+  const descriptionHtml = cleanDescriptionHtml(course.description_html, {
+    hasOutcomes: Boolean(course.outcomes?.length),
+    hasProjects: Boolean(course.projects?.length),
+  });
   return (
     <>
     <header className="grain relative isolate -mt-[4.25rem] overflow-hidden bg-slate-950 pt-[4.25rem] text-white">
       <div aria-hidden="true" className="drift absolute -right-20 -top-24 -z-10 size-[34rem] rounded-full blur-[110px]" style={{ background: `${accentFor(course.title)}33` }} />
       <div aria-hidden="true" className="bg-grid-dark absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_70%_20%,black,transparent_70%)]" />
-      <div className="rise mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:pr-[440px]">
+      <div className="rise mx-auto max-w-7xl px-4 pb-12 pt-12 sm:px-6 sm:pb-16 sm:pt-20 lg:pr-[440px]">
         <nav aria-label={t('common.breadcrumb')} className="text-sm text-slate-500"><Link to={lp('/courses')} className="transition-colors hover:text-white">{t('courses.title')}</Link> <span aria-hidden="true">/</span> <span className="text-slate-400">{course.title}</span></nav>
         <h1 className="mt-6 text-[clamp(2.4rem,5.4vw,4.6rem)] font-medium leading-[0.98] tracking-[-0.045em] text-balance">{course.title}</h1>
         {course.summary && <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-400">{course.summary}</p>}
@@ -142,7 +154,7 @@ export default function CourseDetail() {
 
         <ListSection id="learn" title={t('course.learn')} items={course.outcomes} tick />
         <ListSection id="audience" title={t('course.audience')} items={course.audience} icon={UserCheck} />
-        {course.description_html && <section className="mt-10"><Prose html={course.description_html} /></section>}
+        {descriptionHtml && <section className="mt-10 first:mt-0"><Prose html={descriptionHtml} /></section>}
 
         {course.modules.length > 0 && (
           <section aria-labelledby="curriculum" className="mt-16">

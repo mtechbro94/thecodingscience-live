@@ -3,7 +3,7 @@ import { Link, useLoaderData } from 'react-router';
 import { ArrowRight, ArrowUpRight, BadgeCheck, Briefcase, CalendarDays, Check, FolderGit2, Languages, Layers, Sparkle, Star, Video } from 'lucide-react';
 import { newsletterSchema } from '@tcs/shared';
 import { Alert, Badge, Button, Card, Stars } from '~/components/ui';
-import { AiCore, Cover, CourseCard, Particles, TeamGrid, TrackCard } from '~/components/blocks';
+import { AiCore, Cover, CourseCard, Particles, TeamGrid } from '~/components/blocks';
 import { nextStart } from '~/components/blocks/CourseCard.jsx';
 import { trainerInitials } from '~/components/blocks/TeamGrid.jsx';
 import { useApiForm } from '~/features/auth/useApiForm';
@@ -176,7 +176,7 @@ function PathwayExplorer({ tracks }) {
                   'group relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border p-5 text-left transition-all duration-500',
                   isSelected
                     ? 'border-transparent bg-slate-950 text-white dark:bg-brand-300 dark:text-slate-950'
-                    : 'border-slate-900/10 hover:border-slate-900/25 dark:border-white/10 dark:hover:border-white/25',
+                    : 'border-slate-900/12 bg-white/85 text-slate-900 hover:border-slate-900/25 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-100 dark:hover:border-white/25',
                 )}
               >
                 <span className="flex items-center gap-4">
@@ -299,11 +299,11 @@ export default function Home() {
         <div aria-hidden="true" className="bg-grid-dark absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_60%_40%,black_10%,transparent_70%)]" />
         <Particles className="-z-10" />
 
-        <AiCore className="absolute left-1/2 top-[25rem] -z-10 w-[min(92vw,26rem)] -translate-x-1/2 opacity-90 sm:top-[22rem] lg:left-auto lg:right-[12%] lg:top-[17rem] lg:w-[min(40vw,36rem)] lg:translate-x-0" />
+        <AiCore className="pointer-events-none absolute left-1/2 top-[9rem] -z-10 w-[min(86vw,22rem)] -translate-x-1/2 opacity-35 sm:top-[11rem] lg:left-auto lg:right-[12%] lg:top-[17rem] lg:w-[min(40vw,36rem)] lg:translate-x-0 lg:opacity-90" />
 
-        <div className="mx-auto max-w-7xl px-4 pb-10 pt-14 sm:px-6 sm:pt-20 lg:pt-24">
-          <div className="grid gap-10 lg:grid-cols-12">
-            <div className="rise lg:col-span-7">
+        <div className="mx-auto max-w-7xl px-4 pb-10 pt-10 sm:px-6 sm:pt-16 lg:pt-24">
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+            <div className="rise min-w-0 lg:col-span-7">
               <p className="inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.05] py-1.5 pl-2 pr-3.5 text-xs font-medium text-slate-300 backdrop-blur-md">
                 <span aria-hidden="true" className="relative flex size-2">
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-300 opacity-75 motion-reduce:hidden" />
@@ -311,7 +311,7 @@ export default function Home() {
                 </span>
                 {t('home.badge')}
               </p>
-              <h1 className="mt-8 whitespace-pre-line text-[clamp(3.4rem,7.6vw,8rem)] font-medium leading-[0.9] tracking-[-0.06em]">
+              <h1 className="mt-6 whitespace-pre-line text-[clamp(2.35rem,7.2vw,7.5rem)] font-medium leading-[0.94] tracking-[-0.055em] sm:mt-8">
                 {t('home.title')}
               </h1>
               {heroStats.length > 0 && (
@@ -338,7 +338,7 @@ export default function Home() {
               )}
             </div>
 
-            <div className="rise flex flex-col gap-7 pt-[19rem] sm:pt-[21rem] lg:col-span-4 lg:col-start-9 lg:pt-6">
+            <div className="rise flex min-w-0 flex-col gap-6 pt-2 lg:col-span-4 lg:col-start-9 lg:gap-7 lg:pt-6">
               <p className="max-w-sm text-[1.05rem] leading-relaxed text-slate-300">{t('home.intro')}</p>
               <div className="flex flex-wrap items-center gap-3">
                 <Button to={lp('/courses')} size="lg">{t('home.browse')}<ArrowUpRight aria-hidden="true" className="size-4" /></Button>
@@ -419,7 +419,7 @@ export default function Home() {
         <Section id="featured" kicker="Live cohorts" title={t('home.featured')} link={{ to: '/courses', label: t('home.allCourses') }}>
           <div className="stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-12">
             {courses.map((/** @type {any} */ c, i) => (
-              <div key={c.id} className={cn('flex', ['lg:col-span-7', 'lg:col-span-5 lg:mt-20', 'lg:col-span-5 lg:-mt-20', 'lg:col-span-7'][i % 4])}>
+              <div key={c.id} className={cn('flex', ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-5', 'lg:col-span-7'][i % 4])}>
                 <div className="w-full"><CourseCard course={c} /></div>
               </div>
             ))}
@@ -447,14 +447,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {tracks.length > 0 && (
-        <Section id="tracks" kicker="Compare pathways" title={t('home.tracks')} subtitle={t('home.tracksIntro')} link={{ to: '/programs', label: t('home.allPrograms') }}>
-          <div className="stagger grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {tracks.map((/** @type {any} */ tr, i) => <div key={tr.id} className={cn(i === 1 && 'lg:translate-y-12')}><TrackCard track={tr} /></div>)}
-          </div>
-        </Section>
-      )}
 
       <section aria-labelledby="how" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
         <div className="reveal grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-end">

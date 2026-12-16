@@ -18,17 +18,16 @@ export function TeamGrid({ members }) {
       {members.map((m) => {
         const specialization = m.specialization || m.expertise?.[0] || null;
         const inner = (
-          <Card className="lift flex h-full flex-col p-2">
-            <div className="relative aspect-[4/5] shrink-0 overflow-hidden rounded-[16px] bg-slate-900">
+          <Card className="lift flex h-full flex-col p-5">
+            <div className="relative mx-auto aspect-square w-36 max-w-full shrink-0 overflow-hidden rounded-full bg-slate-900 ring-2 ring-slate-900/10 sm:w-40 dark:ring-white/15">
               {m.photo_url
-                ? <img src={m.photo_url} alt={m.name} loading="lazy" decoding="async" className="size-full object-cover object-top grayscale-[35%] transition duration-700 ease-out group-hover:scale-[1.04] group-hover:grayscale-0" />
-                : <div aria-hidden="true" className="font-display grid size-full place-items-center bg-[radial-gradient(circle_at_30%_20%,rgb(183_255_101/0.35),transparent_60%)] text-5xl font-medium text-white/85">{trainerInitials(m.name)}</div>}
-              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 to-transparent" />
+                ? <img src={m.photo_url} alt={m.name} decoding="async" className="size-full object-cover object-top grayscale-[20%] transition duration-700 ease-out group-hover:scale-[1.05] group-hover:grayscale-0" />
+                : <div aria-hidden="true" className="font-display grid size-full place-items-center bg-[radial-gradient(circle_at_30%_20%,rgb(183_255_101/0.35),transparent_60%)] text-4xl font-medium text-white/85">{trainerInitials(m.name)}</div>}
             </div>
-            <div className="flex flex-1 items-end justify-between gap-3 px-3 pb-3 pt-4">
-              <div>
-                <h3 className="text-lg font-medium transition-colors group-hover:text-brand-700 dark:group-hover:text-brand-300">{m.name}</h3>
-                {specialization && <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">{specialization}</p>}
+            <div className="mt-5 flex flex-1 items-end justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="text-lg font-medium leading-snug transition-colors group-hover:text-brand-700 dark:group-hover:text-brand-300">{m.name}</h3>
+                {specialization && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{specialization}</p>}
               </div>
               {m.slug && (
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-slate-900/[0.05] transition-all duration-300 group-hover:bg-brand-300 group-hover:text-slate-950 dark:bg-white/[0.07]">
@@ -39,7 +38,7 @@ export function TeamGrid({ members }) {
           </Card>
         );
         return (
-          <li key={m.id} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)]">
+          <li key={m.id} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] xl:w-[calc(20%-1.2rem)]">
             {m.slug
               ? <Link to={lp(`/trainers/${m.slug}`)} className="group block h-full">{inner}</Link>
               : inner}

@@ -146,13 +146,12 @@ const PROGRAMMES = [
 ];
 
 const paise = (/** @type {number} */ rupees) => rupees * 100;
-const list = (/** @type {string[]} */ items) => items.map((x) => `- ${x}`).join('\n');
 
 export async function seed(knex) {
   for (const [index, p] of PROGRAMMES.entries()) {
     const ids = [];
     for (const c of p.courses) {
-      const description = `## About this course\n\n${c.summary}\n\n## What you will learn\n\n${list(c.outcomes)}\n\n## Projects\n\n${list(c.projects)}`;
+      const description = `## About this course\n\n${c.summary}`;
       await knex('courses')
         .insert({
           slug: c.slug, title: c.title, summary: c.summary, description_md: description, duration: c.duration, level: p.level,

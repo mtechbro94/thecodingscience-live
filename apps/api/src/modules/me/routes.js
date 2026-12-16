@@ -41,7 +41,7 @@ export function meRoutes({ db }) {
 
   r.get('/me/dashboard', student, handle(async (_req, res) => {
     const userId = res.locals.user.id;
-    const [courses, orders, unread, announcements, sessions] = await Promise.all([
+    const [courses, orders, unread, announcements, sessions, certificates] = await Promise.all([
       enrolledCourses(userId),
       db('orders as o').where('o.user_id', userId).orderBy('o.created_at', 'desc').limit(5)
         .select('o.id', 'o.item_type', 'o.total_paise', 'o.status', 'o.created_at', db.raw(ITEM_TITLE)),
@@ -52,6 +52,13 @@ export function meRoutes({ db }) {
         .orderBy('a.created_at', 'desc').limit(5)
         .select('a.id', 'a.title', 'a.body', 'a.created_at', 'c.id as course_id', 'c.title as course_title'),
       classes.studentSessions(userId, { days: 14, limit: 5 }),
+      db('certificates as k')
+        .leftJoin('courses as c', 'c.id', 'k.course_id')
+        .leftJoin('career_tracks as tr', 'tr.id', 'k.track_id')
+        .where('k.user_id', userId)
+        .whereNull('k.revoked_at')
+        .orderBy('k.issued_at', 'desc')
+        .select('k.code', 'k.kind', db.raw('coalesce(k.title, c.title, tr.name) as title'), 'k.issued_at'),
     ]);
     return {
       data: {
@@ -64,6 +71,7 @@ export function meRoutes({ db }) {
         unreadNotifications: Number(unread?.n ?? 0),
         announcements,
         sessions,
+        certificates,
       },
     };
   }));

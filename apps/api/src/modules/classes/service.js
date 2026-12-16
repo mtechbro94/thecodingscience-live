@@ -38,6 +38,21 @@ export function classesService(db) {
     return `TCS-${part()}-${part()}`;
   }
 
+  /** Prefixed certificate code matching the 5 templates (CC, IN, PC, AP, PA). @param {string} kind */
+  function newTypedCode(kind) {
+    const prefixMap = /** @type {Record<string, string>} */ ({
+      course: 'CC',
+      internship: 'IN',
+      program: 'PC',
+      appreciation: 'AP',
+      participation: 'PA',
+    });
+    const prefix = prefixMap[kind] ?? 'CC';
+    const year = new Date().getUTCFullYear();
+    const num = String(randomInt(1000, 9999));
+    return `TCS-${prefix}-${year}-${num}`;
+  }
+
   return {
     withSeats,
     forStudent,
@@ -117,10 +132,77 @@ export function classesService(db) {
       return { certificate: row, created: true };
     },
 
-    /** Public verification. @param {string} code */
-    certificateByCode: (code) => db('certificates as k').join('courses as c', 'c.id', 'k.course_id').leftJoin('users as t', 't.id', 'c.trainer_id')
+    /**
+     * Issue any of the 5 certificate templates from the admin panel (course, internship, program,
+     * appreciation, or participation), optionally unlinked from a user account or course enrollment.
+     * @param {{ kind: string, name: string, title: string, userId?: number | null, courseId?: number | null, trackId?: number | null, trackLabel?: string | null, domain?: string | null, period?: string | null, venue?: string | null, issuedAt?: Date | string | null, code?: string }} p
+     * @param {number | null} issuedBy
+     */
+    async issueCustomCertificate(p, issuedBy = null) {
+      if (p.code) {
+        const dup = await db('certificates').where({ code: p.code }).first('id');
+        if (dup) throw new AppError('conflict', 'A certificate with that ID already exists', { code: ['Already in use'] });
+      }
+      const payload = {
+        kind: p.kind,
+        name: p.name,
+        title: p.title,
+        user_id: p.userId ?? null,
+        course_id: p.courseId ?? null,
+        track_id: p.trackId ?? null,
+        track_label: p.trackLabel ?? null,
+        domain: p.domain ?? null,
+        period: p.period ?? null,
+        venue: p.venue ?? null,
+        issued_by: issuedBy,
+        ...(p.issuedAt ? { issued_at: p.issuedAt } : {}),
+      };
+      let row;
+      if (p.code) {
+        [row] = await db('certificates').insert({ ...payload, code: p.code }).returning('*');
+      } else {
+        for (let i = 0; i < 8 && !row; i++) {
+          [row] = await db('certificates').insert({ ...payload, code: newTypedCode(p.kind) }).onConflict('code').ignore().returning('*');
+        }
+      }
+      if (!row) throw new AppError('conflict', 'Could not allocate a unique certificate ID');
+      if (row.user_id) {
+        await notify(db, [row.user_id], 'certificate.issued', { courseId: row.course_id, courseTitle: row.title, code: row.code });
+      }
+      return row;
+    },
+
+    /** Public verification across all 5 certificate kinds. @param {string} code */
+    certificateByCode: (code) => db('certificates as k')
+      .leftJoin('courses as c', 'c.id', 'k.course_id')
+      .leftJoin('career_tracks as tr', 'tr.id', 'k.track_id')
+      .leftJoin('users as t', 't.id', 'c.trainer_id')
       .where('k.code', code.toUpperCase())
-      .first('k.code', 'k.name', 'k.issued_at', 'k.revoked_at', 'c.title as course_title', 'c.slug as course_slug', 'c.duration', 't.name as trainer_name'),
+      .first(
+        'k.code',
+        'k.kind',
+        'k.name',
+        'k.issued_at',
+        'k.revoked_at',
+        db.raw('coalesce(k.title, c.title, tr.name) as course_title'),
+        'c.slug as course_slug',
+        'tr.slug as track_slug',
+        db.raw(`coalesce(
+          k.track_label,
+          tr.name,
+          (select ct.name || ' · ' || initcap(c.level::text)
+           from career_track_courses ctc
+           join career_tracks ct on ct.id = ctc.track_id
+           where ctc.course_id = c.id
+           order by ct.sort_order, ct.id
+           limit 1),
+          initcap(c.level::text)
+        ) as track_label`),
+        'k.domain',
+        db.raw('coalesce(k.period, c.duration, tr.duration) as duration'),
+        'k.venue',
+        't.name as trainer_name',
+      ),
 
     /**
      * Email + in-app reminder for classes starting within the next hour; each session is reminded once.

@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import {
-  adminUserCreateSchema, adminUserUpdateSchema, applicationPatchSchema, contentPutSchema, enrollmentGrantSchema,
+  adminCertificateSchema, adminUserCreateSchema, adminUserUpdateSchema, applicationPatchSchema, contentPutSchema, enrollmentGrantSchema,
   enrollmentPatchSchema, idParam, listQuery, messagePatchSchema, paymentDecisionSchema, reviewPatchSchema,
   settingsPutSchema, unclaimedPaymentSchema, translationParams, translationPutSchema, TRANSLATABLE,
-  APPLICATION_STATUSES, ENROLLMENT_STATUSES, LOCALES, MESSAGE_STATUSES, ORDER_STATUSES, PAYMENT_METHODS,
+  APPLICATION_STATUSES, CERTIFICATE_KINDS, ENROLLMENT_STATUSES, LOCALES, MESSAGE_STATUSES, ORDER_STATUSES, PAYMENT_METHODS,
   PAYMENT_STATUSES, REVIEW_STATUSES, ROLES, USER_STATUSES,
 } from '@tcs/shared';
 import { validate } from '../../middleware/validate.js';
@@ -17,6 +17,7 @@ import { hashPassword } from '../../lib/passwords.js';
 import { destroyUserSessions } from '../../lib/session.js';
 import { notify, publish } from '../../lib/events.js';
 import { checkoutService } from '../checkout/service.js';
+import { classesService } from '../classes/service.js';
 import { adminCatalogRoutes } from './catalog.js';
 import { env } from '../../config/env.js';
 import { enrollmentGrantedEmail, paymentRejectedEmail } from '../../emails/index.js';
@@ -447,6 +448,53 @@ export function adminRoutes(deps) {
     if (f.actorId) base.where('a.actor_id', f.actorId);
     if (f.q) base.whereILike('a.action', `%${f.q}%`);
     return paginate(base, f, (q) => q.select('a.id', 'a.action', 'a.entity', 'a.entity_id', 'a.diff', 'a.at', 'u.name as actor_name', 'u.email as actor_email').orderBy('a.at', 'desc'));
+  }));
+
+  // ---------- Certificates (all 5 template types) ----------
+  const classes = classesService(db);
+  r.get('/admin/certificates', validate('query', listQuery.extend({
+    kind: z.enum(CERTIFICATE_KINDS).optional(),
+  })), handle(async (_req, res) => {
+    const f = res.locals.query;
+    const base = db('certificates as k')
+      .leftJoin('courses as c', 'c.id', 'k.course_id')
+      .leftJoin('career_tracks as tr', 'tr.id', 'k.track_id')
+      .leftJoin('users as u', 'u.id', 'k.user_id');
+    if (f.kind) base.where('k.kind', f.kind);
+    if (f.q) {
+      base.where((w) => w
+        .whereILike('k.code', `%${f.q}%`)
+        .orWhereILike('k.name', `%${f.q}%`)
+        .orWhereILike('k.title', `%${f.q}%`)
+        .orWhereILike('c.title', `%${f.q}%`));
+    }
+    return paginate(base, f, (q) => q.select(
+      'k.id', 'k.code', 'k.kind', 'k.name',
+      db.raw('coalesce(k.title, c.title, tr.name) as title'),
+      'k.track_label', 'k.domain', db.raw('coalesce(k.period, c.duration, tr.duration) as period'),
+      'k.venue', 'k.issued_at', 'k.revoked_at', 'u.email as user_email',
+    ).orderBy('k.issued_at', 'desc'));
+  }));
+
+  r.post('/admin/certificates', validate('body', adminCertificateSchema), handle(async (_req, res) => {
+    const cert = await classes.issueCustomCertificate(res.locals.body, res.locals.user.id);
+    await log(res, 'certificate.issue', 'certificates', cert.id, { kind: cert.kind, code: cert.code, name: cert.name });
+    res.status(201);
+    return { data: cert };
+  }));
+
+  r.post('/admin/certificates/:id/revoke', validate('params', idParam), handle(async (_req, res) => {
+    const [row] = await db('certificates').where({ id: res.locals.params.id }).update({ revoked_at: db.fn.now() }).returning('*');
+    if (!row) throw notFound('Certificate');
+    await log(res, 'certificate.revoke', 'certificates', row.id, { code: row.code });
+    return { data: row };
+  }));
+
+  r.post('/admin/certificates/:id/reissue', validate('params', idParam), handle(async (_req, res) => {
+    const [row] = await db('certificates').where({ id: res.locals.params.id }).update({ revoked_at: null, issued_at: db.fn.now(), issued_by: res.locals.user.id }).returning('*');
+    if (!row) throw notFound('Certificate');
+    await log(res, 'certificate.reissue', 'certificates', row.id, { code: row.code });
+    return { data: row };
   }));
 
   r.use(adminCatalogRoutes({ db }));

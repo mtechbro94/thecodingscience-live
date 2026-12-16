@@ -78,6 +78,7 @@ export default [
     ...['users', 'courses', 'tracks', 'combos', 'blog', 'coupons', 'internships', 'positions', 'stories', 'team']
       .map((r) => route(r, 'routes/admin/resource.jsx', { id: `admin-${r}` })),
     route('leads/:id?', 'routes/admin/leads.jsx'),
+    route('certificates', 'routes/admin/certificates.jsx'),
     route('inbox', 'routes/admin/inbox.jsx'),
     route('content', 'routes/admin/content.jsx'),
     route('settings', 'routes/admin/settings.jsx'),

@@ -18,8 +18,11 @@ export function useRevealOnScroll() {
     }
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) { show(e.target); io.unobserve(e.target); }
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    const scan = (/** @type {ParentNode} */ root) => root.querySelectorAll('.reveal:not(.is-in), .stagger:not(.is-in)').forEach((el) => io.observe(el));
+    }, { rootMargin: '0px 0px 40px 0px', threshold: 0.01 });
+    const scan = (/** @type {ParentNode} */ root) => root.querySelectorAll('.reveal:not(.is-in), .stagger:not(.is-in)').forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight + 40) show(el);
+      else io.observe(el);
+    });
     scan(document);
     const mo = new MutationObserver((records) => {
       for (const r of records) r.addedNodes.forEach((n) => { if (n instanceof Element) { if (n.matches('.reveal, .stagger')) io.observe(n); scan(n); } });
@@ -41,11 +44,8 @@ export function useCountUp(target, duration = 1600) {
   useEffect(() => {
     const el = ref.current;
     if (!el || reducedMotion() || !('IntersectionObserver' in window)) return;
-    setValue(0);
     let raf = 0;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
+    const animate = () => {
       const start = performance.now();
       const tick = (/** @type {number} */ now) => {
         const p = Math.min(1, (now - start) / duration);
@@ -53,7 +53,12 @@ export function useCountUp(target, duration = 1600) {
         if (p < 1) raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
-    }, { threshold: 0.4 });
+    };
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      animate();
+    }, { threshold: 0.1 });
     io.observe(el);
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [target, duration]);

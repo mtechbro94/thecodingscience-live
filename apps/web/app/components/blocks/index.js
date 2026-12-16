@@ -7,3 +7,4 @@ export { Prose } from './Prose.jsx';
 export { Photo } from './Photo.jsx';
 export { TeamGrid } from './TeamGrid.jsx';
 export { AiCore, Particles } from './AiCore.jsx';
+export { CERTIFICATE_TEMPLATE_META, CertificateTemplate } from './CertificateTemplate.jsx';

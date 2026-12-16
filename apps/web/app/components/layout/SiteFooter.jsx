@@ -98,7 +98,7 @@ export function SiteFooter({ socials } = {}) {
         coding science
       </p>
       <div className="border-t border-slate-900/10 dark:border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 pb-20 pt-6 text-xs text-slate-500 sm:flex-row sm:px-6 lg:pb-6 lg:pr-20">
           <p>{t('footer.rights', { year: new Date().getFullYear() })}</p>
           <p>Jammu &amp; Kashmir, India</p>
         </div>

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  APPLICATION_STATUSES, BLOG_STATUSES, COUPON_TYPES, COURSE_LEVELS, ENROLLMENT_STATUSES, INTERNSHIP_CATEGORIES,
+  APPLICATION_STATUSES, BLOG_STATUSES, CERTIFICATE_KINDS, COUPON_TYPES, COURSE_LEVELS, ENROLLMENT_STATUSES, INTERNSHIP_CATEGORIES,
   COURSE_MODES, LEAD_SOURCES, LEAD_STAGES, LOCALES, MESSAGE_STATUSES, PUBLISH_STATUSES, REVIEW_STATUSES,
 } from './enums.js';
 import { ROLES, USER_STATUSES } from './roles.js';
@@ -295,3 +295,19 @@ export const leadPatchSchema = z.object({
 });
 
 export const leadNoteSchema = z.object({ body: text(2000).min(1, 'Write a note') });
+
+// ---- Certificates (5 template types) ----
+export const adminCertificateSchema = z.object({
+  kind: z.enum(CERTIFICATE_KINDS).default('course'),
+  name: text(120).min(2, 'Enter recipient name'),
+  title: text(200).min(2, 'Enter a course, program, role, or event title'),
+  userId: id.nullable().optional(),
+  courseId: id.nullable().optional(),
+  trackId: id.nullable().optional(),
+  trackLabel: optText(120),
+  domain: optText(160),
+  period: optText(160),
+  venue: optText(160),
+  issuedAt: optWhen,
+  code: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{6,32}$/, 'Use 6–32 letters, numbers, or -').optional().or(z.literal('')).transform((v) => v || undefined),
+});
