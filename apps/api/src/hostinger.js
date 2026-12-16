@@ -6,6 +6,7 @@
  *
  * Build first (`pnpm build:hostinger`), then run `node apps/api/src/hostinger.js`.
  */
+import './hostingerEnv.js';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -28,11 +29,22 @@ if (process.env.MIGRATE_ON_START !== 'false') {
   const [batch, files] = await db.migrate.latest();
   logger.info(files.length ? `Migrated batch ${batch}: ${files.join(', ')}` : 'Database schema is up to date');
 }
-if (process.env.SEED_CONTENT_ON_START === 'true') logger.info(`Seeded content: ${(await seedContent(db)).join(', ')}`);
-// First admin, from ADMIN_EMAIL + ADMIN_PASSWORD (remove them once it exists). Never changes an existing account.
-if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
-  const result = await ensureAdmin(db, adminFromEnv());
-  logger.info(result === 'created' ? `Created admin ${process.env.ADMIN_EMAIL}` : 'Admin account already exists; left unchanged');
+// Programmes, courses, team and site defaults: always when asked, and on its own while the database has none.
+if (process.env.SEED_CONTENT_ON_START === 'true' || !(await db('career_tracks').first('id'))) {
+  logger.info(`Seeded content: ${(await seedContent(db)).join(', ')}`);
+}
+// First admin, from ADMIN_EMAIL + ADMIN_PASSWORD (or the dev seed's SEED_ADMIN_* names). Never changes an
+// existing account, and a rejected value is logged rather than stopping the site from starting.
+const admin = adminFromEnv();
+admin.email ??= process.env.SEED_ADMIN_EMAIL;
+admin.password ??= process.env.SEED_ADMIN_PASSWORD;
+if (admin.email && admin.password) {
+  try {
+    const result = await ensureAdmin(db, admin);
+    logger.info(result === 'created' ? `Created admin ${admin.email}` : 'Admin account already exists; left unchanged');
+  } catch (e) {
+    logger.warn(`Admin not created: ${e instanceof Error ? e.message : e}`);
+  }
 }
 
 // The API's config already read the public API_ORIGIN; SSR loaders read it again at import time, so
