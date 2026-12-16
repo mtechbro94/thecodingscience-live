@@ -47,6 +47,49 @@ To enable automatic SSH deployment to your VPS on every push to `main`:
    - **Secrets**: `DEPLOY_HOST` (server IP/host), `DEPLOY_USER` (SSH user), `DEPLOY_SSH_KEY` (private SSH key).
    - **Variables**: `DEPLOY_ENABLED` = `true`, `SITE_DOMAIN` = `thecodingscience.com` (and optionally `DEPLOY_PATH` = `/opt/thecodingscience`).
 
+## Option D: Hostinger Business (one Node.js web app, external Postgres)
+
+Business plans run Node.js apps but have no PostgreSQL, no Docker and no reverse proxy, so
+`apps/api/src/hostinger.js` runs everything in one process: API, server-rendered pages, static files and the
+mail queue. It routes paths the way `deploy/Caddyfile` does and runs migrations on every start.
+
+1. **Postgres:** create a database at an external provider (Neon or Supabase both work) and copy its
+   **direct** (non-pooled) connection string with `sslmode=require`. pg-boss and the session store need a
+   direct connection, not a transaction pooler.
+2. **hPanel → Websites → Node.js app → Import Git repository**, then:
+   - Repository: this repo, branch `main`. Root directory: the repository root.
+   - Node.js version: 22. Package manager: pnpm (detected from `pnpm-lock.yaml`).
+   - Build command: the `build:hostinger` script. Entry file: `apps/api/src/hostinger.js`.
+     Leave the output directory empty if the form allows it.
+3. **Environment variables:** everything in `deploy/.env.production.example` except `SITE_DOMAIN` and
+   `POSTGRES_PASSWORD`, plus:
+   - `DATABASE_URL`: the connection string from step 1.
+   - `STORAGE_DRIVER=r2` and the `R2_*` values. Files written to the app folder can be lost on redeploy.
+   - `SEED_CONTENT_ON_START=true` for the first deploy only (loads the programmes, team and site defaults),
+     then remove it.
+   - `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characters, optionally `ADMIN_NAME`) for the first deploy only:
+     the server creates that admin account on start, then you remove both variables.
+4. Deploy, open `https://<domain>/healthz` (expect `"status":"ok"`), then follow "Before cutover" below.
+
+Limits of this setup: Business plans don't accept inbound WebSockets, so Socket.IO falls back to HTTP
+long-polling; requests are cut off after 120 seconds; and the mail queue only runs while Hostinger keeps the
+app process alive. A VPS with Option A has none of these limits.
+
+## Creating the first admin
+
+```bash
+export ADMIN_EMAIL=you@example.com
+read -rs ADMIN_PASSWORD && export ADMIN_PASSWORD   # typed, not echoed or saved in history
+pnpm db:create-admin
+# or, on the Docker server:
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.production run --rm -e ADMIN_EMAIL -e ADMIN_PASSWORD api node apps/api/src/db/cli.js create-admin
+```
+
+This creates an admin from `ADMIN_EMAIL`, `ADMIN_PASSWORD` (12 to 72 characters) and optional `ADMIN_NAME`. The
+credentials come from the environment, not the command line, so the password stays out of shell history. It
+never changes an existing account: an admin with that email is left as is, and a student or trainer with that
+email is refused rather than promoted. On Hostinger (Option D) set the same variables for one deploy instead.
+
 ## Loading the AI programmes, team and site defaults
 
 After the first migration, run `node apps/api/src/db/cli.js seed-content` (in compose:
