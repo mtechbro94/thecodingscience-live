@@ -7,9 +7,7 @@
  * Build first (`pnpm build:hostinger`), then run `node apps/api/src/hostinger.js`.
  */
 import './hostingerEnv.js';
-import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import express from 'express';
@@ -18,6 +16,7 @@ import { db } from './db/knex.js';
 import { adminFromEnv, ensureAdmin } from './db/createAdmin.js';
 import { seedContent } from './db/seedContent.js';
 import { logger } from './lib/logger.js';
+import { SSR_ORIGIN, startSsrSocket } from './ssrSocket.js';
 import { startServer } from './runtime.js';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -49,24 +48,12 @@ if (admin.email && admin.password) {
   }
 }
 
-// SSR loaders call the API over HTTP. Under Hostinger, LiteSpeed's lsnode.js replaces
-// http.Server.prototype.listen: the public server is bound to LiteSpeed's socket and any second listen()
-// is ignored, so there is no TCP port to call. Loaders get their own API listener on a random loopback
-// port instead, bound through net.Server's listen, which lsnode leaves alone. It is never exposed publicly.
+// SSR loaders call the API over a Unix socket in this process (see ssrSocket.js for why). The API's
+// config already read the public API_ORIGIN; the web build reads API_ORIGIN again at import time.
 /** @type {import('node:http').RequestListener | undefined} */
 let apiListener;
-const internal = createServer((req, res) => {
-  if (apiListener) return apiListener(req, res);
-  res.statusCode = 503;
-  res.end();
-});
-await new Promise((resolve, reject) => {
-  internal.once('error', reject);
-  net.Server.prototype.listen.call(internal, 0, '127.0.0.1', resolve);
-});
-// The API's config already read the public API_ORIGIN; SSR loaders read it again at import time.
-// lsnode also replaces http.Server.prototype.address, so read the real one from net.Server.
-process.env.API_ORIGIN = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (net.Server.prototype.address.call(internal)).port}`;
+await startSsrSocket(() => apiListener);
+process.env.API_ORIGIN = SSR_ORIGIN;
 const webRequire = createRequire(path.join(webRoot, 'package.json'));
 const { createRequestListener } = await import(pathToFileURL(webRequire.resolve('@react-router/node')).href);
 const build = await import(pathToFileURL(path.join(webRoot, 'build/server/index.js')).href);
