@@ -32,7 +32,7 @@ export function catalogRepo(db) {
         .where({ 'c.slug': slug, 'c.status': 'published' })
         .first(),
     /** @param {number} legacyId */
-    courseSlugByLegacyId: (legacyId) => db('courses').where({ legacy_id: legacyId }).first('slug'),
+    courseSlugByLegacyId: (legacyId) => db('courses').where({ legacy_id: legacyId, status: 'published' }).first('slug'),
     /** @param {number} courseId */
     modules: (courseId) => db('course_modules').where({ course_id: courseId }).orderBy('position').select('id', 'title', 'lessons'),
     /** @param {number} userId */

@@ -14,7 +14,7 @@ const FIFTEEN_MIN = 15 * 60_000;
 const HOUR = 60 * 60_000;
 
 /** @param {import('express').Request} req */
-const ipEmail = (req) => `${req.ip}|${String(req.body?.email ?? '').toLowerCase()}`;
+const ipEmail = (req) => `${req.ip}|${String(req.body?.email ?? '').trim().toLowerCase()}`;
 
 /**
  * Auth endpoints (architecture §6 "Auth", §8).
@@ -45,7 +45,7 @@ export function authRoutes({ db, mailer, google }) {
   });
 
   // ---- Admin: email + password ----
-  r.post('/admin/login', loginLimit, validate('body', passwordLoginSchema), async (req, res, next) => {
+  r.post('/admin/login', validate('body', passwordLoginSchema), loginLimit, async (req, res, next) => {
     try {
       const user = await svc.adminLogin(res.locals.body.email, res.locals.body.password, req.ip);
       await startSession(req, { userId: user.id, role: 'admin' }, { maxAgeMs: ADMIN_IDLE_MS });
@@ -58,9 +58,8 @@ export function authRoutes({ db, mailer, google }) {
   // ---- Trainer: email + password → emailed OTP ----
   r.post(
     '/trainer/login',
-    loginLimit,
-    limiter(db, 'otp-send', { windowMs: HOUR, limit: 3, keyFn: (req) => String(req.body?.email ?? '').toLowerCase() }),
     validate('body', passwordLoginSchema),
+    loginLimit,
     async (req, res, next) => {
       try {
         const user = await svc.trainerPasswordStep(res.locals.body.email, res.locals.body.password);
@@ -73,7 +72,13 @@ export function authRoutes({ db, mailer, google }) {
     },
   );
 
-  r.post('/trainer/verify-otp', validate('body', otpVerifySchema), async (req, res, next) => {
+  const otpVerifyLimit = limiter(db, 'otp-verify', {
+    windowMs: FIFTEEN_MIN,
+    limit: 10,
+    keyFn: (req) => `${req.ip}|${req.session?.pendingOtpUserId ?? ''}`,
+  });
+
+  r.post('/trainer/verify-otp', otpVerifyLimit, validate('body', otpVerifySchema), async (req, res, next) => {
     try {
       const pending = req.session.pendingOtpUserId;
       if (!pending) throw new AppError('unauthenticated', 'Please sign in with your email and password first.');

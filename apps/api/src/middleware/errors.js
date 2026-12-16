@@ -54,12 +54,19 @@ export function errorHandler(err, req, res, _next) {
   } else if (err instanceof ZodError) {
     status = 422;
     body = { error: { code: 'validation_failed', message: 'Some fields are invalid', fields: zodFields(err) } };
-  } else if (err?.code === '23505' || err?.code === '23503') {
-    // Postgres unique / foreign-key violations that a service didn't pre-check.
+  } else if (err?.code === '23505') {
+    // Postgres unique violations that a service didn't pre-check.
     status = 409;
     const column = /\((\w+)\)=/.exec(err.detail ?? '')?.[1];
-    const message = err.code === '23505' ? `That ${column ?? 'value'} is already taken` : 'This record is still in use elsewhere';
-    body = { error: { code: 'conflict', message, ...(column && err.code === '23505' ? { fields: { [snakeToCamel(column)]: [message] } } : {}) } };
+    const message = `That ${column ?? 'value'} is already taken`;
+    body = { error: { code: 'conflict', message, ...(column ? { fields: { [snakeToCamel(column)]: [message] } } : {}) } };
+  } else if (err?.code === '23503') {
+    // Postgres foreign-key violations: differentiate missing target (422) from active references (409).
+    const missingRef = /is not present in table/i.test(err.detail ?? '');
+    status = missingRef ? 422 : 409;
+    const code = missingRef ? 'validation_failed' : 'conflict';
+    const message = missingRef ? 'Referenced record does not exist' : 'This record is still in use elsewhere';
+    body = { error: { code, message } };
   } else if (err?.type === 'entity.parse.failed') {
     status = 400;
     body = { error: { code: 'bad_request', message: 'Malformed JSON body' } };

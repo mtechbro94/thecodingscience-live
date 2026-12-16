@@ -296,6 +296,11 @@ export const leadPatchSchema = z.object({
 
 export const leadNoteSchema = z.object({ body: text(2000).min(1, 'Write a note') });
 
+const optDate = z.union([
+  z.iso.datetime({ offset: true }),
+  z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD'),
+]).nullable().optional().or(z.literal('')).transform((v) => v || null);
+
 // ---- Certificates (5 template types) ----
 export const adminCertificateSchema = z.object({
   kind: z.enum(CERTIFICATE_KINDS).default('course'),
@@ -308,6 +313,6 @@ export const adminCertificateSchema = z.object({
   domain: optText(160),
   period: optText(160),
   venue: optText(160),
-  issuedAt: optWhen,
+  issuedAt: optDate,
   code: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{6,32}$/, 'Use 6–32 letters, numbers, or -').optional().or(z.literal('')).transform((v) => v || undefined),
 });

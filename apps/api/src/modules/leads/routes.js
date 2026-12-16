@@ -46,9 +46,12 @@ export function leadRoutes({ db }) {
   }));
 
   r.post('/admin/leads/:id/notes', validate('params', idParam), validate('body', leadNoteSchema), handle(async (_req, res) => {
-    await svc.addNote(res.locals.user.id, res.locals.params.id, res.locals.body.body);
+    const id = res.locals.params.id;
+    await svc.addNote(res.locals.user.id, id, res.locals.body.body);
+    await audit(db, { actorId: res.locals.user.id, action: 'leads.note', entity: 'leads', entityId: id });
+    svc.announce('lead.updated', id);
     res.status(201);
-    return { data: await svc.get(res.locals.params.id) };
+    return { data: await svc.get(id) };
   }));
 
   return r;

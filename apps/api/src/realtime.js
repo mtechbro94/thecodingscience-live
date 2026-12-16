@@ -25,17 +25,22 @@ export function attachRealtime(io, { db, pool }) {
   });
 
   io.on('connection', async (socket) => {
-    const user = socket.data.user;
-    const rooms = [`user:${user.id}`, `role:${user.role}`];
-    if (user.role === 'student') {
-      const ids = await db('enrollments').where({ user_id: user.id, status: 'active' }).pluck('course_id');
-      rooms.push(...ids.map((id) => `course:${id}`));
-    } else if (user.role === 'trainer') {
-      const ids = await db('courses').where({ trainer_id: user.id }).pluck('id');
-      rooms.push(...ids.map((id) => `course:${id}`));
+    try {
+      const user = socket.data.user;
+      const rooms = [`user:${user.id}`, `role:${user.role}`];
+      if (user.role === 'student') {
+        const ids = await db('enrollments').where({ user_id: user.id, status: 'active' }).pluck('course_id');
+        rooms.push(...ids.map((id) => `course:${id}`));
+      } else if (user.role === 'trainer') {
+        const ids = await db('courses').where({ trainer_id: user.id }).pluck('id');
+        rooms.push(...ids.map((id) => `course:${id}`));
+      }
+      await socket.join(rooms);
+      socket.emit('ready', { rooms: rooms.length });
+    } catch (err) {
+      logger.error({ err }, 'realtime connection setup failed');
+      socket.disconnect(true);
     }
-    await socket.join(rooms);
-    socket.emit('ready', { rooms: rooms.length });
   });
 
   /** @param {import('./lib/events.js').DomainEvent} event */

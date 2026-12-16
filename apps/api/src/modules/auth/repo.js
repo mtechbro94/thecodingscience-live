@@ -35,9 +35,16 @@ export function authRepo(db) {
         expires_at: db.raw(`now() + (? * interval '1 minute')`, [o.ttlMin]),
       });
     },
-    /** @param {number} userId */
-    activeOtp: (userId) =>
+    /** Count OTPs issued in the last hour (only called after password verification). @param {number} userId */
+    async recentOtpCount(userId) {
+      const row = await db('otp_codes').where({ user_id: userId, purpose: 'trainer_login' })
+        .where('created_at', '>', db.raw("now() - interval '1 hour'")).count({ n: '*' }).first();
+      return Number(row?.n ?? 0);
+    },
+    /** @param {number} userId @param {{ forUpdate?: boolean }} [opts] */
+    activeOtp: (userId, opts = {}) =>
       db('otp_codes').where({ user_id: userId, purpose: 'trainer_login' }).whereNull('used_at').orderBy('id', 'desc')
+        .modify((q) => { if (opts.forUpdate) q.forUpdate(); })
         .first('id', 'code_hash', 'attempts', db.raw('expires_at < now() AS expired')),
     /** @param {number} id */
     bumpOtpAttempts: (id) => db('otp_codes').where({ id }).increment('attempts', 1).returning('attempts'),
@@ -49,10 +56,11 @@ export function authRepo(db) {
       await db('password_resets').where({ user_id: userId }).whereNull('used_at').update({ used_at: db.fn.now() });
       await db('password_resets').insert({ user_id: userId, token_hash: tokenHash, expires_at: db.raw(`now() + interval '1 hour'`) });
     },
-    /** @param {string} tokenHash */
-    validReset: (tokenHash) =>
-      db('password_resets').where({ token_hash: tokenHash }).whereNull('used_at').where('expires_at', '>', db.fn.now()).first(),
-    /** @param {number} id */
-    useReset: (id) => db('password_resets').where({ id }).update({ used_at: db.fn.now() }),
+    /** Atomically claim a reset token so concurrent calls cannot consume it twice. @param {string} tokenHash */
+    consumeReset: async (tokenHash) => {
+      const [row] = await db('password_resets').where({ token_hash: tokenHash }).whereNull('used_at').where('expires_at', '>', db.fn.now())
+        .update({ used_at: db.fn.now() }).returning('*');
+      return row ?? null;
+    },
   };
 }

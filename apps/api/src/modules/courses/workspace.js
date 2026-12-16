@@ -9,6 +9,7 @@ import { courseContent } from './content.js';
 import { assertMedia } from '../uploads/media.js';
 import { classesService } from '../classes/service.js';
 import { columnsFrom } from '../admin/crud.js';
+import { sentOnly } from '../admin/crud.js';
 
 /**
  * Recordings, resources and announcements for one course. Mounted twice: under /trainer/courses
@@ -78,6 +79,7 @@ export function courseWorkspaceRoutes({ db, prefix, canManage }) {
     const [row] = await db('course_announcements')
       .insert({ course_id: c.id, author_id: res.locals.user.id, title: res.locals.body.title, body: res.locals.body.body })
       .returning(['id', 'title', 'body', 'created_at']);
+    await audit(db, { actorId: res.locals.user.id, action: 'announcement.create', entity: 'course_announcements', entityId: row.id, diff: { courseId: c.id } });
     publish('course.announcement', [`course:${c.id}`], { courseId: c.id, announcement: row });
     await notify(db, await content.studentIds(c.id), 'course.announcement', { courseId: c.id, courseTitle: c.title, title: row.title });
     res.status(201);
@@ -88,6 +90,7 @@ export function courseWorkspaceRoutes({ db, prefix, canManage }) {
     const c = await course(res);
     const n = await db('course_announcements').where({ id: res.locals.params.rid, course_id: c.id }).del();
     if (!n) throw notFound('Announcement');
+    await audit(db, { actorId: res.locals.user.id, action: 'announcement.delete', entity: 'course_announcements', entityId: res.locals.params.rid, diff: { courseId: c.id } });
     res.status(204).end();
   }));
 
@@ -105,21 +108,26 @@ export function courseWorkspaceRoutes({ db, prefix, canManage }) {
     return { data: row };
   }));
 
-  r.patch(`${prefix}/:id/batches/:rid`, validate('params', childParam), validate('body', batchSchema.partial()), handle(async (_req, res) => {
+  r.patch(`${prefix}/:id/batches/:rid`, validate('params', childParam), validate('body', batchSchema.partial()), handle(async (req, res) => {
     const c = await course(res);
-    const [row] = await db('course_batches').where({ id: res.locals.params.rid, course_id: c.id }).update(columnsFrom(res.locals.body)).returning('*');
+    const body = sentOnly(res.locals.body, req.body);
+    const cols = columnsFrom(body);
+    const [row] = Object.keys(cols).length
+      ? await db('course_batches').where({ id: res.locals.params.rid, course_id: c.id }).update(cols).returning('*')
+      : [await db('course_batches').where({ id: res.locals.params.rid, course_id: c.id }).first()];
     if (!row) throw notFound('Batch');
-    await audit(db, { actorId: res.locals.user.id, action: 'batch.update', entity: 'course_batches', entityId: row.id, diff: res.locals.body });
+    await audit(db, { actorId: res.locals.user.id, action: 'batch.update', entity: 'course_batches', entityId: row.id, diff: body });
     return { data: row };
   }));
 
   r.delete(`${prefix}/:id/batches/:rid`, validate('params', childParam), handle(async (_req, res) => {
     const c = await course(res);
-    const enrolled = await db('enrollments').where({ batch_id: res.locals.params.rid, status: 'active' }).count({ n: '*' }).first();
+    const existing = await db('course_batches').where({ id: res.locals.params.rid, course_id: c.id }).first('id');
+    if (!existing) throw notFound('Batch');
+    const enrolled = await db('enrollments').where({ batch_id: existing.id, status: 'active' }).count({ n: '*' }).first();
     if (Number(enrolled?.n ?? 0) > 0) throw new AppError('conflict', 'Students are enrolled in this batch. Close it instead of deleting it.');
-    const n = await db('course_batches').where({ id: res.locals.params.rid, course_id: c.id }).del();
-    if (!n) throw notFound('Batch');
-    await audit(db, { actorId: res.locals.user.id, action: 'batch.delete', entity: 'course_batches', entityId: res.locals.params.rid });
+    await db('course_batches').where({ id: existing.id, course_id: c.id }).del();
+    await audit(db, { actorId: res.locals.user.id, action: 'batch.delete', entity: 'course_batches', entityId: existing.id });
     res.status(204).end();
   }));
 
@@ -132,15 +140,16 @@ export function courseWorkspaceRoutes({ db, prefix, canManage }) {
   }
 
   r.post(`${prefix}/:id/batches/:rid/sessions`, validate('params', childParam), validate('body', sessionSchema), handle(async (_req, res) => {
-    const { b } = await batch(res);
+    const { c, b } = await batch(res);
     const [row] = await db('class_sessions').insert({ batch_id: b.id, ...columnsFrom(res.locals.body) }).returning('*');
+    await audit(db, { actorId: res.locals.user.id, action: 'session.create', entity: 'class_sessions', entityId: row.id, diff: { courseId: c.id, batchId: b.id } });
     res.status(201);
     return { data: row };
   }));
 
   // Weekly series, e.g. Mon/Wed/Fri at 7 PM for 8 weeks. Times repeat in IST.
   r.post(`${prefix}/:id/batches/:rid/sessions/series`, validate('params', childParam), validate('body', sessionSeriesSchema), handle(async (_req, res) => {
-    const { b } = await batch(res);
+    const { c, b } = await batch(res);
     const { title, startsAt, durationMin, weekdays, weeks } = res.locals.body;
     const first = new Date(startsAt);
     const IST = 330 * 60_000;
@@ -152,6 +161,7 @@ export function courseWorkspaceRoutes({ db, prefix, canManage }) {
     }
     if (!rows.length) throw new AppError('validation_failed', 'No class falls on those days', { weekdays: ['No class falls on those days'] });
     const created = await db('class_sessions').insert(rows).returning(['id', 'title', 'starts_at']);
+    await audit(db, { actorId: res.locals.user.id, action: 'session.series_create', entity: 'course_batches', entityId: b.id, diff: { courseId: c.id, count: created.length } });
     res.status(201);
     return { data: created };
   }));
@@ -161,6 +171,7 @@ export function courseWorkspaceRoutes({ db, prefix, canManage }) {
     const n = await db('class_sessions').where({ id: res.locals.params.rid })
       .whereIn('batch_id', db('course_batches').where({ course_id: c.id }).select('id')).del();
     if (!n) throw notFound('Class');
+    await audit(db, { actorId: res.locals.user.id, action: 'session.delete', entity: 'class_sessions', entityId: res.locals.params.rid, diff: { courseId: c.id } });
     res.status(204).end();
   }));
 
@@ -169,7 +180,9 @@ export function courseWorkspaceRoutes({ db, prefix, canManage }) {
     const c = await course(res);
     const total = Number((await db('course_recordings').where({ course_id: c.id }).count({ n: '*' }).first())?.n ?? 0);
     const rows = await db('enrollments as e').join('users as u', 'u.id', 'e.user_id').leftJoin('course_batches as b', 'b.id', 'e.batch_id')
-      .leftJoin('certificates as k', function joinCert() { this.on('k.user_id', 'e.user_id').andOn('k.course_id', 'e.course_id'); })
+      .leftJoin('certificates as k', function joinCert() {
+        this.on('k.user_id', 'e.user_id').andOn('k.course_id', 'e.course_id').andOnVal('k.kind', '=', 'course');
+      })
       .where({ 'e.course_id': c.id, 'e.status': 'active' }).orderBy('u.name')
       .select('u.id', 'u.name', 'u.email', 'e.enrolled_at', 'e.progress', 'b.name as batch_name', 'k.code as certificate_code', 'k.revoked_at as certificate_revoked_at');
     return {
@@ -190,7 +203,7 @@ export function courseWorkspaceRoutes({ db, prefix, canManage }) {
 
   r.delete(`${prefix}/:id/certificates/:rid`, validate('params', childParam), handle(async (_req, res) => {
     const c = await course(res);
-    const [row] = await db('certificates').where({ user_id: res.locals.params.rid, course_id: c.id }).update({ revoked_at: db.fn.now() }).returning(['id']);
+    const [row] = await db('certificates').where({ user_id: res.locals.params.rid, course_id: c.id, kind: 'course' }).update({ revoked_at: db.fn.now() }).returning(['id']);
     if (!row) throw notFound('Certificate');
     await audit(db, { actorId: res.locals.user.id, action: 'certificate.revoke', entity: 'certificates', entityId: row.id });
     res.status(204).end();

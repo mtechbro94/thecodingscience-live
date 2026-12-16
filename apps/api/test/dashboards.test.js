@@ -115,6 +115,7 @@ describe('trainer', () => {
     expect(draft.body.data).toMatchObject({ slug: 'my-first-post', status: 'draft' });
     const sent = await t.patch(`/trainer/blogs/${draft.body.data.id}`, { submit: true, status: 'published' });
     expect(sent.body.data.status).toBe('review');
+    expect(sent.body.data.content_md).toBe('# Hi');
     await db('blogs').update({ status: 'published' });
     expect((await t.patch(`/trainer/blogs/${draft.body.data.id}`, { title: 'Changed' })).status).toBe(409);
     // Same title → unique slug.
@@ -151,5 +152,34 @@ describe('trainer', () => {
       expertise: ['Python', 'Machine Learning', 'SQL'],
     });
     expect(pub.courses.map((/** @type {any} */ c) => c.slug)).toEqual(['python']);
+  });
+
+  it('preserves batch mode/status on partial updates and supports multi-kind certificates', async () => {
+    const a = await signIn('admin', 'admin@x.com');
+    const s = await signIn('student', 'stu@gmail.com');
+
+    const batch = await a.post(`/admin/courses/${ids.py}/batches`, {
+      name: 'Morning Batch', startsAt: '2026-12-20T10:00:00Z', mode: 'offline', status: 'closed',
+    }).expect(201);
+    const patched = await a.patch(`/admin/courses/${ids.py}/batches/${batch.body.data.id}`, {
+      name: 'Morning Batch Renamed',
+    }).expect(200);
+    expect(patched.body.data).toMatchObject({ name: 'Morning Batch Renamed', mode: 'offline', status: 'closed' });
+
+    const c1 = await a.post('/admin/certificates', {
+      userId: s.userId, courseId: ids.py, kind: 'course', name: 'Stu', title: 'Python', issuedAt: '2026-12-16',
+    }).expect(201);
+    expect(c1.body.data.code).toMatch(/^TCS-CC-\d{4}-[A-Z2-9]{6}$/);
+
+    // Issuing a non-course certificate for the same (userId, courseId) succeeds, while a duplicate course cert conflicts.
+    const c2 = await a.post('/admin/certificates', {
+      userId: s.userId, courseId: ids.py, kind: 'program', name: 'Stu', title: 'Python Program', issuedAt: '2026-12-16',
+    }).expect(201);
+    expect(c2.body.data.code).toMatch(/^TCS-PC-\d{4}-[A-Z2-9]{6}$/);
+
+    const dup = await a.post('/admin/certificates', {
+      userId: s.userId, courseId: ids.py, kind: 'course', name: 'Stu', title: 'Python Duplicate',
+    });
+    expect(dup.status).toBe(409);
   });
 });

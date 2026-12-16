@@ -86,6 +86,21 @@ export function checkoutService({ db, razorpay, mailer }) {
       if (order.status === 'paid') return null;
       if (order.status !== 'pending') throw new AppError('conflict', `Order is ${order.status}`);
 
+      if (order.batch_id) {
+        await classesService(trx).assertJoinable(trx, order.batch_id, order.item_id, order.user_id);
+      }
+
+      if (order.coupon_id) {
+        const coupon = await trx('coupons').where({ id: order.coupon_id }).forUpdate().first();
+        if (!coupon || !coupon.is_active) throw new AppError('conflict', 'This coupon is no longer active');
+        const [{ used }] = await trx('coupon_redemptions').where({ coupon_id: coupon.id }).count({ used: '*' });
+        if (coupon.max_uses && Number(used) >= coupon.max_uses) throw new AppError('conflict', 'This coupon has reached its usage limit');
+        if (await trx('coupon_redemptions').where({ coupon_id: coupon.id, user_id: order.user_id }).first()) {
+          throw new AppError('conflict', 'You have already used this coupon');
+        }
+        await trx('coupon_redemptions').insert({ coupon_id: coupon.id, user_id: order.user_id, order_id: orderId }).onConflict('order_id').ignore();
+      }
+
       const payment = p.paymentId
         ? await trx('payments').where({ id: p.paymentId, order_id: orderId }).first()
         : await trx('payments').where({ order_id: orderId }).orderBy('id', 'desc').first();
@@ -103,6 +118,13 @@ export function checkoutService({ db, razorpay, mailer }) {
 
       const item = await resolveItemById(trx, order.item_type, order.item_id);
       for (const courseId of item.courseIds) {
+        const existingEnrollment = await trx('enrollments').where({ user_id: order.user_id, course_id: courseId }).first('id', 'status', 'batch_id');
+        if (existingEnrollment?.status === 'active') {
+          if (order.batch_id && !existingEnrollment.batch_id) {
+            await trx('enrollments').where({ id: existingEnrollment.id }).update({ batch_id: order.batch_id });
+          }
+          continue;
+        }
         await trx('enrollments')
           .insert({ user_id: order.user_id, course_id: courseId, order_id: orderId, status: 'active', source: 'purchase', batch_id: order.batch_id ?? null })
           .onConflict(['user_id', 'course_id']).merge({ status: 'active', order_id: orderId, ...(order.batch_id ? { batch_id: order.batch_id } : {}) });
@@ -110,9 +132,6 @@ export function checkoutService({ db, razorpay, mailer }) {
       // A demo lead with the buyer's email closes as enrolled, in the same transaction.
       const buyer = await trx('users').where({ id: order.user_id }).first('email');
       if (buyer?.email) await leadsService(db).markEnrolled(trx, { userId: order.user_id, email: buyer.email, courseIds: item.courseIds });
-      if (order.coupon_id) {
-        await trx('coupon_redemptions').insert({ coupon_id: order.coupon_id, user_id: order.user_id, order_id: orderId }).onConflict('order_id').ignore();
-      }
       await audit(trx, { actorId: p.verifiedBy ?? null, action: 'order.paid', entity: 'orders', entityId: orderId, diff: { method: payment?.method, status: p.status } });
       return { order, item };
     });
@@ -152,38 +171,49 @@ export function checkoutService({ db, razorpay, mailer }) {
     /** @param {{ id: number, email: string, name: string }} user @param {{ itemType: ItemType, slug: string, couponCode?: string, method: 'razorpay' | 'upi', batchId?: number }} input */
     async createOrder(user, input) {
       const q = await quote(user.id, input);
-      // Courses with open batches need one picked, so the student lands in a class with a start date.
-      let batchId = null;
-      if (q.item.type === 'course') {
-        const open = await classesService(db).openBatches(q.item.id);
-        if (input.batchId) batchId = (await classesService(db).assertJoinable(db, input.batchId, q.item.id)).id;
-        else if (open.some((b) => b.seats_left !== 0)) throw new AppError('validation_failed', 'Pick a batch', { batchId: ['Pick a batch'] });
-      }
       if (input.method === 'razorpay' && !razorpay.configured() && q.total > 0) {
         throw new AppError('bad_request', 'Card/UPI checkout via Razorpay is not available yet. Please use direct UPI.');
       }
-      const [order] = await db('orders').insert({
-        user_id: user.id, item_type: q.item.type, item_id: q.item.id,
-        subtotal_paise: q.subtotal, discount_paise: q.discount, total_paise: q.total, coupon_id: q.coupon?.id ?? null, batch_id: batchId,
-      }).returning('*');
+
+      const created = await db.transaction(async (trx) => {
+        // Courses with open batches need one picked, so the student lands in a class with a start date.
+        let batchId = null;
+        if (q.item.type === 'course') {
+          const open = await classesService(trx).openBatches(q.item.id);
+          if (input.batchId) batchId = (await classesService(trx).assertJoinable(trx, input.batchId, q.item.id, user.id)).id;
+          else if (open.some((b) => b.seats_left !== 0)) throw new AppError('validation_failed', 'Pick a batch', { batchId: ['Pick a batch'] });
+        }
+
+        const [order] = await trx('orders').insert({
+          user_id: user.id, item_type: q.item.type, item_id: q.item.id,
+          subtotal_paise: q.subtotal, discount_paise: q.discount, total_paise: q.total, coupon_id: q.coupon?.id ?? null, batch_id: batchId,
+        }).returning('*');
+
+        if (q.total === 0) return { order, rzp: null };
+
+        if (input.method === 'razorpay') {
+          const rzp = await razorpay.createOrder({ amountPaise: q.total, receipt: `order_${order.id}`, notes: { order_id: String(order.id), item: q.item.slug } });
+          await trx('payments').insert({ order_id: order.id, method: 'razorpay', provider_order_id: rzp.id, amount_paise: q.total });
+          return { order, rzp };
+        }
+
+        await trx('payments').insert({ order_id: order.id, method: 'upi', amount_paise: q.total });
+        return { order, rzp: null };
+      });
 
       if (q.total === 0) {
-        // Fully discounted: no payment step.
-        await fulfill(order.id, { status: 'verified' });
-        return { orderId: order.id, status: 'paid', total: 0 };
+        await fulfill(created.order.id, { status: 'verified' });
+        return { orderId: created.order.id, status: 'paid', total: 0 };
       }
 
-      if (input.method === 'razorpay') {
-        const rzp = await razorpay.createOrder({ amountPaise: q.total, receipt: `order_${order.id}`, notes: { order_id: String(order.id), item: q.item.slug } });
-        await db('payments').insert({ order_id: order.id, method: 'razorpay', provider_order_id: rzp.id, amount_paise: q.total });
+      if (input.method === 'razorpay' && created.rzp) {
         return {
-          orderId: order.id, status: 'pending', total: q.total,
-          razorpay: { keyId: razorpay.keyId, orderId: rzp.id, amount: q.total, currency: 'INR', name: 'The Coding Science', description: q.item.title, prefill: { name: user.name, email: user.email } },
+          orderId: created.order.id, status: 'pending', total: q.total,
+          razorpay: { keyId: razorpay.keyId, orderId: created.rzp.id, amount: q.total, currency: 'INR', name: 'The Coding Science', description: q.item.title, prefill: { name: user.name, email: user.email } },
         };
       }
 
-      await db('payments').insert({ order_id: order.id, method: 'upi', amount_paise: q.total });
-      return { orderId: order.id, status: 'pending', total: q.total, upi: await upiDetails(order) };
+      return { orderId: created.order.id, status: 'pending', total: q.total, upi: await upiDetails(created.order) };
     },
 
     /** @param {number} userId @param {{ orderId: number, razorpayOrderId: string, razorpayPaymentId: string, razorpaySignature: string }} v */
@@ -208,31 +238,50 @@ export function checkoutService({ db, razorpay, mailer }) {
         logger.error({ orderId: payment.order_id, expected: payment.amount_paise, got: entity.amount }, 'Razorpay amount mismatch');
         return { handled: false };
       }
-      const did = await fulfill(payment.order_id, { paymentId: payment.id, providerPaymentId: entity.id, status: 'captured', raw: event });
-      return { handled: true, fulfilled: did };
+      try {
+        const did = await fulfill(payment.order_id, { paymentId: payment.id, providerPaymentId: entity.id, status: 'captured', raw: event });
+        return { handled: true, fulfilled: did };
+      } catch (err) {
+        if (err instanceof AppError && err.code === 'conflict') {
+          logger.warn({ orderId: payment.order_id, msg: err.message }, 'Ignoring Razorpay webhook for non-pending order');
+          return { handled: false };
+        }
+        throw err;
+      }
     },
 
     /** Student submits a UTR. Exact amount + UTR match against unclaimed_payments verifies automatically. @param {number} userId @param {number} orderId @param {string} utr */
     async submitUtr(userId, orderId, utr) {
-      const order = await db('orders').where({ id: orderId, user_id: userId }).first();
-      if (!order) throw notFound('Order');
-      if (order.status === 'paid') return { status: 'paid' };
-      if (order.status !== 'pending') throw new AppError('conflict', `This order is ${order.status}.`);
-      const payment = await db('payments').where({ order_id: orderId, method: 'upi' }).orderBy('id', 'desc').first();
-      if (!payment) throw new AppError('conflict', 'This order is not a UPI order.');
-      const taken = await db('payments').where({ utr }).whereNot({ id: payment.id }).whereNot({ status: 'rejected' }).first();
-      if (taken) throw new AppError('validation_failed', 'This UTR has already been submitted.', { utr: ['This UTR has already been submitted.'] });
-      await db('payments').where({ id: payment.id }).update({ utr, status: 'submitted' });
+      const state = await db.transaction(async (trx) => {
+        const order = await trx('orders').where({ id: orderId, user_id: userId }).forUpdate().first();
+        if (!order) throw notFound('Order');
+        if (order.status === 'paid') return { alreadyPaid: true, payment: null, matched: false };
+        if (order.status !== 'pending') throw new AppError('conflict', `This order is ${order.status}.`);
+        const payment = await trx('payments').where({ order_id: orderId, method: 'upi' }).orderBy('id', 'desc').forUpdate().first();
+        if (!payment) throw new AppError('conflict', 'This order is not a UPI order.');
+        const taken = await trx('payments').where({ utr }).whereNot({ id: payment.id }).whereNot({ status: 'rejected' }).first();
+        if (taken) throw new AppError('validation_failed', 'This UTR has already been submitted.', { utr: ['This UTR has already been submitted.'] });
+        await trx('payments').where({ id: payment.id }).update({
+          utr, status: 'submitted', verified_by: null, verified_at: null, raw: null,
+        });
 
-      const match = await db('unclaimed_payments').where({ utr, amount_paise: payment.amount_paise }).whereNull('matched_payment_id').first();
-      if (match) {
-        await db('unclaimed_payments').where({ id: match.id }).update({ matched_payment_id: payment.id });
-        await fulfill(orderId, { paymentId: payment.id, status: 'verified' });
+        const match = await trx('unclaimed_payments').where({ utr, amount_paise: payment.amount_paise }).whereNull('matched_payment_id').forUpdate().first();
+        if (match) {
+          await trx('unclaimed_payments').where({ id: match.id }).update({ matched_payment_id: payment.id });
+          return { alreadyPaid: false, payment, matched: true };
+        }
+        return { alreadyPaid: false, payment, matched: false };
+      });
+
+      if (state.alreadyPaid) return { status: 'paid' };
+      if (state.matched && state.payment) {
+        await fulfill(orderId, { paymentId: state.payment.id, status: 'verified' });
         return { status: 'paid' };
       }
-      publish('upi.submitted', ['role:admin'], { orderId, paymentId: payment.id, utr, amountPaise: payment.amount_paise });
+      if (!state.payment) throw notFound('Order');
+      publish('upi.submitted', ['role:admin'], { orderId, paymentId: state.payment.id, utr, amountPaise: state.payment.amount_paise });
       if (env.ADMIN_ALERT_EMAIL) {
-        mailer.send({ to: env.ADMIN_ALERT_EMAIL, ...adminAlertEmail({ title: `UPI payment to verify: order #${orderId}`, lines: [`UTR ${utr}`, `Amount ${formatINR(payment.amount_paise)}`], link: `${env.WEB_ORIGIN}/admin/payments` }) })
+        mailer.send({ to: env.ADMIN_ALERT_EMAIL, ...adminAlertEmail({ title: `UPI payment to verify: order #${orderId}`, lines: [`UTR ${utr}`, `Amount ${formatINR(state.payment.amount_paise)}`], link: `${env.WEB_ORIGIN}/admin/payments` }) })
           .catch((err) => logger.warn({ err }, 'admin alert failed'));
       }
       return { status: 'submitted' };

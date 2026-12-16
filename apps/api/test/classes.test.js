@@ -177,11 +177,11 @@ describe('certificates', () => {
       expect(pub.body.data).toMatchObject({ kind: body.kind, name: body.name, course_title: body.title, valid: true });
       expect(pub.body.data.qr_data_url).toMatch(/^data:image\/png;base64,/);
     }
-    expect(created[0].code).toMatch(/^TCS-CC-\d{4}-\d{4}$/);
-    expect(created[1].code).toMatch(/^TCS-IN-\d{4}-\d{4}$/);
-    expect(created[2].code).toMatch(/^TCS-PC-\d{4}-\d{4}$/);
-    expect(created[3].code).toMatch(/^TCS-AP-\d{4}-\d{4}$/);
-    expect(created[4].code).toMatch(/^TCS-PA-\d{4}-\d{4}$/);
+    expect(created[0].code).toMatch(/^TCS-CC-\d{4}-[A-Z2-9]{6}$/);
+    expect(created[1].code).toMatch(/^TCS-IN-\d{4}-[A-Z2-9]{6}$/);
+    expect(created[2].code).toMatch(/^TCS-PC-\d{4}-[A-Z2-9]{6}$/);
+    expect(created[3].code).toMatch(/^TCS-AP-\d{4}-[A-Z2-9]{6}$/);
+    expect(created[4].code).toMatch(/^TCS-PA-\d{4}-[A-Z2-9]{6}$/);
 
     const filtered = await admin.get('/admin/certificates?kind=internship');
     expect(filtered.body.data).toHaveLength(1);

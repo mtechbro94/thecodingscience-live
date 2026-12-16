@@ -48,6 +48,8 @@ export function authService({ db, mailer }) {
       const user = await checkPassword(email, password, 'trainer');
       const profile = await repo.trainerProfile(user.id);
       if (!profile?.is_approved) throw new AppError('forbidden', 'Your trainer account is awaiting approval.');
+      const recentSends = await repo.recentOtpCount(user.id);
+      if (recentSends >= 3) throw new AppError('rate_limited', 'Too many login codes sent. Please wait and try again.');
       const code = otpCode();
       await repo.createOtp({ userId: user.id, email: user.email, codeHash: hashToken(code), ttlMin: OTP_TTL_MIN });
       await mailer.send({ to: user.email, ...otpEmail({ name: user.name, code, locale: user.locale }) });
@@ -56,26 +58,31 @@ export function authService({ db, mailer }) {
 
     /** @param {number} userId @param {string} code @param {string} [ip] */
     async trainerVerifyOtp(userId, code, ip) {
-      const otp = await repo.activeOtp(userId);
-      if (!otp) throw new AppError('unauthenticated', 'That code is no longer valid. Please sign in again.');
-      if (otp.expired) {
-        await repo.useOtp(otp.id);
-        throw new AppError('unauthenticated', 'That code has expired. Please sign in again.');
-      }
-      if (!tokenMatches(code, otp.code_hash)) {
-        const [{ attempts }] = await repo.bumpOtpAttempts(otp.id);
-        if (attempts >= OTP_MAX_ATTEMPTS) {
-          await repo.useOtp(otp.id);
-          throw new AppError('unauthenticated', 'Too many wrong codes. Please sign in again.');
+      const outcome = await db.transaction(async (trx) => {
+        const r = authRepo(trx);
+        const otp = await r.activeOtp(userId, { forUpdate: true });
+        if (!otp) return { error: new AppError('unauthenticated', 'That code is no longer valid. Please sign in again.') };
+        if (otp.expired) {
+          await r.useOtp(otp.id);
+          return { error: new AppError('unauthenticated', 'That code has expired. Please sign in again.') };
         }
-        throw new AppError('validation_failed', 'That code is incorrect', { code: ['That code is incorrect'] });
-      }
-      await repo.useOtp(otp.id);
-      const user = await repo.findById(userId);
-      if (!user || user.status !== 'active' || user.role !== 'trainer') throw INVALID();
-      await repo.touchLogin(user.id);
-      await audit(db, { actorId: user.id, action: 'auth.login', entity: 'users', entityId: user.id, diff: { role: 'trainer', ip } });
-      return user;
+        if (!tokenMatches(code, otp.code_hash)) {
+          const [{ attempts }] = await r.bumpOtpAttempts(otp.id);
+          if (attempts >= OTP_MAX_ATTEMPTS) {
+            await r.useOtp(otp.id);
+            return { error: new AppError('unauthenticated', 'Too many wrong codes. Please sign in again.') };
+          }
+          return { error: new AppError('validation_failed', 'That code is incorrect', { code: ['That code is incorrect'] }) };
+        }
+        await r.useOtp(otp.id);
+        const found = await r.findById(userId);
+        if (!found || found.status !== 'active' || found.role !== 'trainer') throw INVALID();
+        await r.touchLogin(found.id);
+        await audit(trx, { actorId: found.id, action: 'auth.login', entity: 'users', entityId: found.id, diff: { role: 'trainer', ip } });
+        return { user: found };
+      });
+      if (outcome.error) throw outcome.error;
+      return outcome.user;
     },
 
     /**
@@ -115,12 +122,17 @@ export function authService({ db, mailer }) {
 
     /** @param {string} token @param {string} password */
     async resetPassword(token, password) {
-      const reset = await repo.validReset(hashToken(token));
-      if (!reset) throw new AppError('bad_request', 'This reset link is invalid or has expired.');
-      await repo.setPassword(reset.user_id, await hashPassword(password));
-      await repo.useReset(reset.id);
-      await destroyUserSessions(db, reset.user_id);
-      await audit(db, { actorId: reset.user_id, action: 'auth.password_reset', entity: 'users', entityId: reset.user_id });
+      const passwordHash = await hashPassword(password);
+      const userId = await db.transaction(async (trx) => {
+        const r = authRepo(trx);
+        const reset = await r.consumeReset(hashToken(token));
+        if (!reset) throw new AppError('bad_request', 'This reset link is invalid or has expired.');
+        await r.setPassword(reset.user_id, passwordHash);
+        await destroyUserSessions(trx, reset.user_id);
+        await audit(trx, { actorId: reset.user_id, action: 'auth.password_reset', entity: 'users', entityId: reset.user_id });
+        return reset.user_id;
+      });
+      return userId;
     },
 
     /** @param {number} id */

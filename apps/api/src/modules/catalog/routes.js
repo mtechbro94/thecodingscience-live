@@ -36,7 +36,7 @@ export function catalogRoutes({ db }) {
 
   // Legacy /course/:id → slug, used by the web app's 301 redirects.
   r.get('/courses/legacy/:id', cache(300), validate('params', z.object({ id: z.coerce.number().int().positive() })), handle(async (_req, res) => {
-    const row = (await repo.courseSlugByLegacyId(res.locals.params.id)) ?? (await db('courses').where({ id: res.locals.params.id }).first('slug'));
+    const row = (await repo.courseSlugByLegacyId(res.locals.params.id)) ?? (await db('courses').where({ id: res.locals.params.id, status: 'published' }).first('slug'));
     if (!row) throw notFound('Course');
     return { data: { slug: row.slug } };
   }));
@@ -51,8 +51,9 @@ export function catalogRoutes({ db }) {
     return { data: { ...rest, description_html: renderMarkdown(md), faqs: parseFaq(faq), modules, batches, trainer: trainer ?? null } };
   }));
 
-  // Public certificate verification (employers open /verify/:code on the website).
-  r.get('/certificates/:code', cache(60), validate('params', z.object({ code: z.string().trim().regex(/^[A-Za-z0-9-]{6,32}$/) })), handle(async (_req, res) => {
+  // Public certificate verification (employers open /verify/:code on the website). No caching so revocations apply immediately.
+  r.get('/certificates/:code', validate('params', z.object({ code: z.string().trim().regex(/^[A-Za-z0-9-]{6,32}$/) })), handle(async (_req, res) => {
+    res.set('Cache-Control', 'no-store');
     const cert = await classesService(db).certificateByCode(res.locals.params.code);
     if (!cert) throw notFound('Certificate');
     const valid = !cert.revoked_at;

@@ -11,8 +11,10 @@ import { audit } from '../../lib/audit.js';
  * @param {import('knex').Knex} db @param {string} table @param {string} base @param {number} [exceptId]
  */
 export async function uniqueSlug(db, table, base, exceptId) {
-  const taken = new Set(await db(table).where('slug', base).orWhere('slug', 'like', `${base}-%`)
-    .modify((q) => { if (exceptId) q.whereNot('id', exceptId); }).pluck('slug'));
+  const taken = new Set(await db(table)
+    .where((q) => q.where('slug', base).orWhere('slug', 'like', `${base}-%`))
+    .modify((q) => { if (exceptId) q.whereNot('id', exceptId); })
+    .pluck('slug'));
   if (!taken.has(base)) return base;
   let n = 2;
   while (taken.has(`${base}-${n}`)) n += 1;
@@ -20,7 +22,7 @@ export async function uniqueSlug(db, table, base, exceptId) {
 }
 
 /** Keep only the keys the client actually sent (a PATCH must not reset fields to their defaults). */
-function sentOnly(/** @type {Record<string, unknown>} */ parsed, /** @type {unknown} */ raw) {
+export function sentOnly(/** @type {Record<string, unknown>} */ parsed, /** @type {unknown} */ raw) {
   const sent = raw && typeof raw === 'object' ? Object.keys(raw) : [];
   return Object.fromEntries(Object.entries(parsed).filter(([k]) => sent.includes(k)));
 }

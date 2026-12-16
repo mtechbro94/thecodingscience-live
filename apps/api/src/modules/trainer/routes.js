@@ -5,10 +5,11 @@ import { requireRole } from '../../middleware/requireRole.js';
 import { AppError, notFound } from '../../middleware/errors.js';
 import { handle } from '../../lib/http.js';
 import { paginate } from '../../lib/paginate.js';
+import { audit } from '../../lib/audit.js';
 import { publish } from '../../lib/events.js';
 import { courseContent } from '../courses/content.js';
 import { courseWorkspaceRoutes } from '../courses/workspace.js';
-import { uniqueSlug } from '../admin/crud.js';
+import { sentOnly, uniqueSlug } from '../admin/crud.js';
 import { assertMedia } from '../uploads/media.js';
 
 /**
@@ -91,6 +92,7 @@ export function trainerRoutes({ db }) {
       specialization: next.specialization,
       expertise: next.expertise,
     });
+    await audit(db, { actorId: me, action: 'trainer_profile.update', entity: 'trainer_profiles', entityId: me, diff: sent });
     const team = await db('team_members').where({ user_id: me }).first('slug', 'is_active');
     return { data: { ...saved, team_slug: team?.slug ?? null, is_listed: Boolean(team?.is_active) } };
   }));
@@ -133,16 +135,17 @@ export function trainerRoutes({ db }) {
       slug: await uniqueSlug(db, 'blogs', slugify(b.title)), title: b.title, excerpt: b.excerpt, content_md: b.contentMd,
       author_id: res.locals.user.id, status: b.submit ? 'review' : 'draft', cover_media_id: b.coverMediaId ?? null,
     }).returning(blogCols);
+    await audit(db, { actorId: res.locals.user.id, action: 'blog.create', entity: 'blogs', entityId: row.id, diff: { status: row.status } });
     if (row.status === 'review') publish('blog.review', ['role:admin'], { blogId: row.id, title: row.title });
     res.status(201);
     return { data: row };
   }));
 
-  r.patch('/trainer/blogs/:id', validate('params', idParam), validate('body', trainerBlogSchema.partial()), handle(async (_req, res) => {
+  r.patch('/trainer/blogs/:id', validate('params', idParam), validate('body', trainerBlogSchema.partial()), handle(async (req, res) => {
     const blog = await myBlog(res.locals.user.id, res.locals.params.id);
     if (!blog) throw notFound('Post');
     if (blog.status === 'published') throw new AppError('conflict', 'This post is published. Ask an admin to make changes.');
-    const b = res.locals.body;
+    const b = sentOnly(res.locals.body, req.body);
     /** @type {Record<string, unknown>} */
     const patch = {};
     if (b.title !== undefined) patch.title = b.title;
@@ -150,10 +153,13 @@ export function trainerRoutes({ db }) {
     if (b.contentMd !== undefined) patch.content_md = b.contentMd;
     if (b.submit !== undefined) patch.status = b.submit ? 'review' : 'draft';
     if (b.coverMediaId !== undefined) {
-      await assertMedia(db, b.coverMediaId, 'cover', res.locals.user, 'coverMediaId');
+      await assertMedia(db, /** @type {number | null} */ (b.coverMediaId), 'cover', res.locals.user, 'coverMediaId');
       patch.cover_media_id = b.coverMediaId;
     }
-    const [row] = await db('blogs').where({ id: blog.id }).update(patch).returning(blogCols);
+    const [row] = Object.keys(patch).length
+      ? await db('blogs').where({ id: blog.id }).update(patch).returning(blogCols)
+      : [blog];
+    await audit(db, { actorId: res.locals.user.id, action: 'blog.update', entity: 'blogs', entityId: row.id, diff: Object.keys(patch) });
     if (row.status === 'review' && blog.status !== 'review') publish('blog.review', ['role:admin'], { blogId: row.id, title: row.title });
     return { data: row };
   }));
@@ -163,6 +169,7 @@ export function trainerRoutes({ db }) {
     if (!blog) throw notFound('Post');
     if (blog.status === 'published') throw new AppError('conflict', 'Published posts can only be removed by an admin.');
     await db('blogs').where({ id: blog.id }).del();
+    await audit(db, { actorId: res.locals.user.id, action: 'blog.delete', entity: 'blogs', entityId: blog.id });
     res.status(204).end();
   }));
 

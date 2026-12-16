@@ -38,7 +38,7 @@ export function classesService(db) {
     return `TCS-${part()}-${part()}`;
   }
 
-  /** Prefixed certificate code matching the 5 templates (CC, IN, PC, AP, PA). @param {string} kind */
+  /** Prefixed non-enumerable certificate code matching the 5 templates (CC, IN, PC, AP, PA). @param {string} kind */
   function newTypedCode(kind) {
     const prefixMap = /** @type {Record<string, string>} */ ({
       course: 'CC',
@@ -47,10 +47,11 @@ export function classesService(db) {
       appreciation: 'AP',
       participation: 'PA',
     });
+    const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const suffix = Array.from({ length: 6 }, () => abc[randomInt(abc.length)]).join('');
     const prefix = prefixMap[kind] ?? 'CC';
     const year = new Date().getUTCFullYear();
-    const num = String(randomInt(1000, 9999));
-    return `TCS-${prefix}-${year}-${num}`;
+    return `TCS-${prefix}-${year}-${suffix}`;
   }
 
   return {
@@ -114,7 +115,7 @@ export function classesService(db) {
      * @param {{ userId: number, courseId: number, issuedBy?: number | null }} p
      */
     async issueCertificate({ userId, courseId, issuedBy = null }) {
-      const existing = await db('certificates').where({ user_id: userId, course_id: courseId }).first();
+      const existing = await db('certificates').where({ user_id: userId, course_id: courseId, kind: 'course' }).first();
       if (existing && !existing.revoked_at) return { certificate: existing, created: false };
       const e = await db('enrollments as e').join('users as u', 'u.id', 'e.user_id').join('courses as c', 'c.id', 'e.course_id')
         .where({ 'e.user_id': userId, 'e.course_id': courseId, 'e.status': 'active' }).first('u.name', 'c.title');
@@ -124,10 +125,11 @@ export function classesService(db) {
         [row] = await db('certificates').where({ id: existing.id }).update({ revoked_at: null, issued_at: db.fn.now(), issued_by: issuedBy, name: e.name }).returning('*');
       } else {
         for (let i = 0; i < 5 && !row; i++) {
-          [row] = await db('certificates').insert({ code: newCode(), user_id: userId, course_id: courseId, name: e.name, issued_by: issuedBy })
+          [row] = await db('certificates').insert({ kind: 'course', code: newCode(), user_id: userId, course_id: courseId, name: e.name, issued_by: issuedBy })
             .onConflict('code').ignore().returning('*');
         }
       }
+      if (!row) throw new AppError('conflict', 'Could not allocate a unique certificate ID');
       await notify(db, [userId], 'certificate.issued', { courseId, courseTitle: e.title, code: row.code });
       return { certificate: row, created: true };
     },
@@ -143,6 +145,18 @@ export function classesService(db) {
         const dup = await db('certificates').where({ code: p.code }).first('id');
         if (dup) throw new AppError('conflict', 'A certificate with that ID already exists', { code: ['Already in use'] });
       }
+      if (p.userId && !(await db('users').where({ id: p.userId }).first('id'))) {
+        throw new AppError('validation_failed', 'Selected user not found', { userId: ['User not found'] });
+      }
+      if (p.courseId && !(await db('courses').where({ id: p.courseId }).first('id'))) {
+        throw new AppError('validation_failed', 'Selected course not found', { courseId: ['Course not found'] });
+      }
+      if (p.trackId && !(await db('career_tracks').where({ id: p.trackId }).first('id'))) {
+        throw new AppError('validation_failed', 'Selected track not found', { trackId: ['Track not found'] });
+      }
+      const issuedAt = typeof p.issuedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.issuedAt)
+        ? new Date(`${p.issuedAt}T12:00:00+05:30`)
+        : p.issuedAt;
       const payload = {
         kind: p.kind,
         name: p.name,
@@ -155,7 +169,7 @@ export function classesService(db) {
         period: p.period ?? null,
         venue: p.venue ?? null,
         issued_by: issuedBy,
-        ...(p.issuedAt ? { issued_at: p.issuedAt } : {}),
+        ...(issuedAt ? { issued_at: issuedAt } : {}),
       };
       let row;
       if (p.code) {

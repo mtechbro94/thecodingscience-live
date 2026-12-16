@@ -77,7 +77,13 @@ export function razorpayWebhook(deps) {
       if (!Buffer.isBuffer(req.body) || !deps.razorpay.verifyWebhookSignature(req.body, signature)) {
         throw new AppError('forbidden', 'Invalid webhook signature');
       }
-      const result = await svc.handleWebhook(JSON.parse(req.body.toString('utf8')));
+      let event;
+      try {
+        event = JSON.parse(req.body.toString('utf8'));
+      } catch {
+        throw new AppError('bad_request', 'Malformed webhook JSON payload');
+      }
+      const result = await svc.handleWebhook(event);
       logger.info({ result }, 'razorpay webhook');
       return { ok: true };
     }),

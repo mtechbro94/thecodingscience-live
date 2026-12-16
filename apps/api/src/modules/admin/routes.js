@@ -151,7 +151,7 @@ export function adminRoutes(deps) {
       }
     });
     // Access changes take effect immediately: drop every session for this user.
-    if (b.status === 'deactivated' || (b.role && b.role !== existing.role) || b.password || b.trainerApproved === false) {
+    if ((b.status && b.status !== 'active') || (b.role && b.role !== existing.role) || b.password || b.trainerApproved === false) {
       await destroyUserSessions(db, id);
     }
     await log(res, 'users.update', 'users', id, { ...b, password: b.password ? '[changed]' : undefined });
@@ -214,17 +214,25 @@ export function adminRoutes(deps) {
   r.patch('/admin/payments/:id', validate('params', idParam), validate('body', paymentDecisionSchema), handle(async (req, res) => {
     const id = res.locals.params.id;
     const { action, note } = res.locals.body;
-    const payment = await db('payments as p').join('orders as o', 'o.id', 'p.order_id').where('p.id', id)
-      .first('p.*', 'o.user_id', 'o.status as order_status');
-    if (!payment) throw notFound('Payment');
-    if (payment.method !== 'upi') throw new AppError('conflict', 'Only UPI payments are verified by hand');
-    if (payment.status !== 'submitted') throw new AppError('conflict', `This payment is ${payment.status}`);
+    const payment = await db.transaction(async (trx) => {
+      const p = await trx('payments as p').join('orders as o', 'o.id', 'p.order_id').where('p.id', id).forUpdate()
+        .first('p.*', 'o.user_id', 'o.status as order_status');
+      if (!p) throw notFound('Payment');
+      if (p.method !== 'upi') throw new AppError('conflict', 'Only UPI payments are verified by hand');
+      if (p.status !== 'submitted') throw new AppError('conflict', `This payment is ${p.status}`);
+      if (action === 'reject') {
+        if (p.order_status !== 'pending') throw new AppError('conflict', `Order is ${p.order_status}`);
+        await trx('payments').where({ id, status: 'submitted' }).update({
+          status: 'rejected', verified_by: res.locals.user.id, verified_at: trx.fn.now(), raw: JSON.stringify({ note: note ?? null }),
+        });
+        await audit(trx, { actorId: res.locals.user.id, action: 'payments.reject', entity: 'payments', entityId: id, diff: { orderId: p.order_id, note } });
+      }
+      return p;
+    });
     if (action === 'verify') {
       await checkout.fulfill(payment.order_id, { paymentId: id, status: 'verified', verifiedBy: res.locals.user.id });
       await notify(db, [payment.user_id], 'payment.verified', { orderId: payment.order_id });
     } else {
-      await db('payments').where({ id }).update({ status: 'rejected', verified_by: res.locals.user.id, verified_at: db.fn.now(), raw: JSON.stringify({ note: note ?? null }) });
-      await log(res, 'payments.reject', 'payments', id, { orderId: payment.order_id, note });
       await notify(db, [payment.user_id], 'payment.rejected', { orderId: payment.order_id, note: note ?? null });
       const u = await db('users').where({ id: payment.user_id }).first('email', 'name', 'locale');
       await deps.mailer.send({ to: u.email, ...paymentRejectedEmail({ name: u.name, orderId: payment.order_id, utr: payment.utr, note, link: `${env.WEB_ORIGIN}/checkout/orders/${payment.order_id}/upi`, locale: u.locale }) })
@@ -245,13 +253,17 @@ export function adminRoutes(deps) {
 
   r.post('/admin/unclaimed-payments', validate('body', unclaimedPaymentSchema), handle(async (_req, res) => {
     const b = res.locals.body;
-    const [row] = await db('unclaimed_payments').insert({ utr: b.utr, amount_paise: b.amountPaise, sender: b.sender }).returning('*');
-    await log(res, 'unclaimed_payments.create', 'unclaimed_payments', row.id, b);
-    const payment = await db('payments as p').join('orders as o', 'o.id', 'p.order_id')
-      .where({ 'p.utr': b.utr, 'p.amount_paise': b.amountPaise, 'p.status': 'submitted', 'p.method': 'upi' }).first('p.id', 'p.order_id', 'o.user_id');
+    const { row, payment } = await db.transaction(async (trx) => {
+      const [inserted] = await trx('unclaimed_payments').insert({ utr: b.utr, amount_paise: b.amountPaise, sender: b.sender }).returning('*');
+      await audit(trx, { actorId: res.locals.user.id, action: 'unclaimed_payments.create', entity: 'unclaimed_payments', entityId: inserted.id, diff: b });
+      const p = await trx('payments as p').join('orders as o', 'o.id', 'p.order_id')
+        .where({ 'p.utr': b.utr, 'p.amount_paise': b.amountPaise, 'p.status': 'submitted', 'p.method': 'upi', 'o.status': 'pending' })
+        .forUpdate().first('p.id', 'p.order_id', 'o.user_id');
+      if (p) await trx('unclaimed_payments').where({ id: inserted.id }).update({ matched_payment_id: p.id });
+      return { row: inserted, payment: p ?? null };
+    });
     let matched = null;
     if (payment) {
-      await db('unclaimed_payments').where({ id: row.id }).update({ matched_payment_id: payment.id });
       await checkout.fulfill(payment.order_id, { paymentId: payment.id, status: 'verified', verifiedBy: res.locals.user.id });
       await notify(db, [payment.user_id], 'payment.verified', { orderId: payment.order_id });
       matched = { paymentId: payment.id, orderId: payment.order_id };
