@@ -3,7 +3,9 @@ packages:
   - packages/*
   - db
 
-# Security floors for transitive dependencies (socket.io pins older ws; supertest pulls form-data).
+# Security floors for transitive dependencies (socket.io pins older ws; supertest pulls form-data;
+# @react-router/dev 7 pins node-fetch-server 0.13, and 1.x keeps the createRequest/sendResponse it uses).
 overrides:
   ws: ^8.23.2
   form-data: ^4.0.7
+  '@remix-run/node-fetch-server': ^1.1.0
