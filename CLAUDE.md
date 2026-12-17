@@ -13,6 +13,7 @@ docker compose up -d                 # Postgres 16 (tcs/tcs) + Mailpit (SMTP :10
 cp apps/api/.env.example apps/api/.env
 pnpm db:migrate && pnpm db:seed      # seed: admin from SEED_ADMIN_*, trainer trainer@example.com / trainer-demo
 pnpm dev                             # API :4000 (node --watch), web :5173 (Vite proxies /api, /socket.io, sitemap, robots)
+pnpm dev:local                       # no Docker: embedded Postgres in .local/pg (:54329), migrates + seeds on first run, then pnpm dev
 
 pnpm typecheck                       # all packages; web runs `react-router typegen` first
 pnpm test                            # shared + api + web

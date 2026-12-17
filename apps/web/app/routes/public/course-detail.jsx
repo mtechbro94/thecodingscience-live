@@ -6,7 +6,6 @@ import { Alert, Badge, Button, Card, Input, Stars, Textarea } from '~/components
 import { useApiForm } from '~/features/auth/useApiForm';
 import { api } from '~/lib/api';
 import { Cover, Prose } from '~/components/blocks';
-import { accentFor } from '~/components/blocks/Cover.jsx';
 import { formatDate, formatDateTime, formatINR } from '~/lib/format';
 import { embedUrl } from '~/lib/embed';
 import { load, loadOr } from '~/lib/loaders';
@@ -119,14 +118,12 @@ export default function CourseDetail() {
   });
   return (
     <>
-    <header className="grain relative isolate -mt-[4.25rem] overflow-hidden bg-slate-950 pt-[4.25rem] text-white">
-      <div aria-hidden="true" className="drift absolute -right-20 -top-24 -z-10 size-[34rem] rounded-full blur-[110px]" style={{ background: `${accentFor(course.title)}33` }} />
-      <div aria-hidden="true" className="bg-grid-dark absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_70%_20%,black,transparent_70%)]" />
-      <div className="rise mx-auto max-w-7xl px-4 pb-12 pt-12 sm:px-6 sm:pb-16 sm:pt-20 lg:pr-[440px]">
-        <nav aria-label={t('common.breadcrumb')} className="text-sm text-slate-500"><Link to={lp('/courses')} className="transition-colors hover:text-white">{t('courses.title')}</Link> <span aria-hidden="true">/</span> <span className="text-slate-400">{course.title}</span></nav>
-        <h1 className="mt-6 text-[clamp(2.4rem,5.4vw,4.6rem)] font-medium leading-[0.98] tracking-[-0.045em] text-balance">{course.title}</h1>
-        {course.summary && <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-400">{course.summary}</p>}
-        <div className="mt-8 flex flex-wrap gap-2 [&>span]:bg-white/[0.06] [&>span]:text-slate-200 [&>span]:ring-white/12">
+    <header className="border-b border-slate-900/10 bg-slate-100 dark:border-white/10 dark:bg-slate-900/60">
+      <div className="rise mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:pr-[440px]">
+        <nav aria-label={t('common.breadcrumb')} className="text-sm text-slate-500"><Link to={lp('/courses')} className="transition-colors hover:text-slate-900 dark:hover:text-white">{t('courses.title')}</Link> <span aria-hidden="true">/</span> <span>{course.title}</span></nav>
+        <h1 className="mt-5 text-[clamp(2.2rem,4.8vw,3.8rem)] font-semibold leading-[1.05] text-balance">{course.title}</h1>
+        {course.summary && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">{course.summary}</p>}
+        <div className="mt-7 flex flex-wrap gap-2">
           <Badge tone="neutral">{t(`level.${course.level}`)}</Badge>
           {course.duration && <Badge tone="neutral">{course.duration}</Badge>}
           <Badge tone="neutral">{t(`course.mode_${course.mode ?? 'online'}`)}</Badge>
@@ -159,7 +156,7 @@ export default function CourseDetail() {
         {course.modules.length > 0 && (
           <section aria-labelledby="curriculum" className="mt-16">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="curriculum" className="text-3xl font-medium tracking-[-0.035em]">{t('course.curriculum')}</h2>
+              <h2 id="curriculum" className="text-3xl font-semibold">{t('course.curriculum')}</h2>
               <p className="text-sm text-slate-500">{t('course.modules', { count: course.modules.length })} · {t('course.totals', { count: lessonCount })}</p>
             </div>
             <div className="glass mt-6 divide-y divide-slate-900/[0.07] overflow-hidden rounded-card dark:divide-white/[0.07]">

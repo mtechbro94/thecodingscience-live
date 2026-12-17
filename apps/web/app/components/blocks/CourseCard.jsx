@@ -20,14 +20,14 @@ export function CourseCard({ course }) {
   const strike = course.original_price_paise > course.price_paise ? course.original_price_paise : null;
   const fewSeats = course.seats_left != null && course.seats_left > 0 && course.seats_left <= 10;
   return (
-    <Link to={lp(`/courses/${course.slug}`)} className="glass lift group flex flex-col overflow-hidden rounded-card p-2 hover:border-brand-500/40 dark:hover:border-brand-300/30">
-      <div className="relative overflow-hidden rounded-[16px]">
-        <Cover src={course.cover_url} title={course.title} className="transition duration-700 ease-out group-hover:scale-[1.05]" />
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white ring-1 ring-white/15 backdrop-blur-md">
-          <Radio aria-hidden="true" className="size-3 text-accent-400" />{t(`course.mode_${course.mode ?? 'online'}`)}
+    <Link to={lp(`/courses/${course.slug}`)} className="glass lift group flex flex-col overflow-hidden rounded-card hover:border-brand-600/40 dark:hover:border-brand-300/30">
+      <div className="relative overflow-hidden">
+        <Cover src={course.cover_url} title={course.title} level={course.level} className="transition duration-700 ease-out group-hover:scale-[1.05]" />
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-white/95 px-2 py-1 text-xs font-medium text-slate-800">
+          <Radio aria-hidden="true" className="size-3 text-accent-600" />{t(`course.mode_${course.mode ?? 'online'}`)}
         </span>
       </div>
-      <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={LEVEL_TONE[/** @type {keyof typeof LEVEL_TONE} */ (course.level)] ?? 'neutral'}>{t(`level.${course.level}`)}</Badge>
           {course.duration && <Badge tone="neutral">{course.duration}</Badge>}
@@ -50,8 +50,8 @@ export function CourseCard({ course }) {
               <Star aria-hidden="true" className="size-3.5 text-amber-500" fill="currentColor" />{course.rating} <span className="text-slate-400">({course.review_count})</span>
             </span>
           ) : (
-            <span className="grid size-9 place-items-center rounded-full bg-slate-900/[0.05] text-slate-700 transition-all duration-300 group-hover:bg-brand-300 group-hover:text-slate-950 dark:bg-white/[0.07] dark:text-slate-200">
-              <ArrowRight aria-hidden="true" className="size-4 -rotate-45 transition-transform duration-300 group-hover:rotate-0" /><span className="sr-only">View</span>
+            <span className="grid size-9 place-items-center rounded-lg bg-slate-900/[0.05] text-slate-700 transition-colors duration-200 group-hover:bg-brand-700 group-hover:text-white dark:bg-white/[0.07] dark:text-slate-200 dark:group-hover:bg-brand-300 dark:group-hover:text-slate-950">
+              <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" /><span className="sr-only">View</span>
             </span>
           )}
         </div>

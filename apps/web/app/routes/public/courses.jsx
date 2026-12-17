@@ -50,8 +50,8 @@ export default function Courses() {
           {level && <input type="hidden" name="level" value={level} />}
           <label htmlFor="course-q" className="sr-only">{t('courses.searchLabel')}</label>
           <input id="course-q" name="q" defaultValue={q} placeholder={t('courses.searchLabel')}
-            className="h-11 flex-1 rounded-xl border border-white/20 bg-white/10 px-4 text-sm text-white placeholder:text-slate-300 backdrop-blur-sm focus:bg-white/15" />
-          <button className="h-11 rounded-xl bg-white px-5 text-sm font-semibold text-slate-950 transition hover:bg-brand-50">{t('common.search')}</button>
+            className="h-11 flex-1 rounded-lg border border-slate-900/15 bg-white px-4 text-sm placeholder:text-slate-500 dark:border-white/15 dark:bg-white/[0.06]" />
+          <button className="h-11 rounded-lg bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800 dark:bg-brand-300 dark:text-slate-950">{t('common.search')}</button>
         </Form>
       </PageHeader>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
@@ -63,7 +63,7 @@ export default function Courses() {
             className={cn(
               'flex flex-col justify-between rounded-xl p-3.5 text-left ring-1 transition',
               level === ''
-                ? 'bg-slate-900 text-white ring-slate-900 dark:bg-white dark:text-slate-950 dark:ring-white'
+                ? 'bg-brand-700 text-white ring-brand-700 dark:bg-brand-300 dark:text-slate-950 dark:ring-brand-300'
                 : 'bg-white text-slate-700 ring-slate-200/90 hover:ring-brand-300 dark:bg-slate-900/90 dark:text-slate-200 dark:ring-slate-800',
             )}
           >
