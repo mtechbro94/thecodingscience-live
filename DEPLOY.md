@@ -63,7 +63,8 @@ mail queue. It routes paths the way `deploy/Caddyfile` does and runs migrations 
 2. **hPanel → Websites → Node.js app → Import Git repository**, then:
    - Repository: this repo, branch `main`. Root directory: the repository root.
    - Node.js version: 22. Package manager: pnpm (detected from `pnpm-lock.yaml`).
-   - Build command: the `build:hostinger` script. Entry file: `apps/api/src/hostinger.js`.
+   - Build command: the `build:hostinger` script. Entry file: `apps/api/src/hostinger.cjs` (Hostinger
+     loads the entry with `require()`, which fails on `hostinger.js` itself because it uses top-level await).
      Leave the output directory empty if the form allows it.
 3. **Environment variables:** everything in `deploy/.env.production.example` except `SITE_DOMAIN` and
    `POSTGRES_PASSWORD`, plus:
