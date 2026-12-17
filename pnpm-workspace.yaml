@@ -2,3 +2,7 @@ packages:
   - apps/*
   - packages/*
   - db
+
+# Security floors for transitive dependencies (socket.io and socket.io-client pin older ws).
+overrides:
+  ws: ^8.23.2
