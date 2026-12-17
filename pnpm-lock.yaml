@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  ws: ^8.23.2
+
 importers:
 
   .:
@@ -52,16 +55,16 @@ importers:
         version: 8.3.0
       knex:
         specifier: ^3.1.0
-        version: 3.3.0(mysql2@3.23.1(@types/node@22.20.7))(pg@8.23.1)
+        version: 3.3.0(mysql2@3.27.0(@types/node@22.20.7))(pg@8.23.1)
       marked:
         specifier: ^16.4.2
         version: 16.4.2
       mysql2:
-        specifier: 3.23.1
-        version: 3.23.1(@types/node@22.20.7)
+        specifier: 3.27.0
+        version: 3.27.0(@types/node@22.20.7)
       nodemailer:
-        specifier: ^10.6.1
-        version: 10.6.1
+        specifier: ^10.6.7
+        version: 10.6.7
       pg:
         specifier: ^8.16.0
         version: 8.23.1
@@ -78,8 +81,8 @@ importers:
         specifier: ^1.5.4
         version: 1.5.4
       sanitize-html:
-        specifier: ^2.18.2
-        version: 2.18.2
+        specifier: ^2.19.0
+        version: 2.19.0
       socket.io:
         specifier: ^4.8.0
         version: 4.8.4
@@ -1510,10 +1513,6 @@ packages:
     resolution: {integrity: sha512-ZySD7Nf91aLB0RxL4KGrKHBXl7Eds1DAmEdcoVawXnLD7SDhpNgtuII2aAkg7a7QS41jxPSZ17p4VdGnMHk3MQ==}
     engines: {node: '>=0.4.0'}
 
-  denque@2.1.0:
-    resolution: {integrity: sha512-HVQE3AAb/pxF8fQAoiqpvg9i3evqug3hoiwakOyZAwJm+6vZehbkYXZ0l4JxS+I3QxM97v5aaRNhj8v5oBhekw==}
-    engines: {node: '>=0.10'}
-
   depd@2.0.0:
     resolution: {integrity: sha512-g7nH6P6dyDioJogAAGprGpCtVImJhpPk/roCzdb3fIh61/s/nPsfR6onyMwkCAR/OlC3yBC0lESvUoQEAssIrw==}
     engines: {node: '>= 0.8'}
@@ -1942,8 +1941,8 @@ packages:
       tedious:
         optional: true
 
-  launder@1.7.2:
-    resolution: {integrity: sha512-DLg3HPnHUfBi5/MxMLmJD12dmlMpFEC2HgMW6vkZ/9JR0RU00kXoRGvDxAvFmdO0o610OA77i4FgNTLucmhDVg==}
+  launder@1.7.3:
+    resolution: {integrity: sha512-kE4KCI7mOKfeDxgKVX6UqQPvl23sh2cUNiLi6L/9pmUvYn7TzyjahFfzcVWKhasGk/qU93fXmUZCU0Bg3kYYWw==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -2124,15 +2123,11 @@ packages:
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
 
-  mysql2@3.23.1:
-    resolution: {integrity: sha512-tTuRnC7qCet2IOfSNMYZ5SwXuBnfvBPAcIA28P0gtruXyZlU1LMxA6uha32kYypoFgyYklMqhLWwt4laYwXR/Q==}
+  mysql2@3.27.0:
+    resolution: {integrity: sha512-KpQtTHxL5zxnAgkxeTGxqD7IJozLIXleWLXw814ic07jY/+1N6r2CFjdvzdwGmN8hmKRbkFzWSPigEhpubliLw==}
     engines: {node: '>= 8.0'}
     peerDependencies:
       '@types/node': '>= 8'
-
-  named-placeholders@1.1.6:
-    resolution: {integrity: sha512-Tz09sEL2EEuv5fFowm419c1+a/jSMiBjI9gHxVLrVdbUkkNUUfjsVYs9pVZu5oCon/kmRh9TfLEObFtkVxmY0w==}
-    engines: {node: '>=8.0.0'}
 
   nanoid@3.3.20:
     resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
@@ -2155,8 +2150,8 @@ packages:
     resolution: {integrity: sha512-uSMWN9/XtWzxaE0d9ZNHe00Hda6028AXH3WRjTsK71neiPCSeL5nGSD9MXTQX/6Qx0k7Op1AyyinmIUw9fBzrg==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.1:
-    resolution: {integrity: sha512-d7kfFfS/tR4Aca+SBvRaQ+MXKNv7d2JiRe5TxaRcFT/kYMh4GGPnW9aKksTIEvyEbA7d/7HYWE4YPDEHxzJj/g==}
+  nodemailer@10.6.7:
+    resolution: {integrity: sha512-oM3qCUHeOdWD7Y88IymeI/zl33dbg585hKl49e1inGhb5Z9fSOGSdrXXTCkbw6389t6Dhwf369nyF1z2tGnvLQ==}
     engines: {node: '>=20.0.0'}
 
   nwsapi@2.2.28:
@@ -2204,9 +2199,6 @@ packages:
   p-try@2.2.0:
     resolution: {integrity: sha512-R4nPAVTAU0B9D35/Gk3uJf/7XYbQcyohSKdvAxIRSNghFl4e71hVoGnBNQz9cWaXxO2I10KTC+3jMdvvoKw6dQ==}
     engines: {node: '>=6'}
-
-  parse-srcset@1.0.2:
-    resolution: {integrity: sha512-/2qh0lav6CmI15FzA3i/2Bzk2zCgQhGMkvhOhKNcBVQ1ldgpbfiNTVslmooUmWJcADi1f1kIeynbDRVzNlfR6Q==}
 
   parse5@7.3.0:
     resolution: {integrity: sha512-IInvU7fabl34qmi9gY8XOVxhYyMyuH2xUNpb2q8/Y+7552KlejkRvqvD19nMoUW/uQGGbqNpA6Tufu5FL5BZgw==}
@@ -2499,8 +2491,8 @@ packages:
   safer-buffer@2.1.2:
     resolution: {integrity: sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==}
 
-  sanitize-html@2.18.2:
-    resolution: {integrity: sha512-LTQVNHBeKB5qIae9x2J2Fw68ORnES++8vzYaG7DFT8P4GVCJFeHffHnRUzf5Mrxfx+4GweIvMRqkBPHHodaVNg==}
+  sanitize-html@2.19.0:
+    resolution: {integrity: sha512-CUjy2wAlFkmPZ3R3oXDHBlKi6wRjvxnA8eb/uoU3Z78t3q+9MQfTS9EjcFZZ/J6ezHcP2ckGsngneYzCcwuh3Q==}
     engines: {node: '>=22.12.0'}
 
   saxes@6.0.0:
@@ -2886,20 +2878,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.21.3:
-    resolution: {integrity: sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
-  ws@8.23.1:
-    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
+  ws@8.23.3:
+    resolution: {integrity: sha512-ezVYJPCegmCKBHT601xMRCmEkPIfkpOPwDjbAtrqG2JTYl5BlJgC5EUDoHRCq81oSMoqA0Tr0S4pns1xtL+PSg==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -4174,8 +4154,6 @@ snapshots:
 
   delayed-stream@1.0.0: {}
 
-  denque@2.1.0: {}
-
   depd@2.0.0: {}
 
   dequal@2.0.3: {}
@@ -4250,7 +4228,7 @@ snapshots:
       '@socket.io/component-emitter': 3.1.2
       debug: 4.4.3
       engine.io-parser: 5.2.3
-      ws: 8.21.3
+      ws: 8.23.3
       xmlhttprequest-ssl: 2.1.2
     transitivePeerDependencies:
       - bufferutil
@@ -4269,7 +4247,7 @@ snapshots:
       cors: 2.8.6
       debug: 4.4.3
       engine.io-parser: 5.2.3
-      ws: 8.23.1
+      ws: 8.23.3
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -4654,7 +4632,7 @@ snapshots:
       whatwg-encoding: 3.1.1
       whatwg-mimetype: 4.0.0
       whatwg-url: 14.2.0
-      ws: 8.23.1
+      ws: 8.23.3
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - bufferutil
@@ -4665,7 +4643,7 @@ snapshots:
 
   json5@2.2.3: {}
 
-  knex@3.3.0(mysql2@3.23.1(@types/node@22.20.7))(pg@8.23.1):
+  knex@3.3.0(mysql2@3.27.0(@types/node@22.20.7))(pg@8.23.1):
     dependencies:
       colorette: 2.0.19
       commander: 10.0.1
@@ -4682,12 +4660,12 @@ snapshots:
       tarn: 3.1.2
       tildify: 2.0.0
     optionalDependencies:
-      mysql2: 3.23.1(@types/node@22.20.7)
+      mysql2: 3.27.0(@types/node@22.20.7)
       pg: 8.23.1
     transitivePeerDependencies:
       - supports-color
 
-  launder@1.7.2:
+  launder@1.7.3:
     dependencies:
       dayjs: 1.11.23
 
@@ -4820,21 +4798,15 @@ snapshots:
 
   ms@2.1.3: {}
 
-  mysql2@3.23.1(@types/node@22.20.7):
+  mysql2@3.27.0(@types/node@22.20.7):
     dependencies:
       '@types/node': 22.20.7
       aws-ssl-profiles: 1.1.2
-      denque: 2.1.0
       generate-function: 2.3.1
       iconv-lite: 0.7.3
       long: 5.3.2
       lru.min: 1.1.5
-      named-placeholders: 1.1.6
       sql-escaper: 1.10.1
-
-  named-placeholders@1.1.6:
-    dependencies:
-      lru.min: 1.1.5
 
   nanoid@3.3.20: {}
 
@@ -4848,7 +4820,7 @@ snapshots:
 
   node-releases@2.0.66: {}
 
-  nodemailer@10.6.1: {}
+  nodemailer@10.6.7: {}
 
   nwsapi@2.2.28: {}
 
@@ -4881,8 +4853,6 @@ snapshots:
   p-map@7.1.1: {}
 
   p-try@2.2.0: {}
-
-  parse-srcset@1.0.2: {}
 
   parse5@7.3.0:
     dependencies:
@@ -5196,13 +5166,12 @@ snapshots:
 
   safer-buffer@2.1.2: {}
 
-  sanitize-html@2.18.2:
+  sanitize-html@2.19.0:
     dependencies:
       escape-string-regexp: 4.0.0
       htmlparser2: 12.0.0
       is-plain-object: 5.1.0
-      launder: 1.7.2
-      parse-srcset: 1.0.2
+      launder: 1.7.3
       postcss: 8.5.34
 
   saxes@6.0.0:
@@ -5312,7 +5281,7 @@ snapshots:
   socket.io-adapter@2.5.9:
     dependencies:
       debug: 4.4.3
-      ws: 8.23.1
+      ws: 8.23.3
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -5595,9 +5564,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.21.3: {}
-
-  ws@8.23.1: {}
+  ws@8.23.3: {}
 
   xml-name-validator@5.0.0: {}
 
