@@ -26,7 +26,7 @@ export function DashShell({ user, title, nav }) {
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
       <aside className="border-b border-slate-900/10 bg-white/70 backdrop-blur-xl md:sticky md:top-0 md:h-dvh md:w-64 md:border-b-0 md:border-r dark:border-white/[0.08] dark:bg-white/[0.02]">
-        <div className="font-display flex h-16 items-center gap-2.5 px-5 font-semibold tracking-[-0.02em]">
+        <div className="font-display flex h-16 items-center gap-2.5 px-5 font-semibold">
           <Link to="/" aria-label="The Coding Science"><LogoMark /></Link>
           {title}
         </div>

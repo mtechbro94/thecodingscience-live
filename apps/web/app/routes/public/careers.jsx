@@ -94,17 +94,17 @@ export default function Careers() {
 
   return (
     <>
-      <PageHeader accent="coral" title={t('careers.title')} intro={t('careers.intro')}>
+      <PageHeader title={t('careers.title')} intro={t('careers.intro')}>
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <a
             href={TRAINER_FORM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-base font-semibold text-brand-700 shadow-sm transition hover:bg-brand-50"
+            className="inline-flex h-12 items-center gap-2 rounded-lg bg-brand-700 px-6 text-base font-semibold text-white transition hover:bg-brand-800 dark:bg-brand-300 dark:text-slate-950"
           >
             Apply as a Trainer <ExternalLink aria-hidden="true" className="size-4" />
           </a>
-          <span className="text-sm text-brand-100">Part-time &amp; full-time mentor roles · J&amp;K &amp; Remote</span>
+          <span className="text-sm text-slate-600 dark:text-slate-400">Part-time &amp; full-time mentor roles · J&amp;K &amp; Remote</span>
         </div>
       </PageHeader>
 

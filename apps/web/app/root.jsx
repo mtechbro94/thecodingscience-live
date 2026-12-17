@@ -53,7 +53,7 @@ export function ErrorBoundary({ error }) {
       <p className="mt-4 text-slate-600 dark:text-slate-400">
         {notFound ? "The page you're looking for doesn't exist or has moved." : 'Please try again in a moment.'}
       </p>
-      <a href="/" className="mt-10 inline-flex h-11 items-center rounded-full bg-brand-700 px-6 text-sm font-semibold text-white hover:bg-brand-800 dark:bg-brand-300 dark:text-slate-950">Back to home</a>
+      <a href="/" className="mt-10 inline-flex h-11 items-center rounded-lg bg-brand-700 px-6 text-sm font-semibold text-white hover:bg-brand-800 dark:bg-brand-300 dark:text-slate-950">Back to home</a>
     </main>
   );
 }

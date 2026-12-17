@@ -49,7 +49,7 @@ function ListSection({ id, title, items, tick, icon: Icon = tick ? Check : Chevr
   if (!items?.length) return null;
   return (
     <section aria-labelledby={id} className="mt-12 first:mt-0 sm:mt-16 sm:first:mt-0">
-      <h2 id={id} className="text-3xl font-medium tracking-[-0.035em]">{title}</h2>
+      <h2 id={id} className="text-3xl font-medium">{title}</h2>
       <ul className={tick ? 'mt-4 grid gap-3 sm:grid-cols-2' : 'mt-4 space-y-2'}>
         {items.map((x) => (
           <li key={x} className="flex gap-2 text-slate-700 dark:text-slate-300">
@@ -82,7 +82,7 @@ function DemoForm({ slug }) {
     <section id="demo" aria-labelledby="demo-title" className="mt-16 scroll-mt-24">
       <Card className="relative overflow-hidden p-7 sm:p-9">
         <div aria-hidden="true" className="absolute -right-16 -top-16 size-64 rounded-full bg-brand-300/15 blur-3xl" />
-        <h2 id="demo-title" className="text-3xl font-medium tracking-[-0.035em]">{t('course.demoTitle')}</h2>
+        <h2 id="demo-title" className="text-3xl font-medium">{t('course.demoTitle')}</h2>
         <p className="mt-1 text-slate-600 dark:text-slate-400">{t('course.demoIntro')}</p>
         {done ? <Alert tone="success" className="mt-5">{done}</Alert> : (
           <form onSubmit={onSubmit} noValidate className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -178,7 +178,7 @@ export default function CourseDetail() {
         <ListSection id="projects" title={t('course.projects')} items={course.projects} />
         {course.tools?.length > 0 && (
           <section aria-labelledby="tools" className="mt-16">
-            <h2 id="tools" className="text-3xl font-medium tracking-[-0.035em]">{t('course.tools')}</h2>
+            <h2 id="tools" className="text-3xl font-medium">{t('course.tools')}</h2>
             <ul className="mt-4 flex flex-wrap gap-2">{course.tools.map((/** @type {string} */ x) => <li key={x}><Badge tone="neutral">{x}</Badge></li>)}</ul>
           </section>
         )}
@@ -186,7 +186,7 @@ export default function CourseDetail() {
 
         {course.trainer && (
           <section aria-labelledby="trainer" className="mt-16">
-            <h2 id="trainer" className="text-3xl font-medium tracking-[-0.035em]">{t('course.trainer')}</h2>
+            <h2 id="trainer" className="text-3xl font-medium">{t('course.trainer')}</h2>
             <Card className="mt-4 flex gap-4">
               <div className="font-display grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-300 text-xl font-medium text-slate-950">
                 {course.trainer.avatar_url ? <img src={course.trainer.avatar_url} alt="" className="size-full object-cover" /> : course.trainer.name[0]}
@@ -208,7 +208,7 @@ export default function CourseDetail() {
 
         {reviews.length > 0 && (
           <section aria-labelledby="reviews" className="mt-16">
-            <h2 id="reviews" className="text-3xl font-medium tracking-[-0.035em]">{t('course.studentsSay')}</h2>
+            <h2 id="reviews" className="text-3xl font-medium">{t('course.studentsSay')}</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {reviews.map((/** @type {any} */ r) => (
                 <Card key={r.id}>
@@ -222,7 +222,7 @@ export default function CourseDetail() {
         )}
         {course.faqs?.length > 0 && (
           <section aria-labelledby="faq" className="mt-16">
-            <h2 id="faq" className="text-3xl font-medium tracking-[-0.035em]">{t('course.faq')}</h2>
+            <h2 id="faq" className="text-3xl font-medium">{t('course.faq')}</h2>
             <div className="glass mt-6 divide-y divide-slate-900/[0.07] overflow-hidden rounded-card dark:divide-white/[0.07]">
               {course.faqs.map((/** @type {{ q: string, a: string }} */ f) => (
                 <details key={f.q} className="group transition-colors open:bg-slate-900/[0.02] dark:open:bg-white/[0.03]">
@@ -243,7 +243,7 @@ export default function CourseDetail() {
           <div className="space-y-4 p-5">
             <div>
               <p className="flex flex-wrap items-baseline gap-x-3">
-                <span className="font-display text-4xl font-medium tracking-[-0.04em]">{formatINR(course.price_paise)}</span>
+                <span className="font-display text-4xl font-medium">{formatINR(course.price_paise)}</span>
                 {strike && <s className="text-lg text-slate-500" aria-label={`${t('course.originalPrice')} ${formatINR(strike)}`}>{formatINR(strike)}</s>}
               </p>
               {strike && <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400">{t('course.save', { amount: formatINR(strike - course.price_paise) })}</p>}

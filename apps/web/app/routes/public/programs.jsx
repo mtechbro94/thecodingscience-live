@@ -27,12 +27,12 @@ export default function Programs() {
   const { t, lp } = useI18n();
   return (
     <>
-      <PageHeader accent="violet" title={t('programs.title')} intro={t('programs.intro')} />
+      <PageHeader title={t('programs.title')} intro={t('programs.intro')} />
       <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6">
         <section aria-labelledby="tracks">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600 dark:text-brand-400">Beginner → Intermediate → Advanced</p>
+              <p className="text-sm font-semibold text-brand-600 dark:text-brand-400">Beginner → Intermediate → Advanced</p>
               <h2 id="tracks" className="mt-1.5 text-2xl font-extrabold tracking-tight">{t('programs.tracks')}</h2>
             </div>
             <Link to={lp('/courses')} className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-300">Browse individual courses →</Link>
@@ -42,7 +42,7 @@ export default function Programs() {
         </section>
 
         <section aria-labelledby="level-guide" className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-8 dark:border-slate-800 dark:bg-slate-900/70">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600 dark:text-brand-400">Quick comparison</p>
+          <p className="text-sm font-semibold text-brand-600 dark:text-brand-400">Quick comparison</p>
           <h2 id="level-guide" className="mt-1.5 text-xl font-extrabold tracking-tight sm:text-2xl">Which level fits where you are today?</h2>
           <div className="mt-6 grid gap-5 md:grid-cols-3">
             {STAGE_GUIDE.map((s, idx) => (

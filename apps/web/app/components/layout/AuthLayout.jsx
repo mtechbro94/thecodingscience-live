@@ -13,7 +13,7 @@ export default function AuthLayout() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <aside className="m-3 hidden flex-col justify-between rounded-2xl bg-brand-800 p-10 text-white lg:flex dark:bg-slate-900 dark:ring-1 dark:ring-white/10">
-        <Link to="/" className="font-display flex w-fit items-center gap-2.5 text-lg font-semibold tracking-[-0.02em]">
+        <Link to="/" className="font-display flex w-fit items-center gap-2.5 text-lg font-semibold">
           <LogoMark className="size-10" />
           <span>The Coding Science</span>
         </Link>
@@ -42,7 +42,7 @@ export default function AuthLayout() {
 
       <div className="relative isolate flex min-h-dvh flex-col overflow-hidden">
         <header className="flex h-16 items-center justify-between px-4 sm:px-8">
-          <Link to="/" className="font-display flex items-center gap-2 font-semibold tracking-[-0.02em] lg:invisible">
+          <Link to="/" className="font-display flex items-center gap-2 font-semibold lg:invisible">
             <LogoMark className="size-9" />
             <span className="text-sm sm:text-base">The Coding Science</span>
           </Link>
