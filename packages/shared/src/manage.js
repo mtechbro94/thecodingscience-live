@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   APPLICATION_STATUSES, BLOG_STATUSES, CERTIFICATE_KINDS, COUPON_TYPES, COURSE_LEVELS, ENROLLMENT_STATUSES, INTERNSHIP_CATEGORIES,
-  COURSE_MODES, LEAD_SOURCES, LEAD_STAGES, LOCALES, MESSAGE_STATUSES, PUBLISH_STATUSES, REVIEW_STATUSES,
+  COURSE_MODES, LEAD_SOURCES, LEAD_STAGES, MESSAGE_STATUSES, PUBLISH_STATUSES, REVIEW_STATUSES,
 } from './enums.js';
 import { ROLES, USER_STATUSES } from './roles.js';
 
@@ -264,7 +264,6 @@ export const unclaimedPaymentSchema = z.object({
 });
 
 export const contentPutSchema = z.object({
-  locale: z.enum(LOCALES).default('en'),
   blocks: z.record(z.string().regex(/^[A-Za-z0-9_.-]{1,60}$/), z.unknown()),
 });
 export const settingsPutSchema = z.record(z.string().regex(/^[a-z0-9_]{1,60}$/), z.unknown());

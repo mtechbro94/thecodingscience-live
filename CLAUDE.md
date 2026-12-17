@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 The Coding Science platform: a pnpm monorepo (JavaScript ES modules, JSDoc types checked by `tsc --checkJs`).
-`PLATFORM.md` has feature notes (auth setup, Hindi, uploads, data import); `DEPLOY.md` is the deployment/cutover runbook.
+`PLATFORM.md` has feature notes (auth setup, uploads, data import); `DEPLOY.md` is the deployment/cutover runbook.
 
 ## Commands
 
@@ -65,22 +65,20 @@ legacy/          Old site's images + MySQL schema, used only by the ETL import (
   (list/search/sort/create/patch/delete + audit log). PATCH only writes keys the client sent.
 - **Realtime:** services call `publish()` / `notify()` from `lib/events.js` after commit; `realtime.js` relays bus
   events to Socket.IO rooms `user:{id}`, `role:admin`, `course:{id}` (handshake authenticated by the session cookie).
-- **Hindi content:** `?locale=hi` makes `lib/translate.js` overlay fields from the `translations` table, falling
-  back to English per field.
+- **English only:** there is no locale handling. The `translations` table and the `locale` columns on `users` and
+  `content_blocks` are unused leftovers (migrations are append-only); `content_blocks` rows are always `locale = 'en'`.
 - **ETL:** `etl/` imports the old MySQL site (`db:import-legacy`, `--dry-run`, `--reset`, `--images ../../legacy/images`);
   `transform.js` holds pure row mappers, unit-tested in `test/etl.test.js`.
 
 ### Web (`apps/web/app`)
 
-- **`routes.js`** is the route config. Public pages are generated twice by `publicRoutes(id)`: once at `/` and once
-  under `/hi` with ids prefixed `hi-`; a file used for several routes needs distinct ids. Old Flask URLs 301 via
-  `routes/legacy-redirects.jsx`.
+- **`routes.js`** is the route config. Public pages come from `publicRoutes()`; a file used for several routes needs
+  distinct ids. Old Flask URLs and old `/hi/...` links 301 via `routes/legacy-redirects.jsx`.
 - **Data:** `lib/api.js` is the only fetch wrapper. On the server it calls `API_ORIGIN`, in the browser `/api/v1`
   (or `VITE_API_URL`). It attaches the CSRF token and picks up rotated tokens from login responses.
   Loaders use `load()` (API 404 → route 404) or `loadOr()` (fallback for optional sections) from `lib/loaders.js`.
-- **i18n:** UI strings in `i18n/en.js` + `hi.js` (same keys, enforced by a test) via `useI18n()`, which also gives
-  `lp(path)` for locale-preserving links. Loaders wrap API paths in `withLocale(path, request)`. Dashboards and
-  checkout follow the learner's locale (`learnerLocale()`); trainer/admin/auth screens stay English.
+- **Text:** UI strings live in `i18n/en.js` and are read with `useI18n()` (admin-edited CMS blocks win over them).
+  `lp(path)` returns the path unchanged and is kept so links go through one helper.
 - Imports use the `~` alias for `app/`. Feature logic shared by several routes lives in `features/`, UI in `components/`.
 
 ## Conventions

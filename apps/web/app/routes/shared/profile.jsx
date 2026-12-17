@@ -21,7 +21,7 @@ export default function Profile() {
   );
 }
 
-/** @param {{ profile: { email: string, name: string, phone: string | null, role: string, locale: string, avatar_url: string | null } }} props */
+/** @param {{ profile: { email: string, name: string, phone: string | null, role: string, avatar_url: string | null } }} props */
 export function ProfileForm({ profile }) {
   const user = profile;
   const { t } = useI18n();

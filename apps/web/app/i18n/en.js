@@ -1,4 +1,4 @@
-/** English UI strings for the public site. Keys are grouped by page; Hindi lives in hi.js. */
+/** English UI strings for the public site. Keys are grouped by page; */
 export default {
   brand: 'The Coding Science',
   tagline: "Jammu & Kashmir's coding and AI academy — structured across Beginner, Intermediate, and Advanced pathways.",

@@ -12,7 +12,7 @@ export function loadUser(db) {
     try {
       const id = req.session?.userId;
       if (!id) return next();
-      const user = await db('users').where({ id }).first('id', 'email', 'name', 'role', 'status', 'locale', 'avatar_media_id');
+      const user = await db('users').where({ id }).first('id', 'email', 'name', 'role', 'status', 'avatar_media_id');
       if (!user || user.status !== 'active' || user.role !== req.session.role) {
         await resetSession(req);
         return next();

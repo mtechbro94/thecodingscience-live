@@ -131,7 +131,6 @@ describe('search + sitemap', () => {
     expect(res.type).toBe('application/xml');
     expect(res.text).toContain('/courses/python-programming</loc>');
     expect(res.text).toContain('/trainers/mentor-one</loc>');
-    expect(res.text).not.toContain('/hi/');
     expect(res.text).not.toContain('secret-draft');
   });
 });

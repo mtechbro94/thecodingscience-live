@@ -232,10 +232,10 @@ export function classesService(db) {
         const claimed = await db('class_sessions').where({ id: s.id }).whereNull('reminder_sent_at').update({ reminder_sent_at: db.fn.now() });
         if (!claimed) continue;
         const students = await db('enrollments as e').join('users as u', 'u.id', 'e.user_id')
-          .where({ 'e.batch_id': s.batch_id, 'e.status': 'active' }).select('u.id', 'u.email', 'u.name', 'u.locale');
+          .where({ 'e.batch_id': s.batch_id, 'e.status': 'active' }).select('u.id', 'u.email', 'u.name');
         await notify(db, students.map((u) => u.id), 'class.reminder', { courseId: s.course_id, courseTitle: s.course_title, title: s.title, startsAt: s.starts_at });
         for (const u of students) {
-          await mailer.send({ to: u.email, ...classReminderEmail({ name: u.name, course: s.course_title, title: s.title, startsAt: s.starts_at, link: `${env.WEB_ORIGIN}/dashboard/courses/${s.course_id}`, locale: u.locale }) })
+          await mailer.send({ to: u.email, ...classReminderEmail({ name: u.name, course: s.course_title, title: s.title, startsAt: s.starts_at, link: `${env.WEB_ORIGIN}/dashboard/courses/${s.course_id}` }) })
             .catch((err) => logger.warn({ err, sessionId: s.id }, 'class reminder email failed'));
           sent++;
         }

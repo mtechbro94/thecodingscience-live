@@ -78,7 +78,7 @@ export function meRoutes({ db }) {
 
   r.get('/me/profile', requireAuth, handle(async (_req, res) => ({
     data: await db('users as u').where('u.id', res.locals.user.id)
-      .first('u.id', 'u.email', 'u.name', 'u.phone', 'u.role', 'u.locale', db.raw('(select url from media m where m.id = u.avatar_media_id) as avatar_url')),
+      .first('u.id', 'u.email', 'u.name', 'u.phone', 'u.role', db.raw('(select url from media m where m.id = u.avatar_media_id) as avatar_url')),
   })));
 
   r.patch('/me/profile', requireAuth, validate('body', profileSchema), handle(async (_req, res) => {
@@ -87,9 +87,8 @@ export function meRoutes({ db }) {
     const patch = {};
     if (b.name !== undefined) patch.name = b.name;
     if (b.phone !== undefined) patch.phone = b.phone || null;
-    if (b.locale !== undefined) patch.locale = b.locale;
     if (!Object.keys(patch).length) throw new AppError('bad_request', 'Nothing to update');
-    const [user] = await db('users').where({ id: res.locals.user.id }).update(patch).returning(['id', 'email', 'name', 'phone', 'role', 'locale']);
+    const [user] = await db('users').where({ id: res.locals.user.id }).update(patch).returning(['id', 'email', 'name', 'phone', 'role']);
     return { data: user };
   }));
 

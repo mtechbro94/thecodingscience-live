@@ -50,7 +50,6 @@ export const resetPasswordSchema = z.object({
 export const profileSchema = z.object({
   name: z.string().trim().min(2).max(120).optional(),
   phone: phone.optional().or(z.literal('')),
-  locale: z.enum(['en', 'hi']).optional(),
 });
 
 /** What is being bought. The server always prices it; the client never sends an amount. */

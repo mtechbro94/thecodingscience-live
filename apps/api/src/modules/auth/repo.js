@@ -1,6 +1,6 @@
 /** All SQL for the auth module. */
 
-const PUBLIC_USER = ['id', 'email', 'name', 'phone', 'role', 'status', 'locale', 'avatar_media_id', 'password_hash'];
+const PUBLIC_USER = ['id', 'email', 'name', 'phone', 'role', 'status', 'avatar_media_id', 'password_hash'];
 
 /** @param {import('knex').Knex} db */
 export function authRepo(db) {

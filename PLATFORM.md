@@ -58,9 +58,8 @@ pnpm typecheck
 | 3d · Dashboards API | Student (`/me/*`), trainer (`/trainer/*`) and admin (`/admin/*`) endpoints, generic admin CRUD, UPI verify queue, CMS + settings, audit log | ✅ |
 | 4 · Frontend | Public pages, auth, checkout; student course space (player, progress, reviews), trainer course + blog tools, admin overview, UPI queue, orders, generic resource tables with drawer editors, inbox, CMS, settings, audit log | ✅ |
 | Platform · realtime | Socket.IO relay on the session cookie, rooms per user/role/course, notification bell, live admin queues | ✅ |
-| Platform · email jobs | pg-boss `email` queue with retries, en/hi templates, inline or separate worker (`WORKER=separate`, `pnpm --filter api worker`) | ✅ |
+| Platform · email jobs | pg-boss `email` queue with retries, English templates, inline or separate worker (`WORKER=separate`, `pnpm --filter api worker`) | ✅ |
 | Platform · uploads | Presigned uploads to local disk or R2, `media` rows, avatars, covers, story photos, course files, private résumés with signed links | ✅ |
-| Platform · Hindi | `/hi/…` versions of every public page, i18next UI strings (`apps/web/app/i18n`), hreflang + canonical, `?locale=hi` API overlay from `translations` with English fallback, admin "Hindi version" editors | ✅ |
 | Platform · ETL | MySQL → Postgres import (`db:import-legacy`), dry run, re-runnable with `--reset`, image copy | ✅ |
 
 ## Auth setup notes
@@ -71,20 +70,6 @@ pnpm typecheck
 - **Seeded logins (dev only):** admin from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`; trainer `trainer@example.com` / `trainer-demo`.
 - In production the web app reaches the API at `VITE_API_URL` (e.g. `https://api.thecodingscience.com/api/v1`) with
   `COOKIE_DOMAIN=.thecodingscience.com`; in dev Vite proxies `/api` so everything is same-origin.
-
-## Hindi (i18n)
-
-English has no prefix; every public page also exists under `/hi` (registered twice in `app/routes.js`).
-UI text comes from `app/i18n/en.js` and `hi.js` (same keys; a test checks they match) through `useI18n()`,
-which also gives `lp(path)` to keep links in the current language. Loaders wrap API paths in
-`withLocale(path, request)` so the API overlays Hindi fields from the `translations` table, falling back to
-English per field. Admins fill those in from the "Hindi version" panel on courses, tracks, combos, posts,
-internships, positions and stories.
-
-The student dashboard follows the language on the learner's profile, and checkout follows the language they
-were last reading on the public site (`learnerLocale()`, stored by `SiteLayout`), falling back to the profile.
-Both wrap their pages in an `I18nextProvider`; `useI18n()` reads the nearest one, so trainer, admin and auth
-screens (which have none) stay English. Checkout item titles come back in Hindi when one is saved.
 
 ## Importing the live MySQL data
 
@@ -112,7 +97,7 @@ variables for Cloudflare R2. Résumés are private: admins open them through `GE
 
 ## Open decisions (defaults in use)
 
-From the architecture's "Decisions needed": React Router framework mode · Knex · English + Hindi ·
+From the architecture's "Decisions needed": React Router framework mode · Knex · English only ·
 Google-only student login · UPI manual flow kept beside Razorpay · recordings as external links ·
 managed hosting · current indigo brand. No paid service is set up; Razorpay, Google, Resend and R2
 run on env placeholders until keys are provided.
@@ -125,7 +110,7 @@ run on env placeholders until keys are provided.
   A past batch date is hidden automatically.
 - "Book a free demo class" posts to `POST /demo-requests`; requests land in the admin inbox as `kind = 'demo'`
   with the course and preferred time, and alert `ADMIN_ALERT_EMAIL`.
-- `/privacy`, `/terms`, `/refund-policy` (and `/hi/…`) are in `routes/public/legal.jsx`, filled with
+- `/privacy`, `/terms`, `/refund-policy` are in `routes/public/legal.jsx`, filled with
   `company_name`, `support_email`/`contact_email` and `address` from settings. Review the refund windows before launch.
 - The WhatsApp button uses the `whatsapp_number` setting, falling back to `contact_phone`.
 - The home stats strip shows only from 100 active students (`STATS_MIN_STUDENTS` in `home.jsx`).
@@ -189,7 +174,7 @@ run on env placeholders until keys are provided.
   courses belong to a programme are all editable under Admin → Tracks and Courses.
 - **Site text:** Admin → Site content lists the built-in text of each section. Pick a line, change it and save; the
   public site shows it per language and falls back to the original when a block is removed. Behind this,
-  `GET /content?locale=` returns every block as `"page.key"` and `useI18n().t` prefers it over the built-in string.
+  `GET /content` returns every block as `"page.key"` and `useI18n().t` prefers it over the built-in string.
 - **Page banners and card covers** use the photos in `apps/web/public/images`; a course, programme or post with its own
   uploaded cover shows that instead.
 
@@ -197,6 +182,7 @@ run on env placeholders until keys are provided.
 
 - **Team:** Admin → Team manages the trainers shown on the About and home pages: name, photo upload, expertise (one per
   line), order and visibility. Only trainer expertise is shown, no job titles. Public read: `GET /team`.
-- **English only:** the Hindi site, language switcher and per-item Hindi editors are gone; `/hi/…` links redirect to the
-  English page. The API still accepts a `locale` parameter and keeps its `translations` table, unused, so it can be
-  switched back on later. Dark mode is unchanged.
+- **English only:** the Hindi site, language switcher, per-item Hindi editors, Hindi email templates, the `?locale`
+  API overlay and the profile language setting are all removed; old `/hi/…` links redirect to the English page. The
+  `translations` table and the `locale` columns on `users` and `content_blocks` are left in the database, unused
+  (migrations are append-only). The site is light by default; dark mode is an opt-in toggle.

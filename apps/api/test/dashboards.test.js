@@ -57,8 +57,8 @@ describe('student', () => {
 
   it('updates the profile and reads notifications', async () => {
     const s = await signIn('student', 'stu@gmail.com');
-    const p = await s.patch('/me/profile', { name: 'New Name', phone: '+91 98765 43210', locale: 'hi' });
-    expect(p.body.data).toMatchObject({ name: 'New Name', locale: 'hi' });
+    const p = await s.patch('/me/profile', { name: 'New Name', phone: '+91 98765 43210' });
+    expect(p.body.data).toMatchObject({ name: 'New Name', phone: '+91 98765 43210' });
 
     await db('notifications').insert([{ user_id: s.userId, type: 'x', payload: '{}' }, { user_id: s.userId, type: 'y', payload: '{}' }]);
     const list = await s.get('/me/notifications');

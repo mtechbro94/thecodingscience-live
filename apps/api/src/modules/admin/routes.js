@@ -3,8 +3,8 @@ import { z } from 'zod';
 import {
   adminCertificateSchema, adminUserCreateSchema, adminUserUpdateSchema, applicationPatchSchema, contentPutSchema, enrollmentGrantSchema,
   enrollmentPatchSchema, idParam, listQuery, messagePatchSchema, paymentDecisionSchema, reviewPatchSchema,
-  settingsPutSchema, unclaimedPaymentSchema, translationParams, translationPutSchema, TRANSLATABLE,
-  APPLICATION_STATUSES, CERTIFICATE_KINDS, ENROLLMENT_STATUSES, LOCALES, MESSAGE_STATUSES, ORDER_STATUSES, PAYMENT_METHODS,
+  settingsPutSchema, unclaimedPaymentSchema,
+  APPLICATION_STATUSES, CERTIFICATE_KINDS, ENROLLMENT_STATUSES, MESSAGE_STATUSES, ORDER_STATUSES, PAYMENT_METHODS,
   PAYMENT_STATUSES, REVIEW_STATUSES, ROLES, USER_STATUSES,
 } from '@tcs/shared';
 import { validate } from '../../middleware/validate.js';
@@ -77,7 +77,7 @@ export function adminRoutes(deps) {
   }));
 
   // ---------- Users ----------
-  const userCols = ['u.id', 'u.email', 'u.name', 'u.phone', 'u.role', 'u.status', 'u.locale', 'u.last_login_at', 'u.created_at',
+  const userCols = ['u.id', 'u.email', 'u.name', 'u.phone', 'u.role', 'u.status', 'u.last_login_at', 'u.created_at',
     db.raw('(u.google_sub is not null) as has_google'), db.raw('(u.password_hash is not null) as has_password')];
 
   r.get('/admin/users', validate('query', listQuery.extend({ role: z.enum(ROLES).optional(), status: z.enum(USER_STATUSES).optional() })), handle(async (_req, res) => {
@@ -234,8 +234,8 @@ export function adminRoutes(deps) {
       await notify(db, [payment.user_id], 'payment.verified', { orderId: payment.order_id });
     } else {
       await notify(db, [payment.user_id], 'payment.rejected', { orderId: payment.order_id, note: note ?? null });
-      const u = await db('users').where({ id: payment.user_id }).first('email', 'name', 'locale');
-      await deps.mailer.send({ to: u.email, ...paymentRejectedEmail({ name: u.name, orderId: payment.order_id, utr: payment.utr, note, link: `${env.WEB_ORIGIN}/checkout/orders/${payment.order_id}/upi`, locale: u.locale }) })
+      const u = await db('users').where({ id: payment.user_id }).first('email', 'name');
+      await deps.mailer.send({ to: u.email, ...paymentRejectedEmail({ name: u.name, orderId: payment.order_id, utr: payment.utr, note, link: `${env.WEB_ORIGIN}/checkout/orders/${payment.order_id}/upi` }) })
         .catch((err) => req.log?.warn({ err }, 'rejection email failed'));
     }
     const updated = await db('payments').where({ id }).first('id', 'status', 'verified_at');
@@ -297,8 +297,8 @@ export function adminRoutes(deps) {
     await log(res, 'enrollments.grant', 'enrollments', row.id, { userId, courseId });
     await notify(db, [userId], 'enrollment.activated', { courseId, courseTitle: course.title });
     publish('enrollment.activated', [`user:${userId}`], { userId, courseIds: [courseId] });
-    const u = await db('users').where({ id: userId }).first('email', 'name', 'locale');
-    await deps.mailer.send({ to: u.email, ...enrollmentGrantedEmail({ name: u.name, title: course.title, link: `${env.WEB_ORIGIN}/dashboard/courses/${courseId}`, locale: u.locale }) })
+    const u = await db('users').where({ id: userId }).first('email', 'name');
+    await deps.mailer.send({ to: u.email, ...enrollmentGrantedEmail({ name: u.name, title: course.title, link: `${env.WEB_ORIGIN}/dashboard/courses/${courseId}` }) })
       .catch(() => {});
     res.status(201);
     return { data: row };
@@ -379,46 +379,16 @@ export function adminRoutes(deps) {
   // ---------- CMS content + settings ----------
   const pageParam = z.object({ page: z.string().regex(/^[a-z0-9-]{1,50}$/) });
 
-  // Hindi (and later other) versions of catalog content; public reads fall back to English per field.
-  const TRANSLATION_TABLE = /** @type {const} */ ({
-    course: 'courses', track: 'career_tracks', combo: 'combo_programs', blog: 'blogs',
-    story: 'success_stories', internship: 'internships', position: 'trainer_positions',
-  });
-  r.get('/admin/translations/:type/:id', validate('params', translationParams), validate('query', z.object({ locale: z.enum(['hi']).default('hi') })), handle(async (_req, res) => {
-    const { type, id } = res.locals.params;
-    const rows = await db('translations').where({ entity_type: type, entity_id: id, locale: res.locals.query.locale }).select('field', 'value');
-    return { data: { fields: TRANSLATABLE[/** @type {keyof typeof TRANSLATABLE} */ (type)], values: Object.fromEntries(rows.map((t) => [t.field, t.value])) } };
-  }));
-  r.put('/admin/translations/:type/:id', validate('params', translationParams), validate('body', translationPutSchema), handle(async (_req, res) => {
-    const { type, id } = res.locals.params;
-    const t = /** @type {keyof typeof TRANSLATABLE} */ (type);
-    const { locale, fields } = res.locals.body;
-    /** @type {readonly string[]} */
-    const allowed = TRANSLATABLE[t];
-    const bad = Object.keys(fields).filter((f) => !allowed.includes(f));
-    if (bad.length) throw new AppError('validation_failed', 'Some fields cannot be translated', Object.fromEntries(bad.map((f) => [`fields.${f}`, ['Not a translatable field']])));
-    if (!(await db(TRANSLATION_TABLE[t]).where({ id }).first('id'))) throw notFound('Item');
-    await db.transaction(async (trx) => {
-      for (const [field, value] of Object.entries(fields)) {
-        const key = { entity_type: t, entity_id: id, field, locale };
-        if (value.trim() === '') await trx('translations').where(key).del();
-        else await trx('translations').insert({ ...key, value }).onConflict(['entity_type', 'entity_id', 'field', 'locale']).merge({ value });
-      }
-    });
-    await log(res, 'translation.update', TRANSLATION_TABLE[t], id, { locale, fields: Object.keys(fields) });
-    const rows = await db('translations').where({ entity_type: t, entity_id: id, locale }).select('field', 'value');
-    return { data: { fields: allowed, values: Object.fromEntries(rows.map((x) => [x.field, x.value])) } };
-  }));
-
-  r.get('/admin/content/:page', validate('params', pageParam), validate('query', z.object({ locale: z.enum(LOCALES).default('en') })), handle(async (_req, res) => {
-    const rows = await db('content_blocks').where({ page: res.locals.params.page, locale: res.locals.query.locale }).select('key', 'value', 'updated_at');
-    return { data: Object.fromEntries(rows.map((row) => [row.key, row.value])), meta: { locale: res.locals.query.locale } };
+  r.get('/admin/content/:page', validate('params', pageParam), handle(async (_req, res) => {
+    const rows = await db('content_blocks').where({ page: res.locals.params.page, locale: 'en' }).select('key', 'value', 'updated_at');
+    return { data: Object.fromEntries(rows.map((row) => [row.key, row.value])) };
   }));
 
   /** Upsert the given blocks; a null value removes that block. */
   r.put('/admin/content/:page', validate('params', pageParam), validate('body', contentPutSchema), handle(async (_req, res) => {
     const { page } = res.locals.params;
-    const { locale, blocks } = res.locals.body;
+    const { blocks } = res.locals.body;
+    const locale = 'en';
     await db.transaction(async (trx) => {
       for (const [key, value] of Object.entries(/** @type {Record<string, unknown>} */ (blocks))) {
         if (value === null) await trx('content_blocks').where({ page, key, locale }).del();

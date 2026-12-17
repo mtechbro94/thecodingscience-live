@@ -52,7 +52,7 @@ export function authService({ db, mailer }) {
       if (recentSends >= 3) throw new AppError('rate_limited', 'Too many login codes sent. Please wait and try again.');
       const code = otpCode();
       await repo.createOtp({ userId: user.id, email: user.email, codeHash: hashToken(code), ttlMin: OTP_TTL_MIN });
-      await mailer.send({ to: user.email, ...otpEmail({ name: user.name, code, locale: user.locale }) });
+      await mailer.send({ to: user.email, ...otpEmail({ name: user.name, code }) });
       return user;
     },
 
@@ -117,7 +117,7 @@ export function authService({ db, mailer }) {
       const token = randomToken();
       await repo.createReset(user.id, hashToken(token));
       const link = `${env.WEB_ORIGIN}/reset-password?token=${encodeURIComponent(token)}`;
-      await mailer.send({ to: user.email, ...resetEmail({ name: user.name, link, locale: user.locale }) });
+      await mailer.send({ to: user.email, ...resetEmail({ name: user.name, link }) });
     },
 
     /** @param {string} token @param {string} password */

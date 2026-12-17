@@ -139,10 +139,10 @@ export function checkoutService({ db, razorpay, mailer }) {
     publish('payment.verified', [`user:${result.order.user_id}`, 'role:admin'], { orderId, status: 'paid' });
     publish('enrollment.activated', [`user:${result.order.user_id}`], { userId: result.order.user_id, courseIds: result.item.courseIds, orderId });
     // After commit: receipt email (best-effort; moves onto the job queue in the platform phase).
-    const user = await db('users').where({ id: result.order.user_id }).first('email', 'name', 'locale');
+    const user = await db('users').where({ id: result.order.user_id }).first('email', 'name');
     mailer.send({
       to: user.email,
-      ...receiptEmail({ name: user.name, title: result.item.title, amountPaise: result.order.total_paise, orderId, link: `${env.WEB_ORIGIN}/dashboard`, locale: user.locale }),
+      ...receiptEmail({ name: user.name, title: result.item.title, amountPaise: result.order.total_paise, orderId, link: `${env.WEB_ORIGIN}/dashboard` }),
     }).catch((err) => logger.warn({ err, orderId }, 'receipt email failed'));
     return true;
   }

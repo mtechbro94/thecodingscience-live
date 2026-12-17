@@ -10,7 +10,6 @@ import { paginate, sortSpec } from '../../lib/paginate.js';
 import { renderMarkdown } from '../../lib/markdown.js';
 import { catalogRepo } from './repo.js';
 import { classesService } from '../classes/service.js';
-import { reqLocale, translate, translateOne } from '../../lib/translate.js';
 
 const slugParam = z.object({ slug: z.string().regex(/^[a-z0-9-]{1,100}$/) });
 const courseList = listQuery.extend({
@@ -30,7 +29,6 @@ export function catalogRoutes({ db }) {
     const f = res.locals.query;
     const [col, dir] = sortSpec(f.sort, { price: 'c.price_paise', title: 'c.title', newest: 'c.created_at' }, ['c.featured', 'desc']);
     const page = await paginate(repo.coursesQuery(f), f, (q) => repo.courseCard(q).orderBy([{ column: col, order: dir }, { column: 'c.id', order: 'desc' }]));
-    await translate(db, 'course', page.data, reqLocale(req));
     return page;
   }));
 
@@ -42,7 +40,7 @@ export function catalogRoutes({ db }) {
   }));
 
   r.get('/courses/:slug', cache(300), validate('params', slugParam), handle(async (req, res) => {
-    const course = await translateOne(db, 'course', await repo.courseBySlug(res.locals.params.slug), reqLocale(req));
+    const course = await repo.courseBySlug(res.locals.params.slug);
     if (!course) throw notFound('Course');
     const [modules, trainer, batches] = await Promise.all([repo.modules(course.id), course.trainer_id ? repo.trainer(course.trainer_id) : null, classesService(db).openBatches(course.id)]);
     const { description_md: md, trainer_id: _t, faq_md: faq, ...rest } = course;
@@ -71,21 +69,19 @@ export function catalogRoutes({ db }) {
   }));
 
   r.get('/tracks', cache(300), handle(async (req) => ({
-    data: await translate(db, 'track', await repo.trackCard(repo.tracksQuery()).orderBy([{ column: 't.sort_order' }, { column: 't.id' }]), reqLocale(req)),
+    data: await repo.trackCard(repo.tracksQuery()).orderBy([{ column: 't.sort_order' }, { column: 't.id' }]),
   })));
 
   r.get('/tracks/:slug', cache(300), validate('params', slugParam), handle(async (req, res) => {
-    const locale = reqLocale(req);
-    const track = await translateOne(db, 'track', await repo.trackBySlug(res.locals.params.slug), locale);
+    const track = await repo.trackBySlug(res.locals.params.slug);
     if (!track) throw notFound('Career track');
     const { search: _s, cover_media_id: _c, ...rest } = track;
-    return { data: { ...rest, courses: await translate(db, 'course', await repo.trackCourses(track.id), locale) } };
+    return { data: { ...rest, courses: await repo.trackCourses(track.id) } };
   }));
 
   r.get('/combos', cache(300), handle(async (req) => {
-    const locale = reqLocale(req);
-    const combos = await translate(db, 'combo', await repo.combos(), locale);
-    const courses = combos.length ? await translate(db, 'course', await repo.comboCourses(combos.map((c) => c.id)), locale) : [];
+    const combos = await repo.combos();
+    const courses = combos.length ? await repo.comboCourses(combos.map((c) => c.id)) : [];
     return {
       data: combos.map((c) => ({ ...c, courses: courses.filter((x) => x.program_id === c.id).map(({ program_id: _p, ...x }) => x) })),
     };

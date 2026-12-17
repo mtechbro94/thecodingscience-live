@@ -6,7 +6,6 @@ import { notFound } from '../../middleware/errors.js';
 import { cache, handle } from '../../lib/http.js';
 import { paginate } from '../../lib/paginate.js';
 import { renderMarkdown } from '../../lib/markdown.js';
-import { reqLocale, translate, translateOne } from '../../lib/translate.js';
 
 /** Public blog reads. @param {{ db: import('knex').Knex }} deps */
 export function blogRoutes({ db }) {
@@ -23,12 +22,11 @@ export function blogRoutes({ db }) {
     const q = base();
     if (f.q) q.whereRaw(`b.search @@ websearch_to_tsquery('english', ?)`, [f.q]);
     const page = await paginate(q, f, (x) => card(x).orderBy('b.published_at', 'desc'));
-    await translate(db, 'blog', page.data, reqLocale(req));
     return page;
   }));
 
   r.get('/blogs/:slug', cache(300), validate('params', z.object({ slug: z.string().max(200) })), handle(async (req, res) => {
-    const post = await translateOne(db, 'blog', await card(base()).select('b.content_md', 'b.updated_at').where('b.slug', res.locals.params.slug).first(), reqLocale(req));
+    const post = await card(base()).select('b.content_md', 'b.updated_at').where('b.slug', res.locals.params.slug).first();
     if (!post) throw notFound('Post');
     const { content_md: md, ...rest } = post;
     return { data: { ...rest, content_html: renderMarkdown(md) } };

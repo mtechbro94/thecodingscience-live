@@ -7,7 +7,6 @@ import { limiter } from '../../middleware/rateLimit.js';
 import { AppError } from '../../middleware/errors.js';
 import { handle } from '../../lib/http.js';
 import { logger } from '../../lib/logger.js';
-import { itemTitle, reqLocale } from '../../lib/translate.js';
 import { classesService } from '../classes/service.js';
 import { checkoutService } from './service.js';
 
@@ -31,11 +30,10 @@ export function checkoutRoutes(deps) {
 
   r.post('/checkout/quote', student, validate('body', checkoutItemSchema), handle(async (req, res) => {
     const q = await svc.quote(res.locals.user.id, res.locals.body);
-    const title = await itemTitle(deps.db, q.item.type, q.item.id, q.item.title, reqLocale(req));
     const batches = q.item.type === 'course' ? await classesService(deps.db).openBatches(q.item.id) : [];
     return {
       data: {
-        item: { type: q.item.type, slug: q.item.slug, title, courseCount: q.item.courseIds.length },
+        item: { type: q.item.type, slug: q.item.slug, title: q.item.title, courseCount: q.item.courseIds.length },
         subtotal: q.subtotal, discount: q.discount, total: q.total, coupon: q.coupon ? { code: q.coupon.code } : null, batches,
       },
     };
@@ -53,7 +51,6 @@ export function checkoutRoutes(deps) {
 
   r.get('/checkout/orders/:id', student, validate('params', orderParam), handle(async (req, res) => {
     const order = await svc.orderStatus(res.locals.user.id, res.locals.params.id);
-    order.itemTitle = await itemTitle(deps.db, order.itemType, order.itemId, order.itemTitle, reqLocale(req));
     return { data: order };
   }));
 
