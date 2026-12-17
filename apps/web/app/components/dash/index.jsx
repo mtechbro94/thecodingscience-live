@@ -79,13 +79,17 @@ export function DataTable({ columns, rows, onRowClick, rowKey = (/** @type {any}
       </table>
       <ul className="divide-y divide-slate-900/[0.06] sm:hidden dark:divide-white/[0.06]">
         {rows.map((row) => (
-          <li key={rowKey(row)}>
-            <button type="button" disabled={!onRowClick} onClick={() => onRowClick?.(row)} className="block w-full px-4 py-3 text-left text-sm">
-              <span className="block font-semibold">{cell(columns[0], row)}</span>
-              <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-slate-600 dark:text-slate-400">
-                {columns.slice(1).map((c) => <span key={c.key}>{cell(c, row)}</span>)}
-              </span>
-            </button>
+          // Same pattern as the table row: the whole item is tappable, the title is the keyboard target,
+          // so cells may hold their own buttons (no button inside a button).
+          <li key={rowKey(row)} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cn('px-4 py-3 text-sm', onRowClick && 'cursor-pointer')}>
+            <span className="block font-semibold">
+              {onRowClick
+                ? <button type="button" className="text-left" onClick={(e) => { e.stopPropagation(); onRowClick(row); }}>{cell(columns[0], row)}</button>
+                : cell(columns[0], row)}
+            </span>
+            <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-slate-600 dark:text-slate-400">
+              {columns.slice(1).map((c) => <span key={c.key}>{cell(c, row)}</span>)}
+            </span>
           </li>
         ))}
       </ul>
@@ -156,7 +160,7 @@ export function ListToolbar({ filters = [], placeholder = 'Search…' }) {
         className="h-10 min-w-0 flex-1 basis-full rounded-xl border border-slate-300 bg-white px-3 text-sm sm:max-w-xs sm:basis-auto dark:border-slate-700 dark:bg-slate-900" />
       {filters.map((f) => (
         <select key={f.name} aria-label={f.label} value={params.get(f.name) ?? ''} onChange={(e) => set(f.name, e.target.value)}
-          className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900">
+          className="h-10 min-w-0 max-w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900">
           <option value="">{f.label}: all</option>
           {f.options.map((o) => {
             const [value, label] = Array.isArray(o) ? o : [o, o.replace(/_/g, ' ')];

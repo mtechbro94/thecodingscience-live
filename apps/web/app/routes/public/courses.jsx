@@ -68,7 +68,7 @@ export default function Courses() {
             )}
           >
             <span className="text-sm font-bold">{t('common.all')}</span>
-            <span className={cn('mt-1 text-xs', level === '' ? 'text-slate-300 dark:text-slate-600' : 'text-slate-500')}>Browse every stage together</span>
+            <span className={cn('mt-1 text-xs', level === '' ? 'text-slate-300 dark:text-slate-800' : 'text-slate-500')}>Browse every stage together</span>
           </Link>
           {levels.map((l) => {
             const active = level === l;
@@ -107,7 +107,7 @@ export default function Courses() {
                   <div className="mb-6 flex flex-col justify-between gap-3 border-b border-slate-200/80 pb-4 sm:flex-row sm:items-end dark:border-slate-800">
                     <div>
                       <div className="flex items-center gap-2.5">
-                        <span className="tabular-nums text-xs font-semibold text-slate-400">0{idx + 1}</span>
+                        <span className="tabular-nums text-xs font-semibold text-slate-500">0{idx + 1}</span>
                         <span aria-hidden="true" className={cn('size-2 rounded-full', info?.dot)} />
                         <h2 id={`level-${l}`} className="text-xl font-extrabold tracking-tight sm:text-2xl">{t(`level.${l}`)}</h2>
                         <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">

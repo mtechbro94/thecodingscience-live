@@ -37,7 +37,7 @@ export function CourseCard({ course }) {
         {(start || fewSeats) && (
           <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium">
             {start && <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300"><CalendarDays aria-hidden="true" className="size-3.5 text-brand-600 dark:text-brand-300" />{t('course.starts', { date: start.toLocaleDateString(`${locale}-IN`, { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }) })}</span>}
-            {fewSeats && <span className="font-semibold text-accent-600 dark:text-accent-400">{t('course.seatsLeft', { count: course.seats_left })}</span>}
+            {fewSeats && <span className="font-semibold text-accent-700 dark:text-accent-400">{t('course.seatsLeft', { count: course.seats_left })}</span>}
           </p>
         )}
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-900/[0.07] pt-4 dark:border-white/[0.08]">
@@ -47,7 +47,7 @@ export function CourseCard({ course }) {
           </p>
           {course.review_count > 0 ? (
             <span className="tabular-nums inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-400">
-              <Star aria-hidden="true" className="size-3.5 text-amber-500" fill="currentColor" />{course.rating} <span className="text-slate-400">({course.review_count})</span>
+              <Star aria-hidden="true" className="size-3.5 text-amber-500" fill="currentColor" />{course.rating} <span className="text-slate-500">({course.review_count})</span>
             </span>
           ) : (
             <span className="grid size-9 place-items-center rounded-lg bg-slate-900/[0.05] text-slate-700 transition-colors duration-200 group-hover:bg-brand-700 group-hover:text-white dark:bg-white/[0.07] dark:text-slate-200 dark:group-hover:bg-brand-300 dark:group-hover:text-slate-950">

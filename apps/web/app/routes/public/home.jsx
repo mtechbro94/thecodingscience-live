@@ -267,7 +267,7 @@ export default function Home() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold">{t('home.nextBatch')} · {t('home.starts', { date: fmtDate(next.at) })}</span>
                   <span className="block truncate text-sm text-slate-600 dark:text-slate-400">{next.c.title}</span>
-                  {next.c.seats_left > 0 && next.c.seats_left <= 10 && <span className="block text-xs font-medium text-accent-600 dark:text-accent-400">{t('course.seatsLeft', { count: next.c.seats_left })}</span>}
+                  {next.c.seats_left > 0 && next.c.seats_left <= 10 && <span className="block text-xs font-medium text-accent-700 dark:text-accent-400">{t('course.seatsLeft', { count: next.c.seats_left })}</span>}
                 </span>
                 <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5" />
               </Link>
@@ -306,7 +306,7 @@ export default function Home() {
         <div className="stagger mt-10 grid gap-x-10 gap-y-10 md:grid-cols-3">
           {PILLARS.map((p, i) => (
             <div key={p.title} className="border-t-2 border-brand-700 pt-5 dark:border-brand-300">
-              <span className="font-display text-sm font-semibold text-accent-600 dark:text-accent-400">0{i + 1}</span>
+              <span className="font-display text-sm font-semibold text-accent-700 dark:text-accent-400">0{i + 1}</span>
               <h3 className="mt-2 text-xl font-semibold leading-snug">{p.title}</h3>
               <p className="mt-3 leading-relaxed text-slate-600 dark:text-slate-400">{p.body}</p>
             </div>

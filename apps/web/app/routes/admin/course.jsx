@@ -30,7 +30,7 @@ export default function AdminCourse() {
           <div className="grid gap-6 xl:grid-cols-2">
             <Card>
               <h2 className="mb-4 font-bold">Details</h2>
-              <FieldForm key={`${c.id}-${trainerOptions.length}-${c.updated_at}`} row={c} onSubmit={async (b) => { await mutate(`/admin/courses/${id}`, 'PATCH', b); await reload(); }} fields={[
+              <FieldForm key={`${c.id}-${trainerOptions.length}`} row={c} onSubmit={async (b) => { await mutate(`/admin/courses/${id}`, 'PATCH', b); await reload(); }} fields={[
                 { name: 'title', label: 'Title', required: true },
                 { name: 'slug', label: 'URL slug' },
                 { name: 'summary', label: 'Summary', type: 'textarea' },

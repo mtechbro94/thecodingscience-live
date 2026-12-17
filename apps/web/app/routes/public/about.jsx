@@ -39,7 +39,7 @@ export default function About() {
               const Icon = WHY_ICONS[i] ?? Hammer;
               return (
                 <li key={title} className="group flex gap-6 border-b border-slate-900/10 py-8 sm:pr-10 sm:[&:nth-child(odd)]:border-r sm:[&:nth-child(even)]:pl-10 dark:border-white/10">
-                  <span className="font-display text-sm tabular-nums text-slate-400">0{i + 1}</span>
+                  <span className="font-display text-sm tabular-nums text-slate-500">0{i + 1}</span>
                   <div>
                     <Icon aria-hidden="true" className="size-5 text-brand-600 transition-transform duration-500 group-hover:-rotate-12 dark:text-brand-300" />
                     <h3 className="mt-5 text-2xl font-semibold">{title}</h3>
