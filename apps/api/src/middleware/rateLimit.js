@@ -1,5 +1,8 @@
-import { rateLimit } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { AppError } from './errors.js';
+
+/** Client IP for rate-limit keys; IPv6 is grouped by /56 so one user can't rotate through their range. @param {import('express').Request} req */
+export const clientKey = (req) => ipKeyGenerator(req.ip ?? '');
 
 /**
  * Postgres-backed store (implements express-rate-limit's Store) so limits hold across API instances and restarts.

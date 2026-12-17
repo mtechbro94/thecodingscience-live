@@ -5,7 +5,7 @@ import { env } from '../../config/env.js';
 import { ensureCsrfToken } from '../../middleware/csrf.js';
 import { SESSION_COOKIE } from '../../middleware/session.js';
 import { validate } from '../../middleware/validate.js';
-import { limiter } from '../../middleware/rateLimit.js';
+import { clientKey, limiter } from '../../middleware/rateLimit.js';
 import { AppError } from '../../middleware/errors.js';
 import { startSession } from '../../lib/session.js';
 import { ADMIN_IDLE_MS, authService, publicUser, safeNext } from './service.js';
@@ -14,7 +14,7 @@ const FIFTEEN_MIN = 15 * 60_000;
 const HOUR = 60 * 60_000;
 
 /** @param {import('express').Request} req */
-const ipEmail = (req) => `${req.ip}|${String(req.body?.email ?? '').trim().toLowerCase()}`;
+const ipEmail = (req) => `${clientKey(req)}|${String(req.body?.email ?? '').trim().toLowerCase()}`;
 
 /**
  * Auth endpoints (architecture §6 "Auth", §8).
@@ -75,7 +75,7 @@ export function authRoutes({ db, mailer, google }) {
   const otpVerifyLimit = limiter(db, 'otp-verify', {
     windowMs: FIFTEEN_MIN,
     limit: 10,
-    keyFn: (req) => `${req.ip}|${req.session?.pendingOtpUserId ?? ''}`,
+    keyFn: (req) => `${clientKey(req)}|${req.session?.pendingOtpUserId ?? ''}`,
   });
 
   r.post('/trainer/verify-otp', otpVerifyLimit, validate('body', otpVerifySchema), async (req, res, next) => {
