@@ -55,7 +55,7 @@ export default function AdminInbox() {
                 {tab === 'messages' && (
                   <>
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div><p className="font-semibold">{r.kind === 'demo' && <span className="mr-2 rounded-full bg-accent-500/10 px-2 py-0.5 text-xs font-bold text-accent-600">Demo</span>}{r.subject || '(no subject)'}</p><p className="text-sm text-slate-500">{r.name} · <a className="hover:underline" href={`mailto:${r.email}`}>{r.email}</a>{r.phone && ` · ${r.phone}`} · {formatDate(r.created_at)}</p></div>
+                      <div><p className="font-semibold">{r.kind === 'demo' && <span className="mr-2 rounded-full bg-accent-500/10 px-2 py-0.5 text-xs font-bold text-accent-700 dark:text-accent-400">Demo</span>}{r.subject || '(no subject)'}</p><p className="text-sm text-slate-500">{r.name} · <a className="hover:underline" href={`mailto:${r.email}`}>{r.email}</a>{r.phone && ` · ${r.phone}`} · {formatDate(r.created_at)}</p></div>
                       <StatusBadge status={r.status} />
                     </div>
                     {r.preferred_time && <p className="mt-2 text-sm"><span className="font-medium">Preferred time:</span> {r.preferred_time}</p>}

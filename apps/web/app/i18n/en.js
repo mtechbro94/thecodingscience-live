@@ -149,7 +149,7 @@ export default {
     pick: 'Join this batch', full: 'Full', seatsLeft_one: '{{count}} seat left', seatsLeft_other: '{{count}} seats left',
     noBatches: 'No batch is open right now. We will let you know when the next one starts.',
     batches: 'Upcoming batches', enrollBatch: 'Enroll in this batch', chooseBatch: 'Choose your batch',
-    certTitle: 'Your certificate', certReady: 'Congratulations, you finished the course!', certView: 'View and download',
+    certTitle: 'Your certificate', certReady: 'Your certificate is ready. Well done!', certView: 'View and download',
     certEarn: 'Watch every recording to earn your certificate.',
   },
   dash: {
@@ -186,6 +186,7 @@ export default {
       paymentRejected: "We couldn't confirm the payment for order #{{id}}{{note}}. Please check the UTR and resubmit.",
       enrollment: 'You now have access to {{course}}.', recording: 'New recording in {{course}}: {{title}}',
       blogPublished: 'Your post "{{title}}" is now live.',
+      certificate: 'Your certificate for {{course}} is ready.', classReminder: '{{course}}: {{title}} starts {{time}}.',
     },
     profile: {
       title: 'Profile', saved: 'Profile saved.', photo: 'Photo', photoHint: 'A square JPG, PNG or WebP, up to 2 MB.', email: 'Email',

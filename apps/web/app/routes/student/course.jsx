@@ -126,7 +126,7 @@ export default function StudentCourse() {
                     <span className="font-display text-xl font-medium">{t('dash.course.lessons')}</span>
                     <span className="text-ink-2 text-xs font-normal">{t('dash.course.watchedOf', { done: completed.length, total: c.recordings.length })}</span>
                   </h2>
-                  <div className="-mx-3 px-3 py-1 lg:max-h-[calc(100dvh-24rem)] lg:overflow-y-auto lg:[scrollbar-width:thin]">
+                  <div className="py-1 lg:-mx-3 lg:px-3 lg:max-h-[calc(100dvh-24rem)] lg:overflow-y-auto lg:[scrollbar-width:thin]">
                     <LessonList recordings={c.recordings} completed={completed} current={current} nextUp={nextUp} justDone={justDone} onPlay={play} />
                   </div>
                 </section>

@@ -23,7 +23,7 @@
   --color-slate-200: #e6e0d4;
   --color-slate-300: #d3ccbd;
   --color-slate-400: #a29a8a;
-  --color-slate-500: #766f61;
+  --color-slate-500: #6f685b;
   --color-slate-600: #595347;
   --color-slate-700: #403b32;
   --color-slate-800: #2b2721;
@@ -47,6 +47,7 @@
   --color-accent-400: #f0b44c;
   --color-accent-500: #e29a24;
   --color-accent-600: #b87710;
+  --color-accent-700: #9a640c; /* saffron as small text on paper (≥4.5:1) */
 
   /* Legacy accent names, retuned from neon to earthy so older screens stay in the palette. */
   --color-cyan-neon: #4b9c95;
@@ -60,6 +61,12 @@
   --radius-card: 14px;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* slate-500 is the muted-text grey. No single grey reaches 4.5:1 on both paper and charcoal,
+   so dark mode lifts it (≈5:1 on the dark surfaces). */
+html:not(.light) {
+  --color-slate-500: #948c7c;
 }
 
 @layer base {

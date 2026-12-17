@@ -49,7 +49,7 @@ export default function Programs() {
               <div key={s.level} className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-5 dark:border-slate-800 dark:bg-slate-950/60">
                 <div className="flex items-center justify-between gap-2">
                   <Badge tone={idx === 0 ? 'success' : idx === 1 ? 'brand' : 'warning'}>{s.level}</Badge>
-                  <span className="tabular-nums text-xs font-semibold text-slate-400">Stage 0{idx + 1}</span>
+                  <span className="tabular-nums text-xs font-semibold text-slate-500">Stage 0{idx + 1}</span>
                 </div>
                 <p className="mt-3 text-base font-bold">{s.track}</p>
                 <p className="mt-1 text-xs font-semibold text-slate-500">Entry: {s.prerequisite}</p>

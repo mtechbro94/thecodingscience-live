@@ -32,6 +32,13 @@ export function SiteHeader() {
     return () => { active = false; };
   }, [pathname]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
   const signOut = async () => {
     await logout().catch(() => {});
     setUser(null);

@@ -163,7 +163,7 @@ export default function CourseDetail() {
               {course.modules.map((/** @type {any} */ m, /** @type {number} */ i) => (
                 <details key={m.id} className="group transition-colors open:bg-slate-900/[0.02] dark:open:bg-white/[0.03]" open={i === 0}>
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-5 font-medium transition-colors hover:text-brand-700 dark:hover:text-brand-300 [&::-webkit-details-marker]:hidden">
-                    <span className="flex items-baseline gap-4"><span className="font-display tabular-nums text-sm text-slate-400">{String(i + 1).padStart(2, '0')}</span>{m.title}</span>
+                    <span className="flex items-baseline gap-4"><span className="font-display tabular-nums text-sm text-slate-500">{String(i + 1).padStart(2, '0')}</span>{m.title}</span>
                     <span className="flex shrink-0 items-center gap-2 text-sm font-normal text-slate-500">{t('course.lessons', { count: m.lessons.length })}<ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" /></span>
                   </summary>
                   <ul className="space-y-2.5 px-6 pb-5 pl-[3.75rem] text-sm text-slate-600 dark:text-slate-400">
@@ -254,7 +254,7 @@ export default function CourseDetail() {
                 </p>
               )}
             </div>
-            {!batches.length && course.seats_left != null && <p className="text-sm font-semibold text-accent-600">{t('course.seatsLeft', { count: course.seats_left })}</p>}
+            {!batches.length && course.seats_left != null && <p className="text-sm font-semibold text-accent-700 dark:text-accent-400">{t('course.seatsLeft', { count: course.seats_left })}</p>}
             <Button to={`/checkout/course/${course.slug}`} size="lg" className="w-full">{t('common.enrollNow')}</Button>
             <a href="#demo" className="block text-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{t('course.demoCta')}</a>
             <p className="text-center text-xs text-slate-500">{t('course.payNote')}</p>
@@ -269,7 +269,7 @@ export default function CourseDetail() {
                       {b.schedule && <p className="text-slate-600 dark:text-slate-400">{b.schedule}</p>}
                       <div className="mt-2 flex items-center justify-between gap-2">
                         {b.seats_left === 0 ? <span className="text-xs font-semibold text-slate-500">{t('classes.full')}</span>
-                          : <span className="text-xs font-semibold text-accent-600">{b.seats_left != null && b.seats_left <= 10 ? t('classes.seatsLeft', { count: b.seats_left }) : t(`course.mode_${b.mode}`)}</span>}
+                          : <span className="text-xs font-semibold text-accent-700 dark:text-accent-400">{b.seats_left != null && b.seats_left <= 10 ? t('classes.seatsLeft', { count: b.seats_left }) : t(`course.mode_${b.mode}`)}</span>}
                         {b.seats_left !== 0 && <Link to={`/checkout/course/${course.slug}?batch=${b.id}`} className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{t('classes.enrollBatch')} →</Link>}
                       </div>
                     </li>

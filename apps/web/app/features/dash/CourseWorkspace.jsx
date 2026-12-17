@@ -34,7 +34,7 @@ export function CourseWorkspace({ base, course, onChange, roster }) {
               <ol className="divide-y divide-slate-100 dark:divide-slate-800">
                 {course.recordings.map((/** @type {any} */ r) => (
                   <li key={r.id} className="flex items-center gap-3 p-4 text-sm">
-                    <span className="w-6 text-slate-400 tabular-nums">{r.position}</span>
+                    <span className="w-6 text-slate-500 tabular-nums">{r.position}</span>
                     <span className="min-w-0 flex-1"><a href={r.url} target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">{r.title}</a><span className="block text-xs text-slate-500">{r.provider} · {formatDate(r.created_at)}</span></span>
                     <ConfirmButton onConfirm={() => after(mutate(`${base}/recordings/${r.id}`, 'DELETE'))}>Delete</ConfirmButton>
                   </li>

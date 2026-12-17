@@ -27,7 +27,7 @@ export default function SiteLayout() {
       <div className="flex min-h-dvh flex-col print:min-h-0">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-700 focus:px-4 focus:py-2 focus:text-white">{i18n.t('skip')}</a>
         <SiteHeader />
-        <main id="main" className="flex-1"><div key={pathname} className="page-in"><Outlet /></div></main>
+        <main id="main" tabIndex={-1} className="flex-1 outline-none"><div key={pathname} className="page-in"><Outlet /></div></main>
         <SiteFooter socials={settings?.socials} />
         <WhatsAppButton number={settings?.whatsapp_number || settings?.contact_phone} />
       </div>

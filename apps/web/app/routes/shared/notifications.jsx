@@ -2,7 +2,7 @@ import { Link, useSearchParams } from 'react-router';
 import { Button, Card } from '~/components/ui';
 import { DashHeader, DataState, Pager } from '~/components/dash';
 import { mutate, qs, useApi } from '~/features/dash/useApi';
-import { formatDate } from '~/lib/format';
+import { formatDate, formatDateTime } from '~/lib/format';
 import { cn } from '~/lib/cn';
 import { useI18n } from '~/i18n';
 
@@ -16,6 +16,8 @@ export function describeNotification(n, t) {
     case 'course.recording': return { text: t('dash.notif.recording', { course: p.courseTitle, title: p.title }), to: `/dashboard/courses/${p.courseId}` };
     case 'course.announcement': return { text: `${p.courseTitle}: ${p.title}`, to: `/dashboard/courses/${p.courseId}` };
     case 'blog.published': return { text: t('dash.notif.blogPublished', { title: p.title }), to: `/blog/${p.slug}` };
+    case 'certificate.issued': return { text: t('dash.notif.certificate', { course: p.courseTitle }), to: `/verify/${p.code}` };
+    case 'class.reminder': return { text: t('dash.notif.classReminder', { course: p.courseTitle, title: p.title, time: formatDateTime(p.startsAt) }), to: `/dashboard/courses/${p.courseId}` };
     default: return { text: p.title ?? n.type.replace(/[._]/g, ' '), to: null };
   }
 }
