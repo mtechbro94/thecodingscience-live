@@ -9,7 +9,7 @@
     "dev": "pnpm --parallel --filter @tcs/api --filter @tcs/web dev",
     "build": "pnpm -r build",
     "build:hostinger": "pnpm install --frozen-lockfile --prod=false && pnpm --filter @tcs/web build",
-    "start": "node apps/api/src/hostinger.js",
+    "start": "node apps/api/src/hostinger.cjs",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "db:migrate": "pnpm --filter @tcs/api db:migrate",
