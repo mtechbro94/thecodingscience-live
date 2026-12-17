@@ -18,9 +18,6 @@ export const LEAD_OPEN_STAGES = /** @type {const} */ (['new', 'contacted', 'demo
 export const LEAD_SOURCES = /** @type {const} */ (['demo_form', 'phone', 'whatsapp', 'walk_in', 'referral', 'other']);
 export const INTERNSHIP_CATEGORIES = /** @type {const} */ (['teaching', 'industrial']);
 export const CERTIFICATE_KINDS = /** @type {const} */ (['course', 'internship', 'program', 'appreciation', 'participation']);
-export const LOCALES = /** @type {const} */ (['en', 'hi']);
-export const DEFAULT_LOCALE = 'en';
 
 /** @typedef {(typeof ORDER_ITEM_TYPES)[number]} OrderItemType */
 /** @typedef {(typeof CERTIFICATE_KINDS)[number]} CertificateKind */
-/** @typedef {(typeof LOCALES)[number]} Locale */

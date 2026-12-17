@@ -8,9 +8,9 @@ import { pageSeo } from '~/lib/seo';
 import { useI18n } from '~/i18n';
 
 const STAGE_GUIDE = [
-  { level: 'Beginner', track: 'AI Spark', prerequisite: 'No prior coding needed', focus: 'Computer science basics, Python, maths & logic, data literacy, and your first AI models.' },
-  { level: 'Intermediate', track: 'AI Nexus', prerequisite: 'Basic Python & CS familiarity', focus: 'Data structures & algorithms, pandas, practical ML, deep learning, SQL & FastAPI.' },
-  { level: 'Advanced', track: 'AI Venture', prerequisite: 'Strong coding & ML basics', focus: 'LLM engineering, RAG pipelines, AI agents, MLOps deployment & full-stack AI capstones.' },
+  { level: 'Beginner', track: 'AI Explorers · 192 hrs', prerequisite: 'No prior coding needed (Class 6+)', focus: 'Digital essentials, Scratch coding, Python basics, responsive web dev, beginner data science & GenAI prompts.' },
+  { level: 'Intermediate', track: 'AI Innovators · 288 hrs', prerequisite: 'AE-103 Python or placement test', focus: 'Python software engineering, DSA, Full Stack Web, SQL & Power BI analytics, Machine Learning & GenAI apps.' },
+  { level: 'Advanced', track: 'AI Architects · 360 hrs', prerequisite: 'Strong coding, ML & API foundations', focus: 'Deep Learning, Computer Vision & Multimodal AI, LLM Engineering & RAG, Agentic AI, MLOps & AI Product launch.' },
 ];
 
 /** @param {any} args */
@@ -27,12 +27,12 @@ export default function Programs() {
   const { t, lp } = useI18n();
   return (
     <>
-      <PageHeader accent="violet" title={t('programs.title')} intro={t('programs.intro')} />
+      <PageHeader title={t('programs.title')} intro={t('programs.intro')} />
       <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6">
         <section aria-labelledby="tracks">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600 dark:text-brand-400">Beginner → Intermediate → Advanced</p>
+              <p className="text-sm font-semibold text-brand-600 dark:text-brand-400">Beginner → Intermediate → Advanced</p>
               <h2 id="tracks" className="mt-1.5 text-2xl font-extrabold tracking-tight">{t('programs.tracks')}</h2>
             </div>
             <Link to={lp('/courses')} className="text-sm font-semibold text-brand-600 hover:underline dark:text-brand-300">Browse individual courses →</Link>
@@ -42,7 +42,7 @@ export default function Programs() {
         </section>
 
         <section aria-labelledby="level-guide" className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-8 dark:border-slate-800 dark:bg-slate-900/70">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600 dark:text-brand-400">Quick comparison</p>
+          <p className="text-sm font-semibold text-brand-600 dark:text-brand-400">Quick comparison</p>
           <h2 id="level-guide" className="mt-1.5 text-xl font-extrabold tracking-tight sm:text-2xl">Which level fits where you are today?</h2>
           <div className="mt-6 grid gap-5 md:grid-cols-3">
             {STAGE_GUIDE.map((s, idx) => (

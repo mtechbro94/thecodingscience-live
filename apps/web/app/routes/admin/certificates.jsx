@@ -13,9 +13,9 @@ const TEMPLATE_SAMPLES = {
     code: 'TCS-CC-2026-0001',
     kind: 'course',
     name: 'Summi Zargar',
-    course_title: 'Machine Learning in Practice',
-    track_label: 'AI Nexus · Intermediate',
-    duration: '10 weeks',
+    course_title: 'AI-205 · Machine Learning with Python',
+    track_label: 'AI Innovators · Intermediate',
+    duration: '12 weeks · 48 hrs',
     trainer_name: 'Er. Aaqib Mir',
     issued_at: '2026-12-16',
   },
@@ -32,9 +32,9 @@ const TEMPLATE_SAMPLES = {
     code: 'TCS-PC-2026-0001',
     kind: 'program',
     name: 'Sagar Ali',
-    course_title: 'AI Nexus',
+    course_title: 'AI Innovators',
     track_label: 'Intermediate Pathway',
-    duration: '6 courses · 8 months',
+    duration: '6 courses · 288 hours',
     issued_at: '2026-12-16',
   },
   appreciation: {
@@ -319,7 +319,7 @@ export default function AdminCertificates() {
             placeholder={form.kind === 'internship' ? 'AI & Full-Stack Engineering Intern' : form.kind === 'participation' ? 'Agentic AI BootCamp' : 'Machine Learning in Practice'}
           />
           {(form.kind === 'course' || form.kind === 'program') && (
-            <Input label="Track (optional)" value={form.trackLabel} onChange={(e) => setForm((f) => ({ ...f, trackLabel: e.target.value }))} placeholder="e.g. AI Nexus · Intermediate" />
+            <Input label="Track (optional)" value={form.trackLabel} onChange={(e) => setForm((f) => ({ ...f, trackLabel: e.target.value }))} placeholder="e.g. AI Innovators · Intermediate" />
           )}
           {(form.kind === 'internship' || form.kind === 'appreciation') && (
             <Input label={form.kind === 'internship' ? 'Domain (optional)' : 'Role / context (optional)'} value={form.domain} onChange={(e) => setForm((f) => ({ ...f, domain: e.target.value }))} placeholder={form.kind === 'internship' ? 'AI Engineering & Web Systems' : 'Guest Mentor'} />

@@ -3,8 +3,8 @@ import { z } from 'zod';
 import {
   adminCertificateSchema, adminUserCreateSchema, adminUserUpdateSchema, applicationPatchSchema, contentPutSchema, enrollmentGrantSchema,
   enrollmentPatchSchema, idParam, listQuery, messagePatchSchema, paymentDecisionSchema, reviewPatchSchema,
-  settingsPutSchema, unclaimedPaymentSchema, translationParams, translationPutSchema, TRANSLATABLE,
-  APPLICATION_STATUSES, CERTIFICATE_KINDS, ENROLLMENT_STATUSES, LOCALES, MESSAGE_STATUSES, ORDER_STATUSES, PAYMENT_METHODS,
+  settingsPutSchema, unclaimedPaymentSchema,
+  APPLICATION_STATUSES, CERTIFICATE_KINDS, ENROLLMENT_STATUSES, MESSAGE_STATUSES, ORDER_STATUSES, PAYMENT_METHODS,
   PAYMENT_STATUSES, REVIEW_STATUSES, ROLES, USER_STATUSES,
 } from '@tcs/shared';
 import { validate } from '../../middleware/validate.js';
@@ -77,7 +77,7 @@ export function adminRoutes(deps) {
   }));
 
   // ---------- Users ----------
-  const userCols = ['u.id', 'u.email', 'u.name', 'u.phone', 'u.role', 'u.status', 'u.locale', 'u.last_login_at', 'u.created_at',
+  const userCols = ['u.id', 'u.email', 'u.name', 'u.phone', 'u.role', 'u.status', 'u.last_login_at', 'u.created_at',
     db.raw('(u.google_sub is not null) as has_google'), db.raw('(u.password_hash is not null) as has_password')];
 
   r.get('/admin/users', validate('query', listQuery.extend({ role: z.enum(ROLES).optional(), status: z.enum(USER_STATUSES).optional() })), handle(async (_req, res) => {
@@ -151,7 +151,7 @@ export function adminRoutes(deps) {
       }
     });
     // Access changes take effect immediately: drop every session for this user.
-    if (b.status === 'deactivated' || (b.role && b.role !== existing.role) || b.password || b.trainerApproved === false) {
+    if ((b.status && b.status !== 'active') || (b.role && b.role !== existing.role) || b.password || b.trainerApproved === false) {
       await destroyUserSessions(db, id);
     }
     await log(res, 'users.update', 'users', id, { ...b, password: b.password ? '[changed]' : undefined });
@@ -214,20 +214,28 @@ export function adminRoutes(deps) {
   r.patch('/admin/payments/:id', validate('params', idParam), validate('body', paymentDecisionSchema), handle(async (req, res) => {
     const id = res.locals.params.id;
     const { action, note } = res.locals.body;
-    const payment = await db('payments as p').join('orders as o', 'o.id', 'p.order_id').where('p.id', id)
-      .first('p.*', 'o.user_id', 'o.status as order_status');
-    if (!payment) throw notFound('Payment');
-    if (payment.method !== 'upi') throw new AppError('conflict', 'Only UPI payments are verified by hand');
-    if (payment.status !== 'submitted') throw new AppError('conflict', `This payment is ${payment.status}`);
+    const payment = await db.transaction(async (trx) => {
+      const p = await trx('payments as p').join('orders as o', 'o.id', 'p.order_id').where('p.id', id).forUpdate()
+        .first('p.*', 'o.user_id', 'o.status as order_status');
+      if (!p) throw notFound('Payment');
+      if (p.method !== 'upi') throw new AppError('conflict', 'Only UPI payments are verified by hand');
+      if (p.status !== 'submitted') throw new AppError('conflict', `This payment is ${p.status}`);
+      if (action === 'reject') {
+        if (p.order_status !== 'pending') throw new AppError('conflict', `Order is ${p.order_status}`);
+        await trx('payments').where({ id, status: 'submitted' }).update({
+          status: 'rejected', verified_by: res.locals.user.id, verified_at: trx.fn.now(), raw: JSON.stringify({ note: note ?? null }),
+        });
+        await audit(trx, { actorId: res.locals.user.id, action: 'payments.reject', entity: 'payments', entityId: id, diff: { orderId: p.order_id, note } });
+      }
+      return p;
+    });
     if (action === 'verify') {
       await checkout.fulfill(payment.order_id, { paymentId: id, status: 'verified', verifiedBy: res.locals.user.id });
       await notify(db, [payment.user_id], 'payment.verified', { orderId: payment.order_id });
     } else {
-      await db('payments').where({ id }).update({ status: 'rejected', verified_by: res.locals.user.id, verified_at: db.fn.now(), raw: JSON.stringify({ note: note ?? null }) });
-      await log(res, 'payments.reject', 'payments', id, { orderId: payment.order_id, note });
       await notify(db, [payment.user_id], 'payment.rejected', { orderId: payment.order_id, note: note ?? null });
-      const u = await db('users').where({ id: payment.user_id }).first('email', 'name', 'locale');
-      await deps.mailer.send({ to: u.email, ...paymentRejectedEmail({ name: u.name, orderId: payment.order_id, utr: payment.utr, note, link: `${env.WEB_ORIGIN}/checkout/orders/${payment.order_id}/upi`, locale: u.locale }) })
+      const u = await db('users').where({ id: payment.user_id }).first('email', 'name');
+      await deps.mailer.send({ to: u.email, ...paymentRejectedEmail({ name: u.name, orderId: payment.order_id, utr: payment.utr, note, link: `${env.WEB_ORIGIN}/checkout/orders/${payment.order_id}/upi` }) })
         .catch((err) => req.log?.warn({ err }, 'rejection email failed'));
     }
     const updated = await db('payments').where({ id }).first('id', 'status', 'verified_at');
@@ -245,13 +253,17 @@ export function adminRoutes(deps) {
 
   r.post('/admin/unclaimed-payments', validate('body', unclaimedPaymentSchema), handle(async (_req, res) => {
     const b = res.locals.body;
-    const [row] = await db('unclaimed_payments').insert({ utr: b.utr, amount_paise: b.amountPaise, sender: b.sender }).returning('*');
-    await log(res, 'unclaimed_payments.create', 'unclaimed_payments', row.id, b);
-    const payment = await db('payments as p').join('orders as o', 'o.id', 'p.order_id')
-      .where({ 'p.utr': b.utr, 'p.amount_paise': b.amountPaise, 'p.status': 'submitted', 'p.method': 'upi' }).first('p.id', 'p.order_id', 'o.user_id');
+    const { row, payment } = await db.transaction(async (trx) => {
+      const [inserted] = await trx('unclaimed_payments').insert({ utr: b.utr, amount_paise: b.amountPaise, sender: b.sender }).returning('*');
+      await audit(trx, { actorId: res.locals.user.id, action: 'unclaimed_payments.create', entity: 'unclaimed_payments', entityId: inserted.id, diff: b });
+      const p = await trx('payments as p').join('orders as o', 'o.id', 'p.order_id')
+        .where({ 'p.utr': b.utr, 'p.amount_paise': b.amountPaise, 'p.status': 'submitted', 'p.method': 'upi', 'o.status': 'pending' })
+        .forUpdate().first('p.id', 'p.order_id', 'o.user_id');
+      if (p) await trx('unclaimed_payments').where({ id: inserted.id }).update({ matched_payment_id: p.id });
+      return { row: inserted, payment: p ?? null };
+    });
     let matched = null;
     if (payment) {
-      await db('unclaimed_payments').where({ id: row.id }).update({ matched_payment_id: payment.id });
       await checkout.fulfill(payment.order_id, { paymentId: payment.id, status: 'verified', verifiedBy: res.locals.user.id });
       await notify(db, [payment.user_id], 'payment.verified', { orderId: payment.order_id });
       matched = { paymentId: payment.id, orderId: payment.order_id };
@@ -285,8 +297,8 @@ export function adminRoutes(deps) {
     await log(res, 'enrollments.grant', 'enrollments', row.id, { userId, courseId });
     await notify(db, [userId], 'enrollment.activated', { courseId, courseTitle: course.title });
     publish('enrollment.activated', [`user:${userId}`], { userId, courseIds: [courseId] });
-    const u = await db('users').where({ id: userId }).first('email', 'name', 'locale');
-    await deps.mailer.send({ to: u.email, ...enrollmentGrantedEmail({ name: u.name, title: course.title, link: `${env.WEB_ORIGIN}/dashboard/courses/${courseId}`, locale: u.locale }) })
+    const u = await db('users').where({ id: userId }).first('email', 'name');
+    await deps.mailer.send({ to: u.email, ...enrollmentGrantedEmail({ name: u.name, title: course.title, link: `${env.WEB_ORIGIN}/dashboard/courses/${courseId}` }) })
       .catch(() => {});
     res.status(201);
     return { data: row };
@@ -367,46 +379,16 @@ export function adminRoutes(deps) {
   // ---------- CMS content + settings ----------
   const pageParam = z.object({ page: z.string().regex(/^[a-z0-9-]{1,50}$/) });
 
-  // Hindi (and later other) versions of catalog content; public reads fall back to English per field.
-  const TRANSLATION_TABLE = /** @type {const} */ ({
-    course: 'courses', track: 'career_tracks', combo: 'combo_programs', blog: 'blogs',
-    story: 'success_stories', internship: 'internships', position: 'trainer_positions',
-  });
-  r.get('/admin/translations/:type/:id', validate('params', translationParams), validate('query', z.object({ locale: z.enum(['hi']).default('hi') })), handle(async (_req, res) => {
-    const { type, id } = res.locals.params;
-    const rows = await db('translations').where({ entity_type: type, entity_id: id, locale: res.locals.query.locale }).select('field', 'value');
-    return { data: { fields: TRANSLATABLE[/** @type {keyof typeof TRANSLATABLE} */ (type)], values: Object.fromEntries(rows.map((t) => [t.field, t.value])) } };
-  }));
-  r.put('/admin/translations/:type/:id', validate('params', translationParams), validate('body', translationPutSchema), handle(async (_req, res) => {
-    const { type, id } = res.locals.params;
-    const t = /** @type {keyof typeof TRANSLATABLE} */ (type);
-    const { locale, fields } = res.locals.body;
-    /** @type {readonly string[]} */
-    const allowed = TRANSLATABLE[t];
-    const bad = Object.keys(fields).filter((f) => !allowed.includes(f));
-    if (bad.length) throw new AppError('validation_failed', 'Some fields cannot be translated', Object.fromEntries(bad.map((f) => [`fields.${f}`, ['Not a translatable field']])));
-    if (!(await db(TRANSLATION_TABLE[t]).where({ id }).first('id'))) throw notFound('Item');
-    await db.transaction(async (trx) => {
-      for (const [field, value] of Object.entries(fields)) {
-        const key = { entity_type: t, entity_id: id, field, locale };
-        if (value.trim() === '') await trx('translations').where(key).del();
-        else await trx('translations').insert({ ...key, value }).onConflict(['entity_type', 'entity_id', 'field', 'locale']).merge({ value });
-      }
-    });
-    await log(res, 'translation.update', TRANSLATION_TABLE[t], id, { locale, fields: Object.keys(fields) });
-    const rows = await db('translations').where({ entity_type: t, entity_id: id, locale }).select('field', 'value');
-    return { data: { fields: allowed, values: Object.fromEntries(rows.map((x) => [x.field, x.value])) } };
-  }));
-
-  r.get('/admin/content/:page', validate('params', pageParam), validate('query', z.object({ locale: z.enum(LOCALES).default('en') })), handle(async (_req, res) => {
-    const rows = await db('content_blocks').where({ page: res.locals.params.page, locale: res.locals.query.locale }).select('key', 'value', 'updated_at');
-    return { data: Object.fromEntries(rows.map((row) => [row.key, row.value])), meta: { locale: res.locals.query.locale } };
+  r.get('/admin/content/:page', validate('params', pageParam), handle(async (_req, res) => {
+    const rows = await db('content_blocks').where({ page: res.locals.params.page, locale: 'en' }).select('key', 'value', 'updated_at');
+    return { data: Object.fromEntries(rows.map((row) => [row.key, row.value])) };
   }));
 
   /** Upsert the given blocks; a null value removes that block. */
   r.put('/admin/content/:page', validate('params', pageParam), validate('body', contentPutSchema), handle(async (_req, res) => {
     const { page } = res.locals.params;
-    const { locale, blocks } = res.locals.body;
+    const { blocks } = res.locals.body;
+    const locale = 'en';
     await db.transaction(async (trx) => {
       for (const [key, value] of Object.entries(/** @type {Record<string, unknown>} */ (blocks))) {
         if (value === null) await trx('content_blocks').where({ page, key, locale }).del();

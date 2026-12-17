@@ -163,7 +163,7 @@ describe('certificates', () => {
     const samples = [
       { kind: 'course', name: 'Summi Zargar', title: 'Machine Learning', trackLabel: 'Explorers · Grades 5-6', period: '8 weeks' },
       { kind: 'internship', name: 'Preeti Yadav', title: 'AI Intern', domain: 'Coding & AI Education', period: '01 Jun - 31 Jul 2026' },
-      { kind: 'program', name: 'Sagar Ali', title: 'AI Nexus', trackLabel: 'Builders · Grades 7-8', period: '3 courses · 120 hours' },
+      { kind: 'program', name: 'Sagar Ali', title: 'AI Innovators', trackLabel: 'Intermediate · 6 Courses', period: '6 courses · 288 hours' },
       { kind: 'appreciation', name: 'Mehak Priya', title: 'AI Community Workshop' },
       { kind: 'participation', name: 'Sahil Kumar', title: 'Agentic AI BootCamp', venue: 'Online' },
     ];
@@ -177,11 +177,11 @@ describe('certificates', () => {
       expect(pub.body.data).toMatchObject({ kind: body.kind, name: body.name, course_title: body.title, valid: true });
       expect(pub.body.data.qr_data_url).toMatch(/^data:image\/png;base64,/);
     }
-    expect(created[0].code).toMatch(/^TCS-CC-\d{4}-\d{4}$/);
-    expect(created[1].code).toMatch(/^TCS-IN-\d{4}-\d{4}$/);
-    expect(created[2].code).toMatch(/^TCS-PC-\d{4}-\d{4}$/);
-    expect(created[3].code).toMatch(/^TCS-AP-\d{4}-\d{4}$/);
-    expect(created[4].code).toMatch(/^TCS-PA-\d{4}-\d{4}$/);
+    expect(created[0].code).toMatch(/^TCS-CC-\d{4}-[A-Z2-9]{6}$/);
+    expect(created[1].code).toMatch(/^TCS-IN-\d{4}-[A-Z2-9]{6}$/);
+    expect(created[2].code).toMatch(/^TCS-PC-\d{4}-[A-Z2-9]{6}$/);
+    expect(created[3].code).toMatch(/^TCS-AP-\d{4}-[A-Z2-9]{6}$/);
+    expect(created[4].code).toMatch(/^TCS-PA-\d{4}-[A-Z2-9]{6}$/);
 
     const filtered = await admin.get('/admin/certificates?kind=internship');
     expect(filtered.body.data).toHaveLength(1);

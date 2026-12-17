@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   APPLICATION_STATUSES, BLOG_STATUSES, CERTIFICATE_KINDS, COUPON_TYPES, COURSE_LEVELS, ENROLLMENT_STATUSES, INTERNSHIP_CATEGORIES,
-  COURSE_MODES, LEAD_SOURCES, LEAD_STAGES, LOCALES, MESSAGE_STATUSES, PUBLISH_STATUSES, REVIEW_STATUSES,
+  COURSE_MODES, LEAD_SOURCES, LEAD_STAGES, MESSAGE_STATUSES, PUBLISH_STATUSES, REVIEW_STATUSES,
 } from './enums.js';
 import { ROLES, USER_STATUSES } from './roles.js';
 
@@ -264,7 +264,6 @@ export const unclaimedPaymentSchema = z.object({
 });
 
 export const contentPutSchema = z.object({
-  locale: z.enum(LOCALES).default('en'),
   blocks: z.record(z.string().regex(/^[A-Za-z0-9_.-]{1,60}$/), z.unknown()),
 });
 export const settingsPutSchema = z.record(z.string().regex(/^[a-z0-9_]{1,60}$/), z.unknown());
@@ -296,6 +295,11 @@ export const leadPatchSchema = z.object({
 
 export const leadNoteSchema = z.object({ body: text(2000).min(1, 'Write a note') });
 
+const optDate = z.union([
+  z.iso.datetime({ offset: true }),
+  z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD'),
+]).nullable().optional().or(z.literal('')).transform((v) => v || null);
+
 // ---- Certificates (5 template types) ----
 export const adminCertificateSchema = z.object({
   kind: z.enum(CERTIFICATE_KINDS).default('course'),
@@ -308,6 +312,6 @@ export const adminCertificateSchema = z.object({
   domain: optText(160),
   period: optText(160),
   venue: optText(160),
-  issuedAt: optWhen,
+  issuedAt: optDate,
   code: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{6,32}$/, 'Use 6–32 letters, numbers, or -').optional().or(z.literal('')).transform((v) => v || undefined),
 });

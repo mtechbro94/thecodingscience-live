@@ -8,9 +8,8 @@ import { closeAll } from './helpers.js';
 afterAll(closeAll);
 
 describe('email templates', () => {
-  it('localises to Hindi and falls back to English', () => {
-    expect(otpEmail({ name: 'Asha', code: '123456', locale: 'hi' }).subject).toBe('123456 आपका The Coding Science लॉगिन कोड है');
-    expect(otpEmail({ name: 'Asha', code: '123456', locale: 'fr' }).subject).toBe('123456 is your The Coding Science login code');
+  it('writes the OTP email in English', () => {
+    expect(otpEmail({ name: 'Asha', code: '123456' }).subject).toBe('123456 is your The Coding Science login code');
   });
 
   it('formats money and escapes user input in HTML', () => {

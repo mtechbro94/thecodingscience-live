@@ -10,11 +10,11 @@ import { Cover } from './Cover.jsx';
 export function TrackCard({ track }) {
   const { t, lp } = useI18n();
   return (
-    <Link to={lp(`/career-tracks/${track.slug}`)} className="glass lift group flex flex-col overflow-hidden rounded-card p-2 hover:border-brand-500/40 dark:hover:border-brand-300/30">
-      <div className="overflow-hidden rounded-[16px]">
+    <Link to={lp(`/career-tracks/${track.slug}`)} className="glass lift group flex flex-col overflow-hidden rounded-card hover:border-brand-600/40 dark:hover:border-brand-300/30">
+      <div className="overflow-hidden">
         <Cover src={track.cover_url} title={track.name} className="transition duration-700 ease-out group-hover:scale-[1.05]" />
       </div>
-      <div className="flex flex-1 flex-col px-4 pb-4 pt-5">
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-5">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-xl font-medium transition-colors group-hover:text-brand-700 dark:group-hover:text-brand-300">{track.name}</h3>
           {track.badge && <Badge>{track.badge}</Badge>}

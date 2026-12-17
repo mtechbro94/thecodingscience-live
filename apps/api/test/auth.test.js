@@ -127,6 +127,17 @@ describe('trainer login (password → OTP)', () => {
     expect((await post(agent, csrf, '/trainer/verify-otp', { code: '123456' })).status).toBe(401);
   });
 
+  it('does not count wrong trainer passwords toward the OTP send limit', async () => {
+    await createUser({ email: 't@x.com', role: 'trainer', password: 'trainer-pass' });
+    const start = await agentWithCsrf();
+    for (let i = 0; i < 3; i++) {
+      expect((await post(start.agent, start.csrf, '/trainer/login', { email: 't@x.com', password: 'wrong' })).status).toBe(401);
+    }
+    const { res, code } = await passwordStep(start.agent, start.csrf);
+    expect(res.status).toBe(200);
+    expect(code).toMatch(/^\d{6}$/);
+  });
+
   it('reports googleConfigured on /auth/me', async () => {
     const { agent } = await agentWithCsrf();
     const me = await agent.get('/api/v1/auth/me');

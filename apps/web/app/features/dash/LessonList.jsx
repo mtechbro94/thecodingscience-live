@@ -8,15 +8,15 @@ import { useI18n } from '~/i18n';
 
 /** Where a recording lives decides its icon and neon accent (the only lesson-type data the API has). */
 const PROVIDERS = /** @type {Record<string, { icon: import('lucide-react').LucideIcon, accent: string, label: string }>} */ ({
-  youtube: { icon: MonitorPlay, accent: '#5487ff', label: 'YouTube' },
-  vimeo: { icon: Clapperboard, accent: '#22e6d3', label: 'Vimeo' },
-  zoom: { icon: Video, accent: '#a855f7', label: 'Zoom recording' },
-  drive: { icon: FolderOpen, accent: '#b7ff65', label: 'Google Drive' },
-  other: { icon: Link2, accent: '#9298a3', label: 'Link' },
+  youtube: { icon: MonitorPlay, accent: '#4b6aa8', label: 'YouTube' },
+  vimeo: { icon: Clapperboard, accent: '#2f7d7a', label: 'Vimeo' },
+  zoom: { icon: Video, accent: '#6a5fa8', label: 'Zoom recording' },
+  drive: { icon: FolderOpen, accent: '#2f7d56', label: 'Google Drive' },
+  other: { icon: Link2, accent: '#766f61', label: 'Link' },
 });
 export const providerMeta = (/** @type {string | null | undefined} */ p) => PROVIDERS[p ?? 'other'] ?? PROVIDERS.other;
 
-const DONE = '#22e6d3';
+const DONE = '#2f7d56';
 /** Accent as text colour: full strength on dark, darkened enough to read on the light theme. @param {string} c */
 export const inkOf = (c) => `color-mix(in srgb, ${c} var(--ink-mix, 100%), black)`;
 const pad = (/** @type {number} */ n) => String(n).padStart(2, '0');
@@ -82,14 +82,14 @@ function LessonCard({ rec, index, state, done, justDone, onPlay }) {
       <span aria-hidden="true" className="absolute inset-y-4 left-0 w-[3px] rounded-r-full transition-opacity duration-500" style={{ background: accent, boxShadow: `0 0 12px ${accent}`, opacity: state === 'idle' || state === 'next' ? 0 : 1 }} />
 
       <span className="neu-inset relative grid size-14 shrink-0 place-items-center rounded-[16px]">
-        <span className="font-display text-lg font-medium tabular-nums tracking-[-0.04em]" style={{ color: state === 'idle' ? 'var(--ink-2)' : 'var(--ink)' }}>{pad(index + 1)}</span>
+        <span className="font-display text-lg font-medium tabular-nums" style={{ color: state === 'idle' ? 'var(--ink-2)' : 'var(--ink)' }}>{pad(index + 1)}</span>
         <span aria-hidden="true" className="lesson-orb float absolute -right-2 -top-2 grid size-6 place-items-center rounded-full text-slate-950 [--float-dur:6s]" style={/** @type {any} */ ({ '--float-delay': `${index * -0.8}s` })}>
           <Icon className="size-3" strokeWidth={2.5} />
         </span>
       </span>
 
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em]" style={{ color: status ? inkOf(accent) : 'var(--ink-2)' }}>
+        <span className="flex items-center gap-2 text-xs font-medium" style={{ color: status ? inkOf(accent) : 'var(--ink-2)' }}>
           {state === 'current' && <NowPlayingBars />}
           {status ?? meta.label}
         </span>
@@ -107,10 +107,10 @@ function LessonCard({ rec, index, state, done, justDone, onPlay }) {
       ) : state === 'current' ? (
         <span className="relative grid size-10 shrink-0 place-items-center">
           <span aria-hidden="true" className="spin-slow absolute inset-0 rounded-full border border-dashed [animation-duration:8s]" style={{ borderColor: accent }} />
-          <span className="play-btn grid size-7 place-items-center rounded-full" style={{ background: accent, boxShadow: `0 0 16px ${accent}` }}><Play aria-hidden="true" className="ml-0.5 size-3 fill-slate-950 text-slate-950" /></span>
+          <span className="play-btn grid size-7 place-items-center rounded-full" style={{ background: accent }}><Play aria-hidden="true" className="ml-0.5 size-3 fill-slate-950 text-slate-950" /></span>
         </span>
       ) : (
-        <span className={cn('play-btn grid size-10 shrink-0 place-items-center rounded-full', state === 'next' ? 'bg-brand-300 text-slate-950 shadow-[0_0_24px_-4px_rgb(183_255_101/0.7)]' : 'neu-inset text-ink-2 group-hover:text-[var(--ink)]')}>
+        <span className={cn('play-btn grid size-10 shrink-0 place-items-center rounded-full', state === 'next' ? 'bg-brand-300 text-slate-950' : 'neu-inset text-ink-2 group-hover:text-[var(--ink)]')}>
           <Play aria-hidden="true" className="ml-0.5 size-4 fill-current" />
         </span>
       )}
@@ -150,15 +150,14 @@ export function CourseProgress({ done, total, nextUp, onContinue, certificate, c
   const { t } = useI18n();
   const value = total ? done / total : 0;
   return (
-    <section aria-labelledby="progress-title" className="neu relative overflow-hidden rounded-[24px] p-5">
-      <div aria-hidden="true" className="absolute -right-12 -top-12 size-40 rounded-full bg-[#a855f7]/20 blur-3xl" />
+    <section aria-labelledby="progress-title" className="neu relative overflow-hidden rounded-xl p-5">
       <div className="relative flex items-center gap-5">
-        <ProgressRing value={value} size={88} stroke={6} color={value === 1 ? DONE : '#b7ff65'}>
-          <span className="font-display text-xl font-medium tabular-nums tracking-[-0.04em]">{Math.round(value * 100)}%</span>
+        <ProgressRing value={value} size={88} stroke={6} color={value === 1 ? DONE : '#2f7d56'}>
+          <span className="font-display text-xl font-medium tabular-nums">{Math.round(value * 100)}%</span>
         </ProgressRing>
         <div className="min-w-0">
-          <h2 id="progress-title" className="text-ink-2 text-[11px] font-medium uppercase tracking-[0.16em]">{t('dash.course.progressTitle')}</h2>
-          <p className="font-display mt-1.5 text-lg font-medium leading-tight tracking-[-0.03em]">
+          <h2 id="progress-title" className="text-ink-2 text-xs font-medium">{t('dash.course.progressTitle')}</h2>
+          <p className="font-display mt-1.5 text-lg font-medium leading-tight">
             {total && done === total ? t('dash.course.allDone') : t('dash.course.watchedCount', { done, total })}
           </p>
         </div>
@@ -166,14 +165,14 @@ export function CourseProgress({ done, total, nextUp, onContinue, certificate, c
       {nextUp && (
         <div className="relative mt-5 flex items-center gap-3 border-t border-[var(--neu-line)] pt-4">
           <div className="min-w-0 flex-1">
-            <p className="text-ink-2 text-[11px] font-medium uppercase tracking-[0.14em]">{t('dash.course.upNext')}</p>
+            <p className="text-ink-2 text-xs font-medium">{t('dash.course.upNext')}</p>
             <p className="mt-0.5 truncate text-sm font-medium">{nextUp.title}</p>
           </div>
           <Button size="sm" onClick={onContinue}><Play aria-hidden="true" className="size-3.5 fill-current" />{done ? t('dash.course.continue') : t('dash.course.start')}</Button>
         </div>
       )}
       {certificate ? (
-        <div className="relative mt-4 flex items-center gap-3 rounded-2xl bg-[#22e6d3]/10 p-3 ring-1 ring-[#22e6d3]/30">
+        <div className="relative mt-4 flex items-center gap-3 rounded-xl bg-brand-500/10 p-3 ring-1 ring-brand-500/30">
           <Award aria-hidden="true" className="size-5 shrink-0" style={{ color: inkOf(DONE) }} />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">{t('classes.certTitle')}</p>
@@ -197,7 +196,7 @@ export function FloatingProgress({ done, total, nextUp, onContinue }) {
   if (!total) return null;
   return (
     <div className="neu fixed inset-x-3 bottom-3 z-30 flex items-center gap-3 rounded-full py-2 pl-2 pr-2 lg:hidden">
-      <ProgressRing value={done / total} size={40} stroke={3.5} color={done === total ? DONE : '#b7ff65'}>
+      <ProgressRing value={done / total} size={40} stroke={3.5} color={done === total ? DONE : '#2f7d56'}>
         <span className="text-[10px] font-medium tabular-nums">{done}/{total}</span>
       </ProgressRing>
       <p className="min-w-0 flex-1 truncate text-sm font-medium">{nextUp ? nextUp.title : t('dash.course.allDone')}</p>
@@ -219,9 +218,9 @@ export function CurriculumModules({ modules }) {
       {modules.map((m, i) => {
         const isOpen = open.has(m.id);
         const lessons = /** @type {any[]} */ (m.lessons ?? []);
-        const accent = ['#22e6d3', '#a855f7', '#5487ff', '#b7ff65'][i % 4];
+        const accent = ['#22e6d3', '#a855f7', '#5487ff', '#2f7d56'][i % 4];
         return (
-          <li key={m.id} className={cn('neu overflow-hidden rounded-[22px] transition-shadow duration-500', isOpen && 'shadow-[0_0_36px_-12px_var(--glow)]')} style={/** @type {any} */ ({ '--glow': accent })}>
+          <li key={m.id} className={'neu overflow-hidden rounded-xl'} style={/** @type {any} */ ({ '--glow': accent })}>
             <button type="button" aria-expanded={isOpen} aria-controls={`module-${m.id}`} onClick={() => flip(m.id)}
               className="flex w-full items-center gap-4 p-4 text-left sm:p-5">
               <span className="neu-inset font-display grid size-12 shrink-0 place-items-center rounded-[14px] text-base font-medium tabular-nums" style={{ color: isOpen ? inkOf(accent) : 'var(--ink-2)' }}>{pad(i + 1)}</span>

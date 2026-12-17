@@ -10,5 +10,5 @@ const TONES = {
 
 /** @param {{ tone?: keyof typeof TONES, className?: string, children: import('react').ReactNode }} props */
 export function Badge({ tone = 'brand', className, children }) {
-  return <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium tracking-wide', TONES[tone], className)}>{children}</span>;
+  return <span className={cn('inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium', TONES[tone], className)}>{children}</span>;
 }

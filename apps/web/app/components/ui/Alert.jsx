@@ -9,7 +9,7 @@ const TONES = {
 /** @param {{ tone?: keyof typeof TONES, children: import('react').ReactNode, className?: string }} props */
 export function Alert({ tone = 'info', children, className }) {
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={cn('rounded-2xl px-4 py-3 text-sm ring-1 backdrop-blur-md', TONES[tone], className)}>
+    <div role={tone === 'danger' ? 'alert' : 'status'} className={cn('rounded-lg px-4 py-3 text-sm ring-1', TONES[tone], className)}>
       {children}
     </div>
   );

@@ -78,7 +78,7 @@ export function meRoutes({ db }) {
 
   r.get('/me/profile', requireAuth, handle(async (_req, res) => ({
     data: await db('users as u').where('u.id', res.locals.user.id)
-      .first('u.id', 'u.email', 'u.name', 'u.phone', 'u.role', 'u.locale', db.raw('(select url from media m where m.id = u.avatar_media_id) as avatar_url')),
+      .first('u.id', 'u.email', 'u.name', 'u.phone', 'u.role', db.raw('(select url from media m where m.id = u.avatar_media_id) as avatar_url')),
   })));
 
   r.patch('/me/profile', requireAuth, validate('body', profileSchema), handle(async (_req, res) => {
@@ -87,9 +87,8 @@ export function meRoutes({ db }) {
     const patch = {};
     if (b.name !== undefined) patch.name = b.name;
     if (b.phone !== undefined) patch.phone = b.phone || null;
-    if (b.locale !== undefined) patch.locale = b.locale;
     if (!Object.keys(patch).length) throw new AppError('bad_request', 'Nothing to update');
-    const [user] = await db('users').where({ id: res.locals.user.id }).update(patch).returning(['id', 'email', 'name', 'phone', 'role', 'locale']);
+    const [user] = await db('users').where({ id: res.locals.user.id }).update(patch).returning(['id', 'email', 'name', 'phone', 'role']);
     return { data: user };
   }));
 
@@ -115,7 +114,7 @@ export function meRoutes({ db }) {
       db('course_reviews').where({ course_id: courseId, user_id: userId }).first('rating', 'body', 'status'),
       e.batch_id ? db('course_batches').where({ id: e.batch_id }).first('id', 'name', 'starts_at', 'schedule', 'mode', 'status') : null,
       e.batch_id ? classes.studentSessions(userId, { courseId, limit: 50 }) : [],
-      db('certificates').where({ user_id: userId, course_id: courseId }).whereNull('revoked_at').first('code', 'issued_at'),
+      db('certificates').where({ user_id: userId, course_id: courseId, kind: 'course' }).whereNull('revoked_at').first('code', 'issued_at'),
       e.batch_id ? [] : classes.openBatches(courseId),
     ]);
     return {
@@ -130,17 +129,21 @@ export function meRoutes({ db }) {
     const userId = res.locals.user.id;
     const courseId = res.locals.params.id;
     const { recordingId, done } = res.locals.body;
-    const e = await enrollment(userId, courseId);
-    if (!e) throw new AppError('forbidden', 'You are not enrolled in this course');
-    const rec = await db('course_recordings').where({ id: recordingId, course_id: courseId }).first('id');
-    if (!rec) throw notFound('Recording');
-    const set = new Set(Array.isArray(e.progress?.completed) ? e.progress.completed : []);
-    if (done) set.add(recordingId); else set.delete(recordingId);
-    const progress = { ...(e.progress ?? {}), completed: [...set], lastRecordingId: recordingId };
-    await db('enrollments').where({ id: e.id }).update({ progress: JSON.stringify(progress) });
+    const progress = await db.transaction(async (trx) => {
+      const e = await trx('enrollments').where({ user_id: userId, course_id: courseId, status: 'active' }).forUpdate().first();
+      if (!e) throw new AppError('forbidden', 'You are not enrolled in this course');
+      const rec = await trx('course_recordings').where({ id: recordingId, course_id: courseId }).first('id');
+      if (!rec) throw notFound('Recording');
+      const set = new Set(Array.isArray(e.progress?.completed) ? e.progress.completed : []);
+      if (done) set.add(recordingId); else set.delete(recordingId);
+      const next = { ...(e.progress ?? {}), completed: [...set], lastRecordingId: recordingId };
+      await trx('enrollments').where({ id: e.id }).update({ progress: JSON.stringify(next) });
+      return next;
+    });
     // Watching every recording completes the course; issue the certificate if the course offers one.
     let certificate = null;
     if (done) {
+      const set = new Set(progress.completed);
       const ids = await db('course_recordings').where({ course_id: courseId }).pluck('id');
       const course = await db('courses').where({ id: courseId }).first('certificate');
       if (course?.certificate && ids.length && ids.every((/** @type {number} */ id) => set.has(Number(id)))) {

@@ -3,7 +3,7 @@ import { ROLE_HOME } from '@tcs/shared';
 import { api, clearCsrfToken, hasCsrfToken } from '~/lib/api';
 
 /**
- * @typedef {{ id: number, email: string, name: string, role: import('@tcs/shared').Role, locale: string }} SessionUser
+ * @typedef {{ id: number, email: string, name: string, role: import('@tcs/shared').Role }} SessionUser
  * @typedef {{ user: SessionUser | null, otpPending: boolean, googleConfigured?: boolean }} Me
  */
 

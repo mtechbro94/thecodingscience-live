@@ -31,3 +31,6 @@ apps/api/uploads/
 .DS_Store
 Thumbs.db
 .vite/
+
+# Local no-Docker Postgres
+.local/

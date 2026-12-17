@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { contactSchema, demoRequestSchema, LOCALES, newsletterSchema } from '@tcs/shared';
+import { contactSchema, demoRequestSchema, newsletterSchema } from '@tcs/shared';
 import { notFound } from '../../middleware/errors.js';
 import { env } from '../../config/env.js';
 import { validate } from '../../middleware/validate.js';
@@ -10,7 +10,7 @@ import { hashToken, randomToken } from '../../lib/tokens.js';
 import { leadsService } from '../leads/service.js';
 import { catalogRepo } from '../catalog/repo.js';
 import { publish } from '../../lib/events.js';
-import { reqLocale, translate } from '../../lib/translate.js';
+import { logger } from '../../lib/logger.js';
 import { adminAlertEmail, newsletterConfirmEmail } from '../../emails/index.js';
 
 /**
@@ -26,7 +26,8 @@ export function engagementRoutes({ db, mailer }) {
     const [msg] = await db('contact_messages').insert({ name: b.name, email: b.email, phone: b.phone || null, subject: b.subject || null, message: b.message }).returning(['id']);
     publish('message.new', ['role:admin'], { id: msg.id, name: b.name, subject: b.subject || null });
     if (env.ADMIN_ALERT_EMAIL) {
-      await mailer.send({ to: env.ADMIN_ALERT_EMAIL, ...adminAlertEmail({ title: `New message from ${b.name}`, lines: [b.email, b.subject || '(no subject)', b.message.slice(0, 500)], link: `${env.WEB_ORIGIN}/admin/inbox` }) });
+      await mailer.send({ to: env.ADMIN_ALERT_EMAIL, ...adminAlertEmail({ title: `New message from ${b.name}`, lines: [b.email, b.subject || '(no subject)', b.message.slice(0, 500)], link: `${env.WEB_ORIGIN}/admin/inbox` }) })
+        .catch((err) => logger.warn({ err }, 'admin alert email failed'));
     }
     res.status(201);
     return { data: { message: "Thanks for reaching out. We'll reply within one working day." } };
@@ -41,7 +42,8 @@ export function engagementRoutes({ db, mailer }) {
     });
     publish(lead.repeat ? 'lead.updated' : 'lead.new', ['role:admin'], { id: lead.id, name: b.name, course: course.title });
     if (env.ADMIN_ALERT_EMAIL && !lead.repeat) {
-      await mailer.send({ to: env.ADMIN_ALERT_EMAIL, ...adminAlertEmail({ title: `Demo class request: ${course.title}`, lines: [b.name, b.email, b.phone, b.preferredTime || 'Any time'], link: `${env.WEB_ORIGIN}/admin/leads/${lead.id}` }) });
+      await mailer.send({ to: env.ADMIN_ALERT_EMAIL, ...adminAlertEmail({ title: `Demo class request: ${course.title}`, lines: [b.name, b.email, b.phone, b.preferredTime || 'Any time'], link: `${env.WEB_ORIGIN}/admin/leads/${lead.id}` }) })
+        .catch((err) => logger.warn({ err }, 'admin alert email failed'));
     }
     res.status(201);
     return { data: { message: "Thanks! We'll call you within one working day to fix a time for your free demo class." } };
@@ -56,7 +58,7 @@ export function engagementRoutes({ db, mailer }) {
         .insert({ email, status: 'pending', confirm_token: hashToken(token) })
         .onConflict('email').merge({ status: 'pending', confirm_token: hashToken(token), unsubscribed_at: null });
       const link = `${env.WEB_ORIGIN}/newsletter/confirm?token=${encodeURIComponent(token)}`;
-      await mailer.send({ to: email, ...newsletterConfirmEmail({ link, locale: res.locals.user?.locale }) });
+      await mailer.send({ to: email, ...newsletterConfirmEmail({ link }) });
     }
     // Same answer either way, so the form can't be used to check who is subscribed.
     return { data: { message: 'Check your inbox to confirm your subscription.' } };
@@ -113,30 +115,28 @@ export function engagementRoutes({ db, mailer }) {
   }));
 
   r.get('/stories', cache(600), handle(async (req) => ({
-    data: await translate(db, 'story', await db('success_stories as s').where('s.is_active', true).orderBy([{ column: 's.sort_order' }, { column: 's.id' }])
-      .select('s.id', 's.name', 's.title', 's.body', 's.rating', db.raw('(select url from media m where m.id = s.photo_media_id) as photo_url')), reqLocale(req)),
+    data: await (db('success_stories as s').where('s.is_active', true).orderBy([{ column: 's.sort_order' }, { column: 's.id' }])
+      .select('s.id', 's.name', 's.title', 's.body', 's.rating', db.raw('(select url from media m where m.id = s.photo_media_id) as photo_url'))),
   })));
 
   // Every CMS block as one flat map keyed "page.key". The web app overlays it on its built-in text.
   r.get('/content', cache(120),
-    validate('query', z.object({ locale: z.enum(LOCALES).default('en') })),
-    handle(async (_req, res) => {
-      const rows = await db('content_blocks').whereIn('locale', [...new Set(['en', res.locals.query.locale])]);
+    handle(async () => {
+      const rows = await db('content_blocks').where({ locale: 'en' });
       /** @type {Record<string, unknown>} */
       const blocks = {};
-      for (const row of rows.sort((a, b) => Number(a.locale !== 'en') - Number(b.locale !== 'en'))) blocks[`${row.page}.${row.key}`] = row.value;
+      for (const row of rows) blocks[`${row.page}.${row.key}`] = row.value;
       return { data: blocks };
     }));
 
-  // CMS blocks for a page, falling back to English per key.
+  // CMS blocks for a page.
   r.get('/content/:page', cache(300),
     validate('params', z.object({ page: z.string().regex(/^[a-z0-9-]{1,50}$/) })),
-    validate('query', z.object({ locale: z.enum(LOCALES).default('en') })),
     handle(async (_req, res) => {
-      const rows = await db('content_blocks').where({ page: res.locals.params.page }).whereIn('locale', [...new Set(['en', res.locals.query.locale])]);
+      const rows = await db('content_blocks').where({ page: res.locals.params.page, locale: 'en' });
       /** @type {Record<string, unknown>} */
       const blocks = {};
-      for (const row of rows.sort((a) => (a.locale === 'en' ? -1 : 1))) blocks[row.key] = row.value;
+      for (const row of rows) blocks[row.key] = row.value;
       return { data: blocks };
     }));
 

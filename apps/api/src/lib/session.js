@@ -34,5 +34,5 @@ export function destroySession(req) {
  * @param {number} userId
  */
 export async function destroyUserSessions(db, userId) {
-  await db('sessions').whereRaw(`(sess->>'userId')::bigint = ?`, [userId]).del();
+  await db('sessions').whereRaw(`(sess->>'userId')::bigint = ? OR (sess->>'pendingOtpUserId')::bigint = ?`, [userId, userId]).del();
 }

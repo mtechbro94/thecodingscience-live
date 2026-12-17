@@ -8,9 +8,9 @@ import { pageSeo } from '~/lib/seo';
 import { useI18n } from '~/i18n';
 
 const LEVEL_META = {
-  beginner: { dot: 'bg-emerald-500', summary: 'Start from zero — CS fundamentals, Python programming & introductory AI' },
-  intermediate: { dot: 'bg-brand-500', summary: 'Build engineering depth — DSA, Data Science, ML, Deep Learning & REST APIs' },
-  advanced: { dot: 'bg-amber-500', summary: 'Ship production AI — LLMs, RAG, autonomous agents, MLOps & full-stack apps' },
+  beginner: { dot: 'bg-emerald-500', summary: 'AI Explorers — Digital essentials, Scratch, Python basics, web design, beginner data science & GenAI' },
+  intermediate: { dot: 'bg-brand-500', summary: 'AI Innovators — Python engineering, DSA, Full Stack web, SQL analytics, Machine Learning & GenAI apps' },
+  advanced: { dot: 'bg-amber-500', summary: 'AI Architects — Deep Learning, Computer Vision, RAG, Agentic AI, MLOps & AI Product Engineering' },
 };
 
 /** @param {any} args */
@@ -45,13 +45,13 @@ export default function Courses() {
 
   return (
     <>
-      <PageHeader accent="lime" title={t('courses.title')} intro={t('courses.intro')}>
+      <PageHeader title={t('courses.title')} intro={t('courses.intro')}>
         <Form method="get" role="search" className="mt-6 flex max-w-xl gap-2">
           {level && <input type="hidden" name="level" value={level} />}
           <label htmlFor="course-q" className="sr-only">{t('courses.searchLabel')}</label>
           <input id="course-q" name="q" defaultValue={q} placeholder={t('courses.searchLabel')}
-            className="h-11 flex-1 rounded-xl border border-white/20 bg-white/10 px-4 text-sm text-white placeholder:text-slate-300 backdrop-blur-sm focus:bg-white/15" />
-          <button className="h-11 rounded-xl bg-white px-5 text-sm font-semibold text-slate-950 transition hover:bg-brand-50">{t('common.search')}</button>
+            className="h-11 flex-1 rounded-lg border border-slate-900/15 bg-white px-4 text-sm placeholder:text-slate-500 dark:border-white/15 dark:bg-white/[0.06]" />
+          <button className="h-11 rounded-lg bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800 dark:bg-brand-300 dark:text-slate-950">{t('common.search')}</button>
         </Form>
       </PageHeader>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
@@ -63,7 +63,7 @@ export default function Courses() {
             className={cn(
               'flex flex-col justify-between rounded-xl p-3.5 text-left ring-1 transition',
               level === ''
-                ? 'bg-slate-900 text-white ring-slate-900 dark:bg-white dark:text-slate-950 dark:ring-white'
+                ? 'bg-brand-700 text-white ring-brand-700 dark:bg-brand-300 dark:text-slate-950 dark:ring-brand-300'
                 : 'bg-white text-slate-700 ring-slate-200/90 hover:ring-brand-300 dark:bg-slate-900/90 dark:text-slate-200 dark:ring-slate-800',
             )}
           >

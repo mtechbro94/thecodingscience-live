@@ -27,8 +27,8 @@ export default function TrainerDetail() {
 
   return (
     <>
-      <PageHeader accent="cyan" title={tr.name} intro={tr.specialization || undefined}>
-        <nav aria-label="Breadcrumb" className="mt-6 text-sm text-brand-200">
+      <PageHeader title={tr.name} intro={tr.specialization || undefined}>
+        <nav aria-label="Breadcrumb" className="mt-6 text-sm text-slate-600 dark:text-slate-400">
           <Link to={lp('/about')} className="hover:underline">About</Link> / {tr.name}
         </nav>
       </PageHeader>
@@ -38,7 +38,7 @@ export default function TrainerDetail() {
           <div className="mx-auto size-44 shrink-0 overflow-hidden rounded-full bg-slate-900 shadow-sm ring-4 ring-brand-50 md:mx-0 dark:ring-brand-900/40">
             {tr.photo_url
               ? <img src={tr.photo_url} alt={tr.name} className="size-full scale-[1.03] object-cover object-center" />
-              : <div aria-hidden="true" className="grid size-full place-items-center bg-gradient-to-br from-brand-700 to-brand-900 text-5xl font-extrabold tracking-wide text-white/90">{trainerInitials(tr.name)}</div>}
+              : <div aria-hidden="true" className="grid size-full place-items-center bg-brand-800 text-5xl font-semibold text-brand-100">{trainerInitials(tr.name)}</div>}
           </div>
 
           <div className="flex flex-col justify-between gap-6">

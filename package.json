@@ -16,9 +16,11 @@
     "db:rollback": "pnpm --filter @tcs/api db:rollback",
     "db:seed": "pnpm --filter @tcs/api db:seed",
     "db:seed:content": "pnpm --filter @tcs/api db:seed:content",
-    "db:create-admin": "pnpm --filter @tcs/api db:create-admin"
+    "db:create-admin": "pnpm --filter @tcs/api db:create-admin",
+    "dev:local": "node scripts/dev-local.mjs"
   },
   "devDependencies": {
-    "@types/jsdom": "^30.0.0"
+    "@types/jsdom": "^30.0.0",
+    "embedded-postgres": "17.12.0-beta.19"
   }
 }

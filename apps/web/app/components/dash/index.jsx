@@ -9,7 +9,7 @@ export function DashHeader({ title, subtitle, actions }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-[2rem] font-medium leading-tight tracking-[-0.04em] sm:text-[2.6rem]">{title}</h1>
+        <h1 className="text-[2rem] font-medium leading-tight sm:text-[2.6rem]">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -21,8 +21,8 @@ export function DashHeader({ title, subtitle, actions }) {
 export function Stat({ label, value, hint, tone = 'default' }) {
   return (
     <Card className={cn('lift p-5', tone === 'warning' && 'border-amber-400/50 dark:border-amber-400/40')}>
-      <p className="text-xs font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">{label}</p>
-      <p className="font-display mt-2 text-3xl font-medium tracking-[-0.03em] tabular-nums">{value}</p>
+      <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="font-display mt-2 text-3xl font-medium tabular-nums">{value}</p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </Card>
   );
@@ -59,7 +59,7 @@ export function DataTable({ columns, rows, onRowClick, rowKey = (/** @type {any}
   return (
     <div className="glass overflow-hidden rounded-card">
       <table className="hidden w-full text-left text-sm sm:table">
-        <thead className="border-b border-slate-900/10 text-[11px] uppercase tracking-[0.14em] text-slate-500 dark:border-white/[0.08]">
+        <thead className="border-b border-slate-900/10 text-xs font-semibold text-slate-500 dark:border-white/[0.08]">
           <tr>{columns.map((c) => <th key={c.key} scope="col" className={cn('px-4 py-3.5 font-medium', c.className)}>{c.label}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06]">
@@ -113,7 +113,7 @@ export function Drawer({ open, title, onClose, children, wide }) {
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
         className={cn('drawer-in relative flex h-full w-full flex-col border-l border-slate-900/10 bg-white/95 shadow-2xl outline-none backdrop-blur-2xl dark:border-white/10 dark:bg-[#0d0d0e]/95', wide ? 'sm:max-w-2xl' : 'sm:max-w-lg')}>
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-900/10 px-5 dark:border-white/[0.08]">
-          <h2 id={titleId} className="truncate text-xl font-medium tracking-[-0.03em]">{title}</h2>
+          <h2 id={titleId} className="truncate text-xl font-medium">{title}</h2>
           <Button variant="ghost" size="sm" onClick={onClose}>{t('dash.close')}</Button>
         </div>
         <div className="flex-1 overflow-y-auto p-5">{children}</div>

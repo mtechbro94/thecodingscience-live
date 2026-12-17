@@ -24,9 +24,9 @@ export default function TrackDetail() {
   const { t, lp } = useI18n();
   return (
     <>
-      <PageHeader accent="lime" title={tr.name} intro={tr.summary}>
-        {tr.badge && <Badge className="mt-5 bg-white/15 text-white ring-1 ring-white/25">{tr.badge}</Badge>}
-        <nav aria-label={t('common.breadcrumb')} className="mt-6 text-sm text-brand-200"><Link to={lp('/programs')} className="hover:underline">{t('nav.programs')}</Link> / {tr.name}</nav>
+      <PageHeader title={tr.name} intro={tr.summary}>
+        {tr.badge && <Badge className="mt-5">{tr.badge}</Badge>}
+        <nav aria-label={t('common.breadcrumb')} className="mt-6 text-sm text-slate-600 dark:text-slate-400"><Link to={lp('/programs')} className="hover:underline">{t('nav.programs')}</Link> / {tr.name}</nav>
       </PageHeader>
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="grid gap-10 lg:grid-cols-[1fr_340px]">

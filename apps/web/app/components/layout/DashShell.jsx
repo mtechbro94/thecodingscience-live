@@ -26,29 +26,28 @@ export function DashShell({ user, title, nav }) {
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
       <aside className="border-b border-slate-900/10 bg-white/70 backdrop-blur-xl md:sticky md:top-0 md:h-dvh md:w-64 md:border-b-0 md:border-r dark:border-white/[0.08] dark:bg-white/[0.02]">
-        <div className="font-display flex h-16 items-center gap-2.5 px-5 font-semibold tracking-[-0.02em]">
+        <div className="font-display flex h-16 items-center gap-2.5 px-5 font-semibold">
           <Link to="/" aria-label="The Coding Science"><LogoMark /></Link>
           {title}
         </div>
         <nav aria-label={title} className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col">
           {nav.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end}
-              className={({ isActive }) => cn('whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors',
-                isActive ? 'bg-slate-950 text-white dark:bg-brand-300 dark:text-slate-950' : 'text-slate-600 hover:bg-slate-900/5 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white')}>
+              className={({ isActive }) => cn('whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition-colors',
+                isActive ? 'bg-brand-700 text-white dark:bg-brand-300 dark:text-slate-950' : 'text-slate-600 hover:bg-slate-900/5 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white')}>
               {n.label}
             </NavLink>
           ))}
         </nav>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-end gap-3 border-b border-slate-900/10 bg-white/70 px-4 backdrop-blur-xl sm:px-6 dark:border-white/[0.08] dark:bg-slate-950/70">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-end gap-3 border-b border-slate-900/10 bg-slate-50/95 px-4 backdrop-blur sm:px-6 dark:border-white/[0.08] dark:bg-slate-950/95">
           <ThemeToggle />
           {user.role !== 'admin' && <NotificationBell href={`${ROLE_HOME[user.role]}/notifications`} />}
           <span className="truncate text-sm text-slate-600 dark:text-slate-400">{user.name}</span>
           <Button variant="secondary" size="sm" onClick={signOut}>{t('dash.signOut')}</Button>
         </header>
         <main className="relative isolate min-w-0 flex-1 p-4 sm:p-8">
-          <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 -z-10 h-80 w-[36rem] max-w-full rounded-full bg-brand-300/[0.06] blur-[100px]" />
           <div key={pathname} className="page-in"><Outlet context={{ user }} /></div>
         </main>
       </div>
