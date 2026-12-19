@@ -237,8 +237,6 @@ export default function Home() {
   return (
     <>
       <section className="relative isolate overflow-hidden">
-        <Photo name="hero-class" alt="" priority className="pointer-events-none absolute inset-0 -z-20 size-full object-cover opacity-[0.06] dark:opacity-[0.11]" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-slate-50/40 via-slate-50/60 to-slate-50 dark:from-slate-950/40 dark:via-slate-950/60 dark:to-slate-950" />
         <div className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-20">
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
           <div className="rise min-w-0">
@@ -264,6 +262,15 @@ export default function Home() {
           </div>
 
           <div className="min-w-0 space-y-4">
+            <div className="rise-late overflow-hidden rounded-2xl border border-slate-900/10 bg-white shadow-[0_12px_40px_-16px_rgb(43_39_33/0.22)] dark:border-white/10 dark:bg-slate-900">
+              <img
+                src="/images/hero-academy.jpg"
+                alt="Learners and mentor collaborating on code and AI projects at The Coding Science studio in Kashmir"
+                fetchPriority="high"
+                decoding="async"
+                className="aspect-[16/9] w-full object-cover"
+              />
+            </div>
             <Ladder tracks={tracks} />
             {next && (
               <Link to={lp(`/courses/${next.c.slug}`)} className="rise-late group flex items-center gap-4 rounded-xl border border-accent-500/40 bg-accent-400/10 p-4 transition-colors hover:bg-accent-400/20">
