@@ -53,7 +53,7 @@ export function adminCatalogRoutes({ db }) {
     path: '/admin/courses', table: 'courses',
     columns: ['id', 'slug', 'title', 'summary', 'description_md', 'duration', 'level', 'price_paise', 'trainer_id', 'status', 'featured', 'cover_media_id',
       'outcomes', 'prerequisites', 'tools', 'projects', 'mode', 'schedule', 'next_batch_at', 'seats_left', 'certificate', 'faq_md',
-      'original_price_paise', 'audience', 'preview_url', 'created_at', 'updated_at'],
+      'original_price_paise', 'audience', 'preview_url', 'brochure_url', 'created_at', 'updated_at'],
     schema: courseSchema,
     search: ['title', 'slug'],
     filters: { status: z.enum(PUBLISH_STATUSES).optional(), trainerId: z.coerce.number().int().optional() },
@@ -97,7 +97,7 @@ export function adminCatalogRoutes({ db }) {
 
   crud(r, db, {
     path: '/admin/tracks', table: 'career_tracks',
-    columns: ['id', 'slug', 'name', 'summary', 'description', 'duration', 'price_paise', 'original_price_paise', 'badge', 'outcomes', 'requirements', 'is_featured', 'status', 'sort_order', 'cover_media_id', 'created_at', 'updated_at'],
+    columns: ['id', 'slug', 'name', 'summary', 'description', 'duration', 'price_paise', 'original_price_paise', 'badge', 'outcomes', 'requirements', 'is_featured', 'status', 'sort_order', 'cover_media_id', 'brochure_url', 'created_at', 'updated_at'],
     schema: trackSchema, search: ['name', 'slug'], filters: { status: z.enum(PUBLISH_STATUSES).optional() },
     sort: { name: 'name', sort_order: 'sort_order', created: 'created_at' }, defaultSort: ['sort_order', 'asc'],
     async toRow(b, ctx) {

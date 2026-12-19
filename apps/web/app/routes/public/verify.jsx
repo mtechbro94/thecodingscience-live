@@ -1,39 +1,85 @@
-import { useLoaderData } from 'react-router';
-import { Alert, Button } from '~/components/ui';
-import { CertificateTemplate } from '~/components/blocks';
+import { useState } from 'react';
+import { useLoaderData, useNavigate } from 'react-router';
+import { Alert, Button, Card, Input } from '~/components/ui';
+import { CertificateTemplate, PageHeader } from '~/components/blocks';
 import { formatDate } from '~/lib/format';
 import { load, loadOr } from '~/lib/loaders';
 import { seo } from '~/lib/seo';
 
 /**
- * Public certificate page at /verify/:code. Anyone (an employer, say) can open the link to check a
- * certificate is genuine; the student prints it or saves it as a PDF from here. English only.
+ * Public certificate page at /verify (lookup form) and /verify/:code (direct verification).
+ * Anyone (an employer, say) can open the link to check a certificate is genuine; the student
+ * prints it or saves it as a PDF from here. English only.
  */
 
-/** @param {{ params: { code: string } }} args */
+/** @param {{ params: { code?: string } }} args */
 export async function loader({ params }) {
-  const [cert, settings] = await Promise.all([
-    load(`/certificates/${encodeURIComponent(params.code)}`),
-    loadOr('/settings/public', { data: {} }),
-  ]);
+  const settings = await loadOr('/settings/public', { data: {} });
   const s = settings.data ?? {};
+  const company = s.company_name || 'The Coding Science';
+  if (!params.code) {
+    return { cert: null, company, cinNumber: s.cin_number || null, udyamNumber: s.udyam_number || null };
+  }
+  const cert = await load(`/certificates/${encodeURIComponent(params.code)}`);
   return {
     cert: cert.data,
-    company: s.company_name || 'The Coding Science',
+    company,
     cinNumber: s.cin_number || null,
     udyamNumber: s.udyam_number || null,
   };
 }
 
 /** @param {{ data: any }} args */
-export const meta = ({ data }) => (data ? seo({
-  title: `Certificate ${data.cert.code}`,
-  description: `${data.cert.name} · ${data.cert.course_title} at ${data.company}.`,
-  noindex: true,
-}) : []);
+export const meta = ({ data }) => {
+  if (!data) return [];
+  if (!data.cert) {
+    return seo({
+      title: 'Verify Certificate',
+      description: `Verify an official ${data.company} course, programme, internship, or workshop certificate by its unique ID.`,
+      path: '/verify',
+    });
+  }
+  return seo({
+    title: `Certificate ${data.cert.code}`,
+    description: `${data.cert.name} · ${data.cert.course_title} at ${data.company}.`,
+    noindex: true,
+  });
+};
 
 export default function Verify() {
   const { cert, company, cinNumber, udyamNumber } = useLoaderData();
+  const navigate = useNavigate();
+  const [codeInput, setCodeInput] = useState('');
+
+  if (!cert) {
+    return (
+      <>
+        <PageHeader title="Verify a certificate" intro={`Enter the Certificate ID printed on any ${company} credential to verify its authenticity.`} />
+        <div className="mx-auto max-w-xl px-4 py-12 sm:px-6">
+          <Card className="p-6 sm:p-8">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const cleaned = codeInput.trim().toUpperCase();
+                if (cleaned) navigate(`/verify/${encodeURIComponent(cleaned)}`);
+              }}
+              className="space-y-4"
+            >
+              <Input
+                label="Certificate ID"
+                placeholder="e.g. TCS-CC-2026-0001"
+                value={codeInput}
+                onChange={(e) => setCodeInput(e.target.value)}
+                required
+              />
+              <Button type="submit" size="lg" className="w-full">Verify certificate</Button>
+            </form>
+          </Card>
+        </div>
+      </>
+    );
+  }
+
   const issued = formatDate(cert.issued_at);
   const issuedDate = cert.issued_at ? new Date(cert.issued_at) : new Date();
   const url = `https://thecodingscience.com/verify/${cert.code}`;

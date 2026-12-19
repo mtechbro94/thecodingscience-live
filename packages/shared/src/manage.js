@@ -136,6 +136,7 @@ export const courseSchema = z.object({
   faqMd: z.string().max(20_000).optional().or(z.literal('')).transform((v) => v || null),
   audience: list().default([]),
   previewUrl: url.nullable().optional().or(z.literal('').transform(() => null)),
+  brochureUrl: url.nullable().optional().or(z.literal('').transform(() => null)),
 });
 
 export const modulesSchema = z.object({
@@ -155,6 +156,7 @@ export const trackSchema = z.object({
   requirements: list().default([]),
   isFeatured: z.boolean().default(false),
   coverMediaId: media,
+  brochureUrl: url.nullable().optional().or(z.literal('').transform(() => null)),
   status: z.enum(PUBLISH_STATUSES).default('draft'),
   sortOrder: z.coerce.number().int().default(0),
 });

@@ -54,6 +54,7 @@ export default function AdminCourse() {
                 { name: 'seatsLeft', label: 'Seats left (leave empty to hide)', type: 'number', nullable: true },
                 { name: 'certificate', label: 'Certificate on completion', type: 'checkbox' },
                 { name: 'previewUrl', label: 'Preview video (YouTube, Vimeo or Google Drive link)', placeholder: 'https://youtu.be/…', nullable: true },
+                { name: 'brochureUrl', label: 'Syllabus / Brochure PDF link (optional)', placeholder: 'https://…', nullable: true },
                 { name: 'faqMd', label: 'FAQ (question on the first line, answer below it, blank line between questions)', type: 'textarea' },
               ]} />
             </Card>

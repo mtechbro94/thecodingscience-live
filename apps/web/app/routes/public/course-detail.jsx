@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLoaderData, useRouteLoaderData } from 'react-router';
-import { Check, ChevronDown, ChevronRight, CreditCard, PlayCircle, Star, UserCheck } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, CreditCard, FileDown, PlayCircle, Star, UserCheck } from 'lucide-react';
 import { demoRequestSchema, emiOffer } from '@tcs/shared';
 import { Alert, Badge, Button, Card, Input, Stars, Textarea } from '~/components/ui';
 import { useApiForm } from '~/features/auth/useApiForm';
@@ -256,6 +256,11 @@ export default function CourseDetail() {
             </div>
             {!batches.length && course.seats_left != null && <p className="text-sm font-semibold text-accent-700 dark:text-accent-400">{t('course.seatsLeft', { count: course.seats_left })}</p>}
             <Button to={`/checkout/course/${course.slug}`} size="lg" className="w-full">{t('common.enrollNow')}</Button>
+            {course.brochure_url && /^https?:\/\//i.test(course.brochure_url) && (
+              <a href={course.brochure_url} target="_blank" rel="noopener noreferrer" className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-900/15 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-white/15 dark:text-slate-100 dark:hover:bg-white/[0.06]">
+                <FileDown aria-hidden="true" className="size-4" />Download syllabus (PDF)
+              </a>
+            )}
             <a href="#demo" className="block text-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">{t('course.demoCta')}</a>
             <p className="text-center text-xs text-slate-500">{t('course.payNote')}</p>
             {batches.length > 0 && (

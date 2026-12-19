@@ -5,8 +5,8 @@ import { LogoMark } from './Logo.jsx';
 
 const COLUMNS = [
   { title: 'footer.learn', links: [['/courses', 'nav.courses'], ['/programs', 'nav.programs'], ['/internships', 'nav.internships']] },
-  { title: 'footer.company', links: [['/about', 'nav.about'], ['/careers', 'footer.teach'], ['/contact', 'footer.contact']] },
-  { title: 'footer.resources', links: [['/blog', 'nav.blog'], ['/search', 'footer.search']] },
+  { title: 'footer.company', links: [['/about', 'nav.about'], ['/about#team', 'nav.team'], ['/careers', 'footer.teach'], ['/contact', 'footer.contact']] },
+  { title: 'footer.resources', links: [['/blog', 'nav.blog'], ['/verify', 'footer.verify'], ['/search', 'footer.search']] },
   { title: 'footer.legal', links: [['/privacy', 'footer.privacy'], ['/terms', 'footer.terms'], ['/refund-policy', 'footer.refund']] },
 ];
 

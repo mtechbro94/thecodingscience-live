@@ -99,7 +99,7 @@ export default function Courses() {
         {showGrouped ? (
           <div className="space-y-14">
             {levels.map((l, idx) => {
-              const items = data.filter((/** @type {any} */ c) => c.level === l);
+              const items = data.filter((/** @type {any} */ c) => c.level === l).slice().sort((a, b) => String(a.title).localeCompare(String(b.title)));
               if (!items.length) return null;
               const info = LEVEL_META[/** @type {keyof typeof LEVEL_META} */ (l)];
               return (

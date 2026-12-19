@@ -18,9 +18,9 @@ export function useRevealOnScroll() {
     }
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) { show(e.target); io.unobserve(e.target); }
-    }, { rootMargin: '0px 0px 40px 0px', threshold: 0.01 });
+    }, { rootMargin: '0px 0px 160px 0px', threshold: 0.01 });
     const scan = (/** @type {ParentNode} */ root) => root.querySelectorAll('.reveal:not(.is-in), .stagger:not(.is-in)').forEach((el) => {
-      if (el.getBoundingClientRect().top < window.innerHeight + 40) show(el);
+      if (el.getBoundingClientRect().top < window.innerHeight + 160) show(el);
       else io.observe(el);
     });
     scan(document);

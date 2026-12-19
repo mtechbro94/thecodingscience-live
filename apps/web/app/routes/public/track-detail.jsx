@@ -1,5 +1,5 @@
 import { Link, useLoaderData } from 'react-router';
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, FileDown } from 'lucide-react';
 import { Badge, Button, Card } from '~/components/ui';
 import { CourseCard, PageHeader } from '~/components/blocks';
 import { formatINR } from '~/lib/format';
@@ -45,6 +45,11 @@ export default function TrackDetail() {
             </div>
             <p className="text-sm text-slate-600 dark:text-slate-400">{t('common.courseCount', { count: tr.courses.length })}{tr.duration ? ` · ${tr.duration}` : ''}. {t('track.oneEnrollment')}</p>
             <Button to={`/checkout/career_track/${tr.slug}`} size="lg" className="w-full">{t('track.enroll')}</Button>
+            {tr.brochure_url && /^https?:\/\//i.test(tr.brochure_url) && (
+              <a href={tr.brochure_url} target="_blank" rel="noopener noreferrer" className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-900/15 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-white/15 dark:text-slate-100 dark:hover:bg-white/[0.06]">
+                <FileDown aria-hidden="true" className="size-4" />Download brochure (PDF)
+              </a>
+            )}
           </Card>
         </aside>
       </div>

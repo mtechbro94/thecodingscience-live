@@ -32,6 +32,7 @@ export default [
     route('hi', 'routes/legacy-redirects.jsx', { id: 'legacy-hi-root' }), // the Hindi site is gone; old links go to the English page
     route('hi/*', 'routes/legacy-redirects.jsx', { id: 'legacy-hi' }),
     route('newsletter/confirm', 'routes/public/newsletter-confirm.jsx'),
+    route('verify', 'routes/public/verify.jsx', { id: 'verify-lookup' }),
     route('verify/:code', 'routes/public/verify.jsx'),
   ]),
 

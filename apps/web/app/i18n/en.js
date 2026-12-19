@@ -5,12 +5,12 @@ export default {
   skip: 'Skip to content',
   nav: {
     main: 'Main', mobile: 'Mobile', menu: 'Menu',
-    courses: 'Courses', programs: 'Programs', internships: 'Internships', blog: 'Blog', careers: 'Career', about: 'About',
+    courses: 'Courses', programs: 'Programs', internships: 'Internships', blog: 'Blog', careers: 'Career', about: 'About', team: 'Our team',
     login: 'Log in', explore: 'Explore courses', more: 'More', contact: 'Contact',
   },
   footer: {
     learn: 'Learn', company: 'Company', resources: 'Resources',
-    teach: 'Teach with us', contact: 'Contact', search: 'Search',
+    teach: 'Teach with us', contact: 'Contact', search: 'Search', verify: 'Verify certificate',
     rights: '© {{year}} The Coding Science. All rights reserved.',
     legal: 'Legal', privacy: 'Privacy policy', terms: 'Terms of service', refund: 'Refund and cancellation',
   },

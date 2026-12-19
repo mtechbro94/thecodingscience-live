@@ -28,7 +28,7 @@ export function catalogRoutes({ db }) {
   r.get('/courses', cache(300), validate('query', courseList), handle(async (req, res) => {
     const f = res.locals.query;
     const [col, dir] = sortSpec(f.sort, { price: 'c.price_paise', title: 'c.title', newest: 'c.created_at' }, ['c.featured', 'desc']);
-    const page = await paginate(repo.coursesQuery(f), f, (q) => repo.courseCard(q).orderBy([{ column: col, order: dir }, { column: 'c.id', order: 'desc' }]));
+    const page = await paginate(repo.coursesQuery(f), f, (q) => repo.courseCard(q).orderBy([{ column: col, order: dir }, { column: 'c.title', order: 'asc' }]));
     return page;
   }));
 
