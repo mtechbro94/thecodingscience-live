@@ -7,6 +7,9 @@ import { redirect } from 'react-router';
 export const LEGACY_REDIRECTS = {
   '/blogs': '/blog',
   '/career': '/careers',
+  '/career-tracks': '/programs',
+  '/program': '/programs',
+  '/team': '/about#team',
   '/student-login': '/login',
   '/student_login': '/login',
   '/trainer-login': '/login/trainer',

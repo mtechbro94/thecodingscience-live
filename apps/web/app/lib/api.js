@@ -39,7 +39,10 @@ export async function api(path, opts = {}) {
   if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
   if (method !== 'GET' && csrfToken) headers['X-CSRF-Token'] = csrfToken;
 
-  const res = await fetch(BASE + path, {
+  const internalFetch = typeof window === 'undefined'
+    ? /** @type {typeof fetch | undefined} */ (/** @type {any} */ (globalThis).__tcsInternalApi)
+    : undefined;
+  const res = await (internalFetch ?? fetch)(BASE + path, {
     method,
     headers,
     credentials: 'include',

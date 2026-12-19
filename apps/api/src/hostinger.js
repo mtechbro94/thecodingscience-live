@@ -15,6 +15,7 @@ import { env } from './config/env.js';
 import { db } from './db/knex.js';
 import { adminFromEnv, ensureAdmin } from './db/createAdmin.js';
 import { seedContent } from './db/seedContent.js';
+import { createInProcessFetch } from './inProcessFetch.js';
 import { logger } from './lib/logger.js';
 import { startServer } from './runtime.js';
 
@@ -29,8 +30,11 @@ if (process.env.MIGRATE_ON_START !== 'false') {
   const [batch, files] = await db.migrate.latest();
   logger.info(files.length ? `Migrated batch ${batch}: ${files.join(', ')}` : 'Database schema is up to date');
 }
-// Programmes, courses, team and site defaults: always when asked, and on its own while the database has none.
-if (process.env.SEED_CONTENT_ON_START === 'true' || !(await db('career_tracks').first('id'))) {
+// Programmes, courses, team and site defaults: always when asked, when empty, or when legacy AI Spark/Nexus/Venture drafts exist.
+const hasLegacyDraftTracks = Boolean(
+  await db('career_tracks').whereIn('slug', ['ai-spark', 'ai-nexus', 'ai-venture']).whereNot('status', 'archived').first('id'),
+);
+if (process.env.SEED_CONTENT_ON_START === 'true' || !(await db('career_tracks').first('id')) || hasLegacyDraftTracks) {
   logger.info(`Seeded content: ${(await seedContent(db)).join(', ')}`);
 }
 // First admin, from ADMIN_EMAIL + ADMIN_PASSWORD (or the dev seed's SEED_ADMIN_* names). Never changes an
@@ -58,6 +62,7 @@ const renderPage = createRequestListener({ build, mode: 'production' });
 await startServer({
   port,
   wrap(api) {
+    /** @type {any} */ (globalThis).__tcsInternalApi = createInProcessFetch(api);
     const app = express();
     app.disable('x-powered-by');
     if (env.TRUST_PROXY) app.set('trust proxy', 1);

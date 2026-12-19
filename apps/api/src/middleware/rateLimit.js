@@ -1,5 +1,6 @@
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { AppError } from './errors.js';
+import { INTERNAL_SSR_SOCKET } from '../inProcessFetch.js';
 
 /** Client IP for rate-limit keys; IPv6 is grouped by /56 so one user can't rotate through their range. @param {import('express').Request} req */
 export const clientKey = (req) => ipKeyGenerator(req.ip ?? '');
@@ -54,6 +55,7 @@ export function limiter(db, name, opts) {
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     store: new PgRateLimitStore(db, name),
+    skip: (req) => Boolean(/** @type {any} */ (req.socket)?.[INTERNAL_SSR_SOCKET]),
     ...(opts.keyFn ? { keyGenerator: opts.keyFn } : {}),
     handler: (_req, _res, next) => next(new AppError('rate_limited', 'Too many attempts. Please wait and try again.')),
   });

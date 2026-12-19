@@ -99,7 +99,7 @@ email is refused rather than promoted. On Hostinger (Option D) set the same vari
 
 After the first migration, run `node apps/api/src/db/cli.js seed-content` (in compose:
 `docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.production run --rm api node apps/api/src/db/cli.js seed-content`).
-It adds AI Spark, AI Nexus and AI Venture with their 18 courses, the 5 team members, the grouped contact numbers, and the Hiring For Trainers openings. It is idempotent and never overwrites admin edits.
+It adds AI Explorers, AI Innovators and AI Architects with their 18 courses, the 5 team members, the grouped contact numbers, footer social links, and the Hiring For Trainers openings. It is idempotent and never overwrites admin edits.
 
 ## Before cutover (can be done days ahead)
 
