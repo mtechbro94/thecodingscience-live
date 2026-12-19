@@ -27,7 +27,7 @@ export default function TrainerDetail() {
 
   return (
     <>
-      <PageHeader title={tr.name} intro={tr.specialization || undefined}>
+      <PageHeader photo="mentor" title={tr.name} intro={tr.specialization || undefined}>
         <nav aria-label="Breadcrumb" className="mt-6 text-sm text-slate-600 dark:text-slate-400">
           <Link to={lp('/about')} className="hover:underline">About</Link> / {tr.name}
         </nav>

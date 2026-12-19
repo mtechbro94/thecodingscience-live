@@ -10,8 +10,8 @@ export function PageHeader({ title, intro, photo, children }) {
     <section className="relative isolate overflow-hidden border-b border-slate-900/10 bg-slate-100 dark:border-white/10 dark:bg-slate-900/60">
       {photo && (
         <>
-          <Photo name={photo} alt="" priority className="pointer-events-none absolute inset-0 -z-20 size-full object-cover opacity-[0.14] dark:opacity-[0.18]" />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-slate-100 via-slate-100/90 to-slate-100/65 dark:from-slate-950/90 dark:via-slate-950/80 dark:to-slate-950/60" />
+          <Photo name={photo} alt="" priority className="pointer-events-none absolute inset-0 -z-20 size-full object-cover opacity-[0.22] dark:opacity-[0.28]" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-slate-100/95 via-slate-100/82 to-slate-100/45 dark:from-slate-950/92 dark:via-slate-950/80 dark:to-slate-950/50" />
         </>
       )}
       <div className="mx-auto max-w-7xl px-4 pb-12 pt-14 sm:px-6 sm:pb-16 sm:pt-20">

@@ -54,7 +54,7 @@ export default function Verify() {
   if (!cert) {
     return (
       <>
-        <PageHeader title="Verify a certificate" intro={`Enter the Certificate ID printed on any ${company} credential to verify its authenticity.`} />
+        <PageHeader photo="ai-circuit" title="Verify a certificate" intro={`Enter the Certificate ID printed on any ${company} credential to verify its authenticity.`} />
         <div className="mx-auto max-w-xl px-4 py-12 sm:px-6">
           <Card className="p-6 sm:p-8">
             <form

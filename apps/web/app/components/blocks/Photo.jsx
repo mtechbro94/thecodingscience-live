@@ -6,11 +6,12 @@ import { cn } from '~/lib/cn';
  * @param {{ name: string, alt?: string, className?: string, sizes?: string, priority?: boolean }} props
  */
 export function Photo({ name, alt = '', className, sizes = '100vw', priority = false }) {
+  const isCustomJpg = name === 'hero-academy';
   return (
     <img
-      src={`/images/${name}-960.webp`}
-      srcSet={`/images/${name}-960.webp 960w, /images/${name}-1920.webp 1920w`}
-      sizes={sizes}
+      src={isCustomJpg ? `/images/${name}.jpg` : `/images/${name}-960.webp`}
+      srcSet={isCustomJpg ? undefined : `/images/${name}-960.webp 960w, /images/${name}-1920.webp 1920w`}
+      sizes={isCustomJpg ? undefined : sizes}
       alt={alt}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}

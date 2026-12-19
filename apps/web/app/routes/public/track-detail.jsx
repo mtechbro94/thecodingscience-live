@@ -24,7 +24,7 @@ export default function TrackDetail() {
   const { t, lp } = useI18n();
   return (
     <>
-      <PageHeader title={tr.name} intro={tr.summary}>
+      <PageHeader photo="workshop" title={tr.name} intro={tr.summary}>
         {tr.badge && <Badge className="mt-5">{tr.badge}</Badge>}
         <nav aria-label={t('common.breadcrumb')} className="mt-6 text-sm text-slate-600 dark:text-slate-400"><Link to={lp('/programs')} className="hover:underline">{t('nav.programs')}</Link> / {tr.name}</nav>
       </PageHeader>

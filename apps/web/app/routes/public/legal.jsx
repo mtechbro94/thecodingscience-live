@@ -24,7 +24,7 @@ const DOCS = {
     sections: ({ company, email }) => [
       { h: 'Who we are', p: [`${company} ("we", "us") runs this website and the courses, career tracks and internships offered on it. For any privacy question, write to ${email}.`] },
       { h: 'What we collect', p: [
-        'Account details: your name, email address and profile photo from Google when you sign in, and the phone number and language you add to your profile.',
+        'Account details: your name, email address and profile photo from Google when you sign in, and the phone number you add to your profile.',
         'Orders and payments: what you bought, the amount, coupon used and payment status. Card, UPI and bank details are handled by Razorpay or your UPI app; we never see or store them. For direct UPI transfers we keep the UTR you submit so we can match it with our bank statement.',
         'Learning activity: the courses you are enrolled in, recordings you mark as watched, reviews you post and messages you send us.',
         'Forms: details you enter in the contact, demo class, internship and trainer application forms, including any résumé you upload.',
@@ -42,8 +42,8 @@ const DOCS = {
         'We do not sell your personal data. We share it with authorities only when the law requires it.',
       ] },
       { h: 'How long we keep it', p: ['We keep account and learning data while your account is active. Order and payment records are kept for 8 years as required by Indian tax law. Applications are kept for up to 2 years. Server logs are deleted after 90 days.'] },
-      { h: 'Your choices', p: [`You can update your name, phone and language on your profile page. To get a copy of your data, correct it or delete your account, write to ${email} and we will reply within 30 days. Some records, such as invoices, may have to be kept by law.`] },
-      { h: 'Cookies', p: ['We use a sign-in cookie to keep you logged in and a security cookie to protect forms. We store your theme and language choice in your browser. We do not use advertising cookies.'] },
+      { h: 'Your choices', p: [`You can update your name and phone number on your profile page. To get a copy of your data, correct it or delete your account, write to ${email} and we will reply within 30 days. Some records, such as invoices, may have to be kept by law.`] },
+      { h: 'Cookies', p: ['We use a sign-in cookie to keep you logged in and a security cookie to protect forms. We store your theme choice in your browser. We do not use advertising cookies.'] },
       { h: 'Changes', p: ['If we change this policy we will update the date at the top of this page, and email you about important changes.'] },
     ],
   },
@@ -123,7 +123,7 @@ export default function Legal() {
   const date = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(UPDATED));
   return (
     <>
-      <PageHeader title={t(doc.titleKey)} intro={t('legal.updated', { date })} />
+      <PageHeader photo="team-study" title={t(doc.titleKey)} intro={t('legal.updated', { date })} />
       <article lang="en" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
         <p className="text-lg text-slate-700 dark:text-slate-300">{doc.intro}</p>
         {doc.sections(ctx).map((s) => (

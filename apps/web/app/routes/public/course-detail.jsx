@@ -5,7 +5,7 @@ import { demoRequestSchema, emiOffer } from '@tcs/shared';
 import { Alert, Badge, Button, Card, Input, Stars, Textarea } from '~/components/ui';
 import { useApiForm } from '~/features/auth/useApiForm';
 import { api } from '~/lib/api';
-import { Cover, Prose } from '~/components/blocks';
+import { Cover, Photo, Prose } from '~/components/blocks';
 import { formatDate, formatDateTime, formatINR } from '~/lib/format';
 import { embedUrl } from '~/lib/embed';
 import { load, loadOr } from '~/lib/loaders';
@@ -118,7 +118,9 @@ export default function CourseDetail() {
   });
   return (
     <>
-    <header className="border-b border-slate-900/10 bg-slate-100 dark:border-white/10 dark:bg-slate-900/60">
+    <header className="relative isolate overflow-hidden border-b border-slate-900/10 bg-slate-100 dark:border-white/10 dark:bg-slate-900/60">
+      <Photo name="ai-circuit" alt="" priority className="pointer-events-none absolute inset-0 -z-20 size-full object-cover opacity-[0.18] dark:opacity-[0.24]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-slate-100/95 via-slate-100/85 to-slate-100/55 dark:from-slate-950/92 dark:via-slate-950/82 dark:to-slate-950/55" />
       <div className="rise mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:pr-[440px]">
         <nav aria-label={t('common.breadcrumb')} className="text-sm text-slate-500"><Link to={lp('/courses')} className="transition-colors hover:text-slate-900 dark:hover:text-white">{t('courses.title')}</Link> <span aria-hidden="true">/</span> <span>{course.title}</span></nav>
         <h1 className="mt-5 text-[clamp(2.2rem,4.8vw,3.8rem)] font-semibold leading-[1.05] text-balance">{course.title}</h1>

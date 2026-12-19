@@ -22,7 +22,7 @@ export default function Search() {
   const { t, lp } = useI18n();
   return (
     <>
-      <PageHeader title={t('search.title')}>
+      <PageHeader photo="code-laptop" title={t('search.title')}>
         <Form method="get" role="search" className="mt-6 flex max-w-xl gap-2">
           <label htmlFor="q" className="sr-only">{t('search.title')}</label>
           <input id="q" name="q" defaultValue={q} autoFocus placeholder={t('search.placeholder')}

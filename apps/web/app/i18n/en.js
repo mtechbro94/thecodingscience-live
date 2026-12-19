@@ -5,7 +5,7 @@ export default {
   skip: 'Skip to content',
   nav: {
     main: 'Main', mobile: 'Mobile', menu: 'Menu',
-    courses: 'Courses', programs: 'Programs', internships: 'Internships', blog: 'Blog', careers: 'Career', about: 'About', team: 'Our team',
+    courses: 'Courses', programs: 'Programmes', internships: 'Internships', blog: 'Blog', careers: 'Careers', about: 'About', team: 'Our team',
     login: 'Log in', explore: 'Explore courses', more: 'More', contact: 'Contact',
   },
   footer: {
@@ -65,8 +65,8 @@ export default {
     emailLabel: 'Email address', subscribe: 'Subscribe',
   },
   courses: {
-    title: 'Courses', intro: 'Live, interactive courses organized by skill level — Beginner, Intermediate, and Advanced — with recordings and real projects in every batch.',
-    searchLabel: 'Search courses', filter: 'Filter by level', empty: 'No courses match that search yet.',
+    title: 'Explore All 18 Courses', intro: 'Live, mentor-led cohorts structured across Beginner, Intermediate, and Advanced stages — with session recordings, hands-on labs, and real capstones.',
+    searchLabel: 'Search courses by title, tool, or topic', filter: 'Filter by level', empty: 'No courses match that search yet.',
   },
   course: {
     reviews_one: '{{count}} review', reviews_other: '{{count}} reviews',
@@ -90,19 +90,19 @@ export default {
     oneEnrollment: 'One payment enrolls you in all of them.', enroll: 'Enroll in the track', inTrack: 'Courses in this track',
   },
   programs: {
-    title: 'Our Programmes For School Level Kids to University Graduates',
-    intro: 'Three progressive learning paths designed in Jammu & Kashmir: Beginner (AI Explorers), Intermediate (AI Innovators), and Advanced (AI Architects).',
-    tracks: 'Choose your skill level', soon: 'New tracks are coming soon.', combos: 'Combo programs',
+    title: 'Structured AI Programmes — School to Industry',
+    intro: 'Three progressive learning pathways crafted in Jammu & Kashmir: AI Explorers (Beginner · 192h), AI Innovators (Intermediate · 288h), and AI Architects (Advanced · 360h).',
+    tracks: 'Choose your programme pathway', soon: 'New tracks are coming soon.', combos: 'Combo bundles',
   },
-  blog: { title: 'Blog', intro: 'Guides, student learning tips and tech insights from Jammu & Kashmir.', empty: 'No posts yet.', back: '← All posts' },
+  blog: { title: 'Engineering & AI Journal', intro: 'Practical guides, curriculum insights, and student stories from The Coding Science in Jammu & Kashmir.', empty: 'No articles published yet — check back soon.', back: '← All articles' },
   internships: {
-    title: 'Internships', intro: 'Teach, build and ship with us. Hands-on teaching and engineering internships for students and graduates in Jammu & Kashmir.',
+    title: 'Teaching & Industrial Internships', intro: 'Build production software, support live cohorts, and ship real AI tooling alongside our engineering and mentorship team in Jammu & Kashmir.',
     type: 'Internship type', teaching: 'Teaching', industrial: 'Industrial', skills: 'Skills:',
-    empty: 'No openings right now. Check back soon.',
+    empty: 'No open positions right now. Check back soon or reach out via Contact.',
     college: 'College', github: 'GitHub URL', linkedin: 'LinkedIn URL', fit: 'Why are you a good fit?',
   },
   careers: {
-    title: 'Teach with us — Hiring For Trainers', intro: "We're hiring passionate engineers, data practitioners and educators in Jammu & Kashmir to mentor learners across Beginner (AI Explorers), Intermediate (AI Innovators), and Advanced (AI Architects) cohorts.",
+    title: 'Teach With Us — Mentor & Trainer Roles', intro: "Join Jammu & Kashmir's engineering mentors to guide learners across AI Explorers (Beginner), AI Innovators (Intermediate), and AI Architects (Advanced).",
     years: '{{count}}+ yrs', lookingFor: 'Skills required:', pay: 'Compensation:',
     empty: 'General trainer applications are always open via our form above.',
     experience: 'Years of experience', education: 'Highest education', portfolio: 'Portfolio or LinkedIn URL',
@@ -124,7 +124,7 @@ export default {
     viewCourses: 'View courses', contactUs: 'Contact us',
   },
   contact: {
-    title: 'Contact us', metaTitle: 'Contact', intro: 'Questions about batches, Beginner/Intermediate/Advanced programmes, or partnerships in Jammu & Kashmir? We reply within one working day.',
+    title: 'Contact The Coding Science', metaTitle: 'Contact', intro: 'Questions about AI Explorers, AI Innovators, AI Architects, school partnerships, or upcoming cohorts? Our team replies within one working day.',
     name: 'Name', phone: 'Phone (optional)', subject: 'Subject (optional)', message: 'Message', send: 'Send message',
     address: 'Address',
   },
