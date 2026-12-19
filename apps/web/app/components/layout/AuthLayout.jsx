@@ -2,6 +2,7 @@ import { ArrowLeft, BadgeCheck, LockKeyhole, Sparkles } from 'lucide-react';
 import { Link, Outlet } from 'react-router';
 import { LogoMark } from './Logo.jsx';
 import { ThemeToggle } from './ThemeToggle.jsx';
+import { Photo } from '~/components/blocks';
 
 const HIGHLIGHTS = [
   { icon: Sparkles, text: 'Live mentor-led cohorts across Beginner, Intermediate, and Advanced levels' },
@@ -12,7 +13,8 @@ const HIGHLIGHTS = [
 export default function AuthLayout() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <aside className="m-3 hidden flex-col justify-between rounded-2xl bg-brand-800 p-10 text-white lg:flex dark:bg-slate-900 dark:ring-1 dark:ring-white/10">
+      <aside className="relative isolate m-3 hidden flex-col justify-between overflow-hidden rounded-2xl bg-brand-800 p-10 text-white lg:flex dark:bg-slate-900 dark:ring-1 dark:ring-white/10">
+        <Photo name="ai-circuit" alt="" priority className="pointer-events-none absolute inset-0 -z-10 size-full object-cover opacity-[0.14] mix-blend-luminosity" />
         <Link to="/" className="font-display flex w-fit items-center gap-2.5 text-lg font-semibold">
           <LogoMark className="size-10" />
           <span>The Coding Science</span>

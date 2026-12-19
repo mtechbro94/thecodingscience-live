@@ -21,7 +21,7 @@ export default function About() {
   const WHY = /** @type {[string, string][]} */ (t('about.reasons', { returnObjects: true }));
   return (
     <>
-      <PageHeader title={t('about.title')} />
+      <PageHeader photo="workshop" title={t('about.title')} />
       <div className="mx-auto max-w-7xl space-y-28 px-4 py-20 sm:px-6 sm:py-28">
         <section className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_30rem]">
           <div className="reveal space-y-5 text-lg leading-relaxed text-slate-600 dark:text-slate-400">
@@ -58,7 +58,8 @@ export default function About() {
           </section>
         )}
 
-        <section className="reveal rounded-2xl bg-brand-800 px-6 py-14 text-center text-white sm:py-20 dark:bg-slate-900 dark:ring-1 dark:ring-white/10">
+        <section className="reveal relative isolate overflow-hidden rounded-2xl bg-brand-800 px-6 py-14 text-center text-white sm:py-20 dark:bg-slate-900 dark:ring-1 dark:ring-white/10">
+          <Photo name="workshop" alt="" className="pointer-events-none absolute inset-0 -z-10 size-full object-cover opacity-[0.14] mix-blend-luminosity" />
           <h2 className="mx-auto max-w-2xl text-[clamp(2rem,4.4vw,3.2rem)] font-semibold leading-[1.08]">{t('about.ready')}</h2>
           <p className="mx-auto mt-5 max-w-lg text-brand-200">{t('about.readyBody')}</p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">

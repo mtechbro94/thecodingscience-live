@@ -94,7 +94,7 @@ export default function Careers() {
 
   return (
     <>
-      <PageHeader title={t('careers.title')} intro={t('careers.intro')}>
+      <PageHeader photo="mentor" title={t('careers.title')} intro={t('careers.intro')}>
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <a
             href={TRAINER_FORM_URL}
