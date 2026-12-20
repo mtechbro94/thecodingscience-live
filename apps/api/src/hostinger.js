@@ -30,12 +30,13 @@ if (process.env.MIGRATE_ON_START !== 'false') {
   const [batch, files] = await db.migrate.latest();
   logger.info(files.length ? `Migrated batch ${batch}: ${files.join(', ')}` : 'Database schema is up to date');
 }
-// Programmes, courses, team and site defaults: always when asked, when empty, or when legacy drafts/missing internships need seeding.
+// Programmes, courses, team and site defaults: always when asked, when empty, or when legacy drafts/missing internships/blogs need seeding.
 const hasLegacyDraftTracks = Boolean(
   await db('career_tracks').whereIn('slug', ['ai-spark', 'ai-nexus', 'ai-venture']).whereNot('status', 'archived').first('id'),
 );
 const hasNoInternships = !(await db('internships').first('id'));
-if (process.env.SEED_CONTENT_ON_START === 'true' || !(await db('career_tracks').first('id')) || hasLegacyDraftTracks || hasNoInternships) {
+const hasNoBlogs = !(await db('blogs').first('id'));
+if (process.env.SEED_CONTENT_ON_START === 'true' || !(await db('career_tracks').first('id')) || hasLegacyDraftTracks || hasNoInternships || hasNoBlogs) {
   logger.info(`Seeded content: ${(await seedContent(db)).join(', ')}`);
 }
 // First admin, from ADMIN_EMAIL + ADMIN_PASSWORD (or the dev seed's SEED_ADMIN_* names). Never changes an

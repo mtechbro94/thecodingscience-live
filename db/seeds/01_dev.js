@@ -108,33 +108,7 @@ export async function seed(knex) {
     }
   }
 
-  // Official internships are seeded in 04_site_defaults.js.
-
-  const blogPosts = [
-    {
-      slug: 'why-learn-python-first',
-      title: 'Why learn Python first?',
-      excerpt: 'A short case for Python as a first language.',
-      content_md: 'Python reads like English, has a huge ecosystem and is used from web to AI.',
-    },
-    {
-      slug: 'choosing-ai-explorers-innovators-or-architects',
-      title: 'How to choose between AI Explorers, AI Innovators and AI Architects',
-      excerpt: 'A quick guide to picking the right starting stage based on your current coding background.',
-      content_md: 'If you are new to programming (Class 6+ or first-time learner), start with **AI Explorers** (6 beginner courses · 192 hours) covering digital essentials, Scratch, Python, Web, Data Science and GenAI. Already comfortable with Python basics? **AI Innovators** (6 intermediate courses · 288 hours) builds DSA, Full Stack web, SQL analytics, ML and GenAI app skills. Ready for production AI? **AI Architects** (6 advanced courses · 360 hours) trains Deep Learning, Vision, RAG, AI Agents, MLOps and AI Product Engineering.',
-    },
-    {
-      slug: 'building-your-first-rag-assistant',
-      title: 'What makes a Retrieval-Augmented Generation (RAG) app reliable?',
-      excerpt: 'Chunking, citations and evaluation checks that turn an LLM demo into a dependable tool.',
-      content_md: 'Calling an LLM API is easy; grounding it on your own documents without hallucinations takes disciplined retrieval. Start by measuring chunk boundaries, returning source citations with every answer, and testing against a small golden set of real user questions.',
-    },
-  ];
-  for (const post of blogPosts) {
-    await knex('blogs')
-      .insert({ ...post, author_id: admin.id, status: 'published', published_at: knex.fn.now() })
-      .onConflict('slug').ignore();
-  }
+  // Official internships and blog posts are seeded in 04_site_defaults.js.
 
   // Carried over from database/create_success_stories.sql.
   const stories = await knex('success_stories').count({ n: '*' }).first();
