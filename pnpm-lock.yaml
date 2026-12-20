@@ -7,6 +7,7 @@ settings:
 overrides:
   ws: '>=8.23.4'
   nodemailer: '>=10.6.8'
+  '@remix-run/node-fetch-server': '>=1.1.0'
 
 importers:
 
@@ -64,7 +65,7 @@ importers:
         specifier: 3.27.0
         version: 3.27.0(@types/node@22.20.7)
       nodemailer:
-        specifier: ^10.6.8
+        specifier: '>=10.6.8'
         version: 10.6.8
       pg:
         specifier: ^8.16.0
@@ -852,8 +853,8 @@ packages:
     peerDependencies:
       react-router: 7.18.7
 
-  '@remix-run/node-fetch-server@0.13.3':
-    resolution: {integrity: sha512-UfjOXed/DQteaM5VyTfqTeGpHwyL2J5aoRGY6cydip4tt1ehNNeSwuXCC7AEGE0RWBs/7bgKxYkL/B/+UDe4AA==}
+  '@remix-run/node-fetch-server@1.2.0':
+    resolution: {integrity: sha512-+TCBMOsMqRc01Tsaw2IRNvPJ2OXEOUJlYbmHm7quy1PBIL+XwfQkmU2D7Oxo2BKA8RQ6Ca3G7Jr2pz1Xe8zo4A==}
 
   '@rollup/rollup-android-arm-eabi@4.69.0':
     resolution: {integrity: sha512-LS/9cUA2Mta5bc6DznbN/drFwfcXwq6Qbdrm6AwTPtwybWcVHDleuguLlS9dVJU6r32JCX4nAHEuVj4N1BnARw==}
@@ -3493,7 +3494,7 @@ snapshots:
       '@babel/traverse': 7.29.16
       '@babel/types': 7.29.15
       '@react-router/node': 7.18.7(react-router@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@5.9.3)
-      '@remix-run/node-fetch-server': 0.13.3
+      '@remix-run/node-fetch-server': 1.2.0
       arg: 5.0.2
       babel-dead-code-elimination: 1.0.12
       chokidar: 4.0.3
@@ -3563,7 +3564,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@remix-run/node-fetch-server@0.13.3': {}
+  '@remix-run/node-fetch-server@1.2.0': {}
 
   '@rollup/rollup-android-arm-eabi@4.69.0':
     optional: true
