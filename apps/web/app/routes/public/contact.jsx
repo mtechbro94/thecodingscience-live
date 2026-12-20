@@ -20,7 +20,7 @@ export async function loader() {
 /**
  * Normalize `contact_phone` into labeled desk groups (supports structured array, string array, or comma-separated string).
  * @param {unknown} value
- * @returns {{ label: string, hint?: string, numbers: string[] }[]}
+ * @returns {{ label: string, hint?: string, numbers: string[], email?: string }[]}
  */
 function phoneGroups(value) {
   if (Array.isArray(value) && value.length > 0 && typeof value[0] === 'object' && value[0] !== null) {
@@ -29,8 +29,9 @@ function phoneGroups(value) {
         label: String(g.label ?? ''),
         hint: g.hint ? String(g.hint) : undefined,
         numbers: (Array.isArray(g.numbers) ? g.numbers : []).map((/** @type {unknown} */ n) => String(n ?? '').trim()).filter(Boolean),
+        email: g.email ? String(g.email).trim() : undefined,
       }))
-      .filter((g) => g.numbers.length > 0);
+      .filter((g) => g.numbers.length > 0 || Boolean(g.email));
   }
   const flat = (Array.isArray(value) ? value : String(value ?? '').split(','))
     .map((p) => String(p ?? '').trim())
@@ -95,6 +96,12 @@ export default function Contact() {
                           {p}
                         </a>
                       ))}
+                      {g.email && (
+                        <a href={`mailto:${g.email}`} className="inline-flex items-center gap-1.5 break-all text-sm font-medium text-slate-700 hover:text-brand-700 hover:underline dark:text-slate-300 dark:hover:text-brand-300">
+                          <Mail aria-hidden="true" className="size-3.5 shrink-0 text-brand-600 dark:text-brand-300" />
+                          {g.email}
+                        </a>
+                      )}
                     </div>
                   </div>
                 ))}

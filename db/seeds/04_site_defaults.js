@@ -11,9 +11,9 @@ export async function seed(knex) {
       {
         key: 'contact_phone',
         value: JSON.stringify([
-          { label: 'Management', hint: 'School partnerships & leadership inquiries', numbers: ['+91 99067 32680', '+91 788 965 2569'] },
-          { label: 'Administration', hint: 'Admissions, batches & student support', numbers: ['+91 70068 85646', '+91 70061 96821'] },
-          { label: 'HR', hint: 'Teaching roles & internship inquiries', numbers: ['+91 788 989 9153'] },
+          { label: 'Management', hint: 'School partnerships & leadership inquiries', numbers: ['+91 99067 32680'], email: 'management@thecodingscience.com' },
+          { label: 'Administration', hint: 'Admissions, batches & student support', numbers: ['+91 70068 85646'], email: 'admin@thecodingscience.com' },
+          { label: 'HR', hint: 'Teaching roles & internship inquiries', numbers: ['+91 788 989 9153'], email: 'hr@thecodingscience.com' },
         ]),
       },
       {
