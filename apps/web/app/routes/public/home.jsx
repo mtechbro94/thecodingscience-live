@@ -42,7 +42,7 @@ function Section({ title, subtitle, link, children, id, className }) {
     <section aria-labelledby={id} className={cn('mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24', className)}>
       <div className="reveal flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div>
-          <h2 id={id} className="max-w-2xl text-[clamp(1.9rem,3.6vw,2.9rem)] font-semibold leading-[1.1] text-balance">{title}</h2>
+          <h2 id={id} className="max-w-2xl text-2xl font-bold leading-tight tracking-tight text-balance sm:text-3xl">{title}</h2>
           {subtitle && <p className="mt-3 max-w-xl text-slate-600 dark:text-slate-400">{subtitle}</p>}
         </div>
         {link && (
@@ -111,7 +111,7 @@ function PathwayExplorer({ tracks }) {
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
         <div className="reveal flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div>
-            <h2 id="pathway-explorer" className="max-w-2xl text-[clamp(1.9rem,3.6vw,2.9rem)] font-semibold leading-[1.1] text-balance">{t('home.tracks')}</h2>
+            <h2 id="pathway-explorer" className="max-w-2xl text-2xl font-bold leading-tight tracking-tight text-balance sm:text-3xl">{t('home.tracks')}</h2>
             <p className="mt-3 max-w-xl text-slate-600 dark:text-slate-400">{t('home.tracksIntro')}</p>
           </div>
           <Link to={lp('/programs')} className="group inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
@@ -196,7 +196,7 @@ function Newsletter() {
         <Photo name="ai-circuit" alt="" className="pointer-events-none absolute inset-0 -z-20 size-full object-cover opacity-35" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-brand-950/90 via-brand-900/75 to-slate-950/60" />
         <div>
-          <h2 className="max-w-xl text-[clamp(1.7rem,3.2vw,2.5rem)] font-semibold leading-[1.1]">{t('home.newsTitle')}</h2>
+          <h2 className="max-w-xl text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{t('home.newsTitle')}</h2>
           <p className="mt-3 max-w-xl text-brand-200">{t('home.newsBody')}</p>
         </div>
         <div>
@@ -259,7 +259,7 @@ export default function Home() {
             <p className="inline-flex items-center gap-2 text-sm font-medium text-brand-300">
               <span aria-hidden="true" className="h-px w-8 bg-accent-400" />{t('home.badge')}
             </p>
-            <h1 className="mt-5 whitespace-pre-line text-[clamp(2.7rem,6.4vw,5.2rem)] font-semibold leading-[1.02] text-white drop-shadow-sm">{t('home.title')}</h1>
+            <h1 className="mt-5 whitespace-pre-line text-3xl font-bold leading-[1.1] tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-[3.25rem]">{t('home.title')}</h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-200">{t('home.intro')}</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button to={lp('/courses')} size="lg">{t('home.browse')}<ArrowRight aria-hidden="true" className="size-4" /></Button>
@@ -323,7 +323,7 @@ export default function Home() {
       <PathwayExplorer tracks={tracks} />
 
       <section aria-labelledby="pillars" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
-        <h2 id="pillars" className="reveal max-w-2xl text-[clamp(1.9rem,3.6vw,2.9rem)] font-semibold leading-[1.1] text-balance">{t('home.why')}</h2>
+        <h2 id="pillars" className="reveal max-w-2xl text-2xl font-bold leading-tight tracking-tight text-balance sm:text-3xl">{t('home.why')}</h2>
         <div className="stagger mt-10 grid gap-x-10 gap-y-10 md:grid-cols-3">
           {PILLARS.map((p, i) => (
             <div key={p.title} className="border-t-2 border-brand-700 pt-5 dark:border-brand-300">
@@ -347,7 +347,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
           <div className="reveal grid items-center gap-8 lg:grid-cols-[1fr_28rem]">
             <div>
-              <h2 id="how" className="max-w-2xl text-[clamp(1.9rem,3.6vw,2.9rem)] font-semibold leading-[1.1]">{t('home.how')}</h2>
+              <h2 id="how" className="max-w-2xl text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{t('home.how')}</h2>
               <p className="mt-4 max-w-xl text-slate-600 dark:text-slate-400">{t('home.howIntro')}</p>
             </div>
             <div className="overflow-hidden rounded-2xl ring-1 ring-slate-900/10 dark:ring-white/10">

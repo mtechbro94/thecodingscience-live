@@ -37,7 +37,7 @@ export function PageHeader({ title, intro, photo, children }) {
       )}
       <div className="mx-auto max-w-7xl px-4 pb-12 pt-14 sm:px-6 sm:pb-16 sm:pt-20">
         <div className="rise grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16">
-          <h1 className={cn('max-w-3xl text-[clamp(2.2rem,5vw,4rem)] font-semibold text-balance', hasPhoto && 'text-white drop-shadow-sm')}>
+          <h1 className={cn('max-w-3xl text-3xl font-bold leading-[1.15] tracking-tight text-balance sm:text-4xl lg:text-[2.5rem]', hasPhoto && 'text-white drop-shadow-sm')}>
             {title}
           </h1>
           {intro && (

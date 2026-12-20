@@ -115,9 +115,9 @@ export default {
     expertise: 'Expertise', expertiseHint: 'e.g. Python, React, Data Science', coverLetter: 'Why do you want to teach with us? (optional)',
   },
   about: {
-    title: 'About The Coding Science', metaTitle: 'About us', story: 'Rooted in Jammu & Kashmir, built for practical engineering',
-    p1: 'The Coding Science started in Jammu & Kashmir with a clear mission: give school students, college undergraduates, and working engineers the same depth of coding and AI education found in top global hubs — taught live, practically, and close to home.',
-    p2: 'Across 18 structured courses (840 contact hours) spanning AI Explorers, AI Innovators, and AI Architects, learners never just copy AI output — they build foundations AI-off, accelerate with AI tools, and defend every project in a live viva.',
+    title: 'About The Coding Science', metaTitle: 'About us', story: 'Built in Jammu & Kashmir for Real-World Engineering',
+    p1: 'The Coding Science was founded in Jammu & Kashmir to bridge the gap between classroom theory and modern software and AI engineering. We bring live, mentor-led technical education — matching global industry standards — directly to school students, college undergraduates, and working professionals across the region.',
+    p2: 'Through 18 structured courses (840 contact hours) across AI Explorers, AI Innovators, and AI Architects, learners never rely on blindly copying AI output. You master core fundamentals AI-off, build faster with modern AI tools, and defend every deployed project in a live engineering viva.',
     why: 'Why learners trust us',
     reasons: [
       ['AI Off → AI On → Defend It', 'Every session teaches core logic by hand first, pairs it with modern AI tooling, and validates real understanding through live code vivas.'],
