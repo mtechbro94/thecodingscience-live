@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
-import { ArrowRight, BadgeCheck, CalendarDays, Check, FolderGit2, Languages, Star } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Briefcase, CalendarDays, Check, FolderGit2, Languages, Star } from 'lucide-react';
 import { newsletterSchema } from '@tcs/shared';
 import { Alert, Badge, Button, Card, Stars } from '~/components/ui';
 import { Cover, CourseCard, Photo, TeamGrid } from '~/components/blocks';
@@ -226,6 +226,7 @@ export default function Home() {
     [Languages, t('home.trust.live')],
     [BadgeCheck, t('home.trust.cert')],
     [FolderGit2, t('home.trust.projects')],
+    [Briefcase, t('home.trust.internships')],
     ...(stats?.reviews >= RATING_MIN_REVIEWS ? [[Star, t('home.trust.rating', { rating: stats.rating })]] : []),
   ];
   const heroStats = /** @type {[string, number][]} */ ([
@@ -237,26 +238,39 @@ export default function Home() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(26,122,79,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(226,154,36,0.10),transparent_55%)]" />
+      <section className="relative isolate overflow-hidden bg-slate-950 text-white">
+        <Photo
+          name="hero-class"
+          alt=""
+          priority
+          className="pointer-events-none absolute inset-0 -z-20 size-full scale-[1.02] object-cover opacity-70"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/92 via-slate-950/78 to-brand-950/58"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(226,154,36,0.22),transparent_55%)]"
+        />
         <div className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-20">
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
           <div className="rise min-w-0">
-            <p className="inline-flex items-center gap-2 text-sm font-medium text-brand-700 dark:text-brand-300">
-              <span aria-hidden="true" className="h-px w-8 bg-accent-500" />{t('home.badge')}
+            <p className="inline-flex items-center gap-2 text-sm font-medium text-brand-300">
+              <span aria-hidden="true" className="h-px w-8 bg-accent-400" />{t('home.badge')}
             </p>
-            <h1 className="mt-5 whitespace-pre-line text-[clamp(2.7rem,6.4vw,5.2rem)] font-semibold leading-[1.02]">{t('home.title')}</h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">{t('home.intro')}</p>
+            <h1 className="mt-5 whitespace-pre-line text-[clamp(2.7rem,6.4vw,5.2rem)] font-semibold leading-[1.02] text-white drop-shadow-sm">{t('home.title')}</h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-200">{t('home.intro')}</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button to={lp('/courses')} size="lg">{t('home.browse')}<ArrowRight aria-hidden="true" className="size-4" /></Button>
-              <Button to={lp('/programs')} size="lg" variant="secondary">{t('home.seeTracks')}</Button>
+              <Button to={lp('/programs')} size="lg" variant="secondary" className="border-white/25 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm">{t('home.seeTracks')}</Button>
             </div>
-            <ul className="mt-8 grid gap-x-6 gap-y-2.5 text-sm text-slate-700 sm:grid-cols-2 dark:text-slate-300">
+            <ul className="mt-8 grid gap-x-6 gap-y-3 text-sm text-slate-100 sm:grid-cols-2">
               {trust.map(([Icon, label]) => {
                 const I = /** @type {any} */ (Icon);
                 return (
                   <li key={/** @type {string} */ (label)} className="flex items-start gap-2.5">
-                    <I aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-600 dark:text-brand-300" />{/** @type {string} */ (label)}
+                    <I aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-300" />{/** @type {string} */ (label)}
                   </li>
                 );
               })}
@@ -264,47 +278,40 @@ export default function Home() {
           </div>
 
           <div className="min-w-0 space-y-4">
-            <div className="rise-late overflow-hidden rounded-2xl border border-slate-900/10 bg-white shadow-[0_12px_40px_-16px_rgb(43_39_33/0.22)] dark:border-white/10 dark:bg-slate-900">
-              <img
-                src="/images/hero-academy.jpg"
-                alt="Learners and mentor collaborating on code and AI projects at The Coding Science studio in Kashmir"
-                fetchPriority="high"
-                decoding="async"
-                className="aspect-[16/9] w-full object-cover"
-              />
+            <div className="text-slate-900 dark:text-slate-100">
+              <Ladder tracks={tracks} />
             </div>
-            <Ladder tracks={tracks} />
             {next && (
-              <Link to={lp(`/courses/${next.c.slug}`)} className="rise-late group flex items-center gap-4 rounded-xl border border-accent-500/40 bg-accent-400/10 p-4 transition-colors hover:bg-accent-400/20">
-                <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent-400/30 text-accent-600 dark:text-accent-400"><CalendarDays aria-hidden="true" className="size-5" /></span>
+              <Link to={lp(`/courses/${next.c.slug}`)} className="rise-late group flex items-center gap-4 rounded-xl border border-accent-400/40 bg-slate-900/80 p-4 text-white backdrop-blur-md transition-colors hover:bg-slate-900/95">
+                <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent-400/25 text-accent-400"><CalendarDays aria-hidden="true" className="size-5" /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold">{t('home.nextBatch')} · {t('home.starts', { date: fmtDate(next.at) })}</span>
-                  <span className="block truncate text-sm text-slate-600 dark:text-slate-400">{next.c.title}</span>
-                  {next.c.seats_left > 0 && next.c.seats_left <= 10 && <span className="block text-xs font-medium text-accent-700 dark:text-accent-400">{t('course.seatsLeft', { count: next.c.seats_left })}</span>}
+                  <span className="block text-sm font-semibold text-white">{t('home.nextBatch')} · {t('home.starts', { date: fmtDate(next.at) })}</span>
+                  <span className="block truncate text-sm text-slate-300">{next.c.title}</span>
+                  {next.c.seats_left > 0 && next.c.seats_left <= 10 && <span className="block text-xs font-medium text-accent-400">{t('course.seatsLeft', { count: next.c.seats_left })}</span>}
                 </span>
-                <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5" />
               </Link>
             )}
           </div>
         </div>
 
         {(heroStats.length > 0 || faces.length > 0) && (
-          <div className="mt-14 flex flex-wrap items-center gap-x-12 gap-y-6 border-t border-slate-900/10 pt-8 dark:border-white/10">
+          <div className="mt-14 flex flex-wrap items-center gap-x-12 gap-y-6 border-t border-white/15 pt-8">
             {faces.length > 0 && (
               <div className="flex items-center gap-4">
                 <div className="flex -space-x-3">
                   {faces.map((m) => m.photo_url
-                    ? <img key={m.id} src={m.photo_url} alt="" loading="lazy" className="size-12 rounded-full object-cover object-top ring-2 ring-slate-50 dark:ring-slate-950" />
-                    : <span key={m.id} aria-hidden="true" className="font-display grid size-12 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800 ring-2 ring-slate-50 dark:ring-slate-950">{trainerInitials(m.name)}</span>)}
+                    ? <img key={m.id} src={m.photo_url} alt="" loading="lazy" className="size-12 rounded-full object-cover object-top ring-2 ring-slate-950" />
+                    : <span key={m.id} aria-hidden="true" className="font-display grid size-12 place-items-center rounded-full bg-brand-500 text-sm font-semibold text-white ring-2 ring-slate-950">{trainerInitials(m.name)}</span>)}
                 </div>
-                <span className="max-w-[10rem] text-sm leading-snug text-slate-600 dark:text-slate-400">{t('home.mentorsLabel')}</span>
+                <span className="max-w-[10rem] text-sm leading-snug text-slate-200">{t('home.mentorsLabel')}</span>
               </div>
             )}
             <dl className="tabular-nums flex gap-10">
               {heroStats.map(([label, n]) => (
                 <div key={label}>
-                  <dd className="font-display text-4xl font-semibold"><Counter n={n} /></dd>
-                  <dt className="mt-0.5 text-sm text-slate-500">{label}</dt>
+                  <dd className="font-display text-4xl font-semibold text-white"><Counter n={n} /></dd>
+                  <dt className="mt-0.5 text-sm text-slate-300">{label}</dt>
                 </div>
               ))}
             </dl>
