@@ -38,8 +38,8 @@ export default {
   },
   home: {
     badge: "J&K's First School of Technology and AI Innovations",
-    title: 'Learn AI.\nBuild What’s Next.',
-    intro: 'From Class 6+ beginners to production AI engineers. Master Python, Full Stack, Machine Learning, RAG, and AI Agents through live mentor-led cohorts, 54 mini-projects, and 18 real-world capstones.',
+    title: 'Learn. Innovate.\nBuild the Future.',
+    intro: 'Learn the foundations, innovate with modern AI, and build real-world systems. From Class 6+ beginners to production AI engineers — master Python, Full Stack, Machine Learning, RAG, and AI Agents through live mentor-led cohorts and deployed capstones.',
     trust: { live: 'Live hybrid & online cohorts (Class 6+ to AI Pros)', cert: 'QR-verified certificates & live code vivas', projects: '54 mini-projects & 18 real capstones', rating: 'Rated {{rating}}/5 by J&K students' },
     nextBatch: 'Next batch', starts: 'Starts {{date}}', viewCourse: 'View course',
     aiTitle: 'From Beginner coding foundations to Advanced AI engineering',
@@ -65,7 +65,7 @@ export default {
     emailLabel: 'Email address', subscribe: 'Subscribe',
   },
   courses: {
-    title: 'Explore All 18 Courses', intro: 'Live, mentor-led cohorts structured across Beginner, Intermediate, and Advanced stages — with session recordings, hands-on labs, and real capstones.',
+    title: 'Explore Our Courses', intro: 'Live, mentor-led cohorts structured across Beginner, Intermediate, and Advanced stages — with session recordings, hands-on labs, and real capstones.',
     searchLabel: 'Search courses by title, tool, or topic', filter: 'Filter by level', empty: 'No courses match that search yet.',
   },
   course: {
