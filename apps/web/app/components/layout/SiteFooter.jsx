@@ -1,4 +1,4 @@
-import { Globe } from 'lucide-react';
+import { ExternalLink, Globe } from 'lucide-react';
 import { Link } from 'react-router';
 import { useI18n } from '~/i18n';
 import { LogoMark } from './Logo.jsx';
@@ -135,6 +135,19 @@ export function SiteFooter({ socials } = {}) {
                   </Link>
                 </li>
               ))}
+              {c.title === 'footer.resources' && (
+                <li>
+                  <a
+                    href="https://thecodingscience.vercel.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-brand-200 transition-colors hover:text-white"
+                  >
+                    Open Web App
+                    <ExternalLink aria-hidden="true" className="size-3" />
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         ))}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, LogOut, Menu, Search, X } from 'lucide-react';
+import { ExternalLink, LayoutDashboard, LogOut, Menu, Search, X } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { ROLE_HOME } from '@tcs/shared';
 import { Button } from '~/components/ui';
@@ -70,6 +70,25 @@ export function SiteHeader() {
             <Search aria-hidden="true" className="size-4" />
           </Link>
           <ThemeToggle />
+          <a
+            href="https://thecodingscience.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden items-center gap-1.5 rounded-lg border border-brand-600/30 bg-brand-50 px-2.5 py-1.5 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-100 sm:inline-flex dark:border-brand-400/30 dark:bg-brand-400/10 dark:text-brand-300 dark:hover:bg-brand-400/20"
+          >
+            Web App
+            <ExternalLink aria-hidden="true" className="size-3" />
+          </a>
+          <a
+            href="https://thecodingscience.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-brand-700 hover:bg-slate-900/5 dark:text-brand-300 dark:hover:bg-white/[0.06]"
+            onClick={() => setOpen(false)}
+          >
+            Launch Web App
+            <ExternalLink aria-hidden="true" className="size-3.5" />
+          </a>
           {user ? (
             <>
               <Button to={ROLE_HOME[user.role]} variant="secondary" size="sm" className="hidden whitespace-nowrap sm:inline-flex">
@@ -109,6 +128,16 @@ export function SiteHeader() {
           {NAV.map(([to, key]) => (
             <NavLink key={to} to={lp(to)} className={(s) => cn(link(s), 'block py-2')} onClick={() => setOpen(false)}>{t(key)}</NavLink>
           ))}
+          <a
+            href="https://thecodingscience.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-brand-700 hover:bg-slate-900/5 dark:text-brand-300 dark:hover:bg-white/[0.06]"
+            onClick={() => setOpen(false)}
+          >
+            Launch Web App
+            <ExternalLink aria-hidden="true" className="size-3.5" />
+          </a>
           {user ? (
             <div className="mt-2 flex flex-col gap-1 border-t border-slate-900/10 pt-2 dark:border-white/10">
               <NavLink to={ROLE_HOME[user.role]} className={(s) => cn(link(s), 'block py-2 font-semibold')} onClick={() => setOpen(false)}>Dashboard ({user.name})</NavLink>
