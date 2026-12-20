@@ -108,27 +108,7 @@ export async function seed(knex) {
     }
   }
 
-  // Seed teaching and industrial internships when none exist yet.
-  if (!(await knex('internships').first('id'))) {
-    await knex('internships').insert([
-      {
-        title: 'AI & Full-Stack Engineering Intern',
-        description: 'Work alongside our engineering team on real Python, FastAPI, React and LLM tooling projects, with weekly code reviews and mentorship.',
-        duration: '8 weeks · Remote / Srinagar',
-        skills: ['Python', 'JavaScript', 'React', 'Git', 'REST APIs'],
-        category: 'industrial',
-        is_active: true,
-      },
-      {
-        title: 'Python & Coding Teaching Intern',
-        description: 'Support beginner live batches, help students debug exercises during lab hours, and co-host doubt-clearing sessions.',
-        duration: '8 weeks · Hybrid (J&K)',
-        skills: ['Python', 'CS Fundamentals', 'Mentoring', 'Communication'],
-        category: 'teaching',
-        is_active: true,
-      },
-    ]);
-  }
+  // Official internships are seeded in 04_site_defaults.js.
 
   const blogPosts = [
     {

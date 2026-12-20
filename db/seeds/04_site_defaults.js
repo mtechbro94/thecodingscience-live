@@ -75,4 +75,66 @@ export async function seed(knex) {
       await knex('trainer_positions').where({ title: legacyTitle }).update(row);
     }
   }
+
+  const INTERNSHIP_FORM_URL = 'https://forms.gle/T39ynWzZ89nNMsNi6';
+  const INTERNSHIPS = [
+    {
+      title: 'Generative AI',
+      description: 'Build practical Generative AI workflows, prompt pipelines, structured-output tools, and multimodal prototypes guided by practicing AI engineers with weekly code reviews and a live demo.',
+      duration: '8–12 weeks · Hybrid (J&K) / Remote',
+      skills: ['Prompt Engineering', 'Claude / OpenAI / Gemini APIs', 'Structured Outputs', 'Python', 'FastAPI', 'Evaluation'],
+      category: 'industrial',
+      external_form_url: INTERNSHIP_FORM_URL,
+      is_active: true,
+    },
+    {
+      title: 'Full Stack Development with AI',
+      description: 'Ship production web applications end-to-end — React frontends, Node.js and PostgreSQL backends, authentication, and AI-assisted development workflows with strict PR reviews.',
+      duration: '8–12 weeks · Hybrid (J&K) / Remote',
+      skills: ['React', 'Node.js / Express', 'PostgreSQL', 'REST APIs', 'Tailwind CSS', 'AI Pair Programming'],
+      category: 'industrial',
+      external_form_url: INTERNSHIP_FORM_URL,
+      is_active: true,
+    },
+    {
+      title: 'LLMs and RAG',
+      description: 'Design, ground, and evaluate Retrieval-Augmented Generation (RAG) assistants over real documents with citations, hybrid search, LoRA/QLoRA fine-tuning, and retrieval metrics.',
+      duration: '8–12 weeks · Hybrid (J&K) / Remote',
+      skills: ['LLM APIs', 'Vector Databases', 'Hybrid Search', 'Chunking & Re-ranking', 'LoRA / QLoRA', 'Ragas / Evaluation'],
+      category: 'industrial',
+      external_form_url: INTERNSHIP_FORM_URL,
+      is_active: true,
+    },
+    {
+      title: 'Data Analytics',
+      description: 'Clean real datasets, write analytical SQL, automate reporting, and build interactive Power BI and Tableau decision dashboards for local businesses and operations.',
+      duration: '8–12 weeks · Hybrid (J&K) / Remote',
+      skills: ['SQL (Joins, CTEs, Window Functions)', 'Excel', 'Power BI / Tableau', 'Pandas', 'GenAI Queries', 'KPI Dashboards'],
+      category: 'industrial',
+      external_form_url: INTERNSHIP_FORM_URL,
+      is_active: true,
+    },
+    {
+      title: 'Data Science with Python',
+      description: 'Explore datasets, engineer features, train and validate supervised ML models in scikit-learn, and deploy interactive data science web apps in Streamlit.',
+      duration: '8–12 weeks · Hybrid (J&K) / Remote',
+      skills: ['Python', 'NumPy & Pandas', 'Matplotlib & Seaborn', 'Statistics', 'scikit-learn', 'Streamlit'],
+      category: 'industrial',
+      external_form_url: INTERNSHIP_FORM_URL,
+      is_active: true,
+    },
+    {
+      title: 'Agentic AI',
+      description: 'Build autonomous tool-using and multi-agent systems with human-in-the-loop approvals, memory, MCP integrations, workflow automation, and quantitative agent safety evaluations.',
+      duration: '8–12 weeks · Hybrid (J&K) / Remote',
+      skills: ['Tool Calling', 'MCP (Model Context Protocol)', 'Multi-Agent Workflows', 'Memory & Guardrails', 'Automation', 'Agent Evals'],
+      category: 'industrial',
+      external_form_url: INTERNSHIP_FORM_URL,
+      is_active: true,
+    },
+  ];
+
+  if (!(await knex('internships').first('id'))) {
+    await knex('internships').insert(INTERNSHIPS);
+  }
 }
