@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#081822"/>
+      <stop offset="100%" stop-color="#0f2836"/>
+    </linearGradient>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="25%" cy="25%" r="55%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="80%" cy="75%" r="55%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect width="1280" height="720" fill="url(#glow1)"/>
+  <rect width="1280" height="720" fill="url(#glow2)"/>
+  
+      <path d="M410,360 C410,255 550,255 640,360 C730,465 870,465 870,360 C870,255 730,255 640,360 C550,465 410,465 410,360 Z" fill="none" stroke="url(#g1)" stroke-width="14" stroke-linecap="round"/>
+      <rect x="210" y="290" width="120" height="140" rx="16" fill="#0f2936" stroke="#10b981" stroke-width="2.5"/>
+      <rect x="950" y="290" width="120" height="140" rx="16" fill="#0f2936" stroke="#38bdf8" stroke-width="2.5"/>
+      <circle cx="270" cy="340" r="14" fill="#10b981"/><circle cx="1010" cy="340" r="14" fill="#38bdf8"/>
+    
+</svg>

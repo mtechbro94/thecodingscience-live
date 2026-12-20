@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0e26"/>
+      <stop offset="100%" stop-color="#1b1440"/>
+    </linearGradient>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="25%" cy="25%" r="55%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="80%" cy="75%" r="55%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect width="1280" height="720" fill="url(#glow1)"/>
+  <rect width="1280" height="720" fill="url(#glow2)"/>
+  
+      <g stroke="#6366f1" stroke-width="1.8" opacity="0.55">
+        <line x1="280" y1="220" x2="520" y2="170"/><line x1="280" y1="220" x2="520" y2="295"/><line x1="280" y1="220" x2="520" y2="420"/><line x1="280" y1="220" x2="520" y2="545"/>
+        <line x1="280" y1="360" x2="520" y2="170"/><line x1="280" y1="360" x2="520" y2="295"/><line x1="280" y1="360" x2="520" y2="420"/><line x1="280" y1="360" x2="520" y2="545"/>
+        <line x1="280" y1="500" x2="520" y2="170"/><line x1="280" y1="500" x2="520" y2="295"/><line x1="280" y1="500" x2="520" y2="420"/><line x1="280" y1="500" x2="520" y2="545"/>
+        <line x1="520" y1="170" x2="760" y2="230"/><line x1="520" y1="295" x2="760" y2="230"/><line x1="520" y1="420" x2="760" y2="360"/><line x1="520" y1="545" x2="760" y2="490"/>
+        <line x1="760" y1="230" x2="1000" y2="360"/><line x1="760" y1="360" x2="1000" y2="360"/><line x1="760" y1="490" x2="1000" y2="360"/>
+      </g>
+      <circle cx="280" cy="220" r="20" fill="#22d3ee"/><circle cx="280" cy="360" r="20" fill="#22d3ee"/><circle cx="280" cy="500" r="20" fill="#22d3ee"/>
+      <circle cx="520" cy="170" r="18" fill="#818cf8"/><circle cx="520" cy="295" r="18" fill="#818cf8"/><circle cx="520" cy="420" r="18" fill="#818cf8"/><circle cx="520" cy="545" r="18" fill="#818cf8"/>
+      <circle cx="760" cy="230" r="20" fill="#a855f7"/><circle cx="760" cy="360" r="20" fill="#a855f7"/><circle cx="760" cy="490" r="20" fill="#a855f7"/>
+      <circle cx="1000" cy="360" r="28" fill="#fbbf24"/>
+    
+</svg>

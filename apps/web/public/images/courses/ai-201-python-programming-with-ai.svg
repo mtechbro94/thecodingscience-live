@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#091926"/>
+      <stop offset="100%" stop-color="#0d2b2b"/>
+    </linearGradient>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="25%" cy="25%" r="55%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="80%" cy="75%" r="55%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect width="1280" height="720" fill="url(#glow1)"/>
+  <rect width="1280" height="720" fill="url(#glow2)"/>
+  
+      <rect x="280" y="180" width="280" height="360" rx="22" fill="#0f2936" stroke="#10b981" stroke-width="2" opacity="0.85"/>
+      <rect x="620" y="140" width="380" height="200" rx="20" fill="#0f2936" stroke="#38bdf8" stroke-width="2" opacity="0.85"/>
+      <rect x="620" y="380" width="380" height="200" rx="20" fill="#0f2936" stroke="#10b981" stroke-width="2" opacity="0.85"/>
+      <path d="M560,290 C590,290 590,240 620,240" fill="none" stroke="#38bdf8" stroke-width="3"/>
+      <path d="M560,360 C590,360 590,480 620,480" fill="none" stroke="#10b981" stroke-width="3"/>
+      <line x1="325" y1="240" x2="495" y2="240" stroke="#6ee7b7" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+      <line x1="325" y1="290" x2="440" y2="290" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" opacity="0.6"/>
+      <line x1="325" y1="340" x2="510" y2="340" stroke="#94a3b8" stroke-width="8" stroke-linecap="round" opacity="0.4"/>
+      <circle cx="930" cy="240" r="34" fill="none" stroke="#38bdf8" stroke-width="3"/>
+      <polyline points="915,240 926,251 948,228" fill="none" stroke="#6ee7b7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f102b"/>
+      <stop offset="100%" stop-color="#1e1645"/>
+    </linearGradient>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="25%" cy="25%" r="55%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="80%" cy="75%" r="55%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect width="1280" height="720" fill="url(#glow1)"/>
+  <rect width="1280" height="720" fill="url(#glow2)"/>
+  
+      <polygon points="640,170 810,490 470,490" fill="url(#g1)" opacity="0.24" stroke="#a855f7" stroke-width="2.5"/>
+      <polygon points="640,220 770,465 510,465" fill="none" stroke="#22d3ee" stroke-width="1.8" opacity="0.7"/>
+      <line x1="180" y1="360" x2="545" y2="360" stroke="#e2e8f0" stroke-width="4" opacity="0.65"/>
+      <path d="M735,345 C870,280 960,220 1110,205" fill="none" stroke="#22d3ee" stroke-width="4" opacity="0.9"/>
+      <path d="M745,360 C880,360 970,360 1110,360" fill="none" stroke="#a855f7" stroke-width="4" opacity="0.9"/>
+      <path d="M735,375 C870,440 960,500 1110,515" fill="none" stroke="#f59e0b" stroke-width="4" opacity="0.9"/>
+      <circle cx="1110" cy="205" r="10" fill="#22d3ee"/><circle cx="1110" cy="360" r="10" fill="#a855f7"/><circle cx="1110" cy="515" r="10" fill="#f59e0b"/>
+    
+</svg>

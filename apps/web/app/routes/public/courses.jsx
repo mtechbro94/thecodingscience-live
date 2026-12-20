@@ -50,8 +50,8 @@ export default function Courses() {
           {level && <input type="hidden" name="level" value={level} />}
           <label htmlFor="course-q" className="sr-only">{t('courses.searchLabel')}</label>
           <input id="course-q" name="q" defaultValue={q} placeholder={t('courses.searchLabel')}
-            className="h-11 flex-1 rounded-lg border border-slate-900/15 bg-white px-4 text-sm placeholder:text-slate-500 dark:border-white/15 dark:bg-white/[0.06]" />
-          <button className="h-11 rounded-lg bg-brand-700 px-5 text-sm font-semibold text-white transition hover:bg-brand-800 dark:bg-brand-300 dark:text-slate-950">{t('common.search')}</button>
+            className="h-11 flex-1 rounded-lg border border-white/25 bg-white/95 px-4 text-sm text-slate-900 shadow-sm placeholder:text-slate-500" />
+          <button className="h-11 rounded-lg bg-brand-500 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600">{t('common.search')}</button>
         </Form>
       </PageHeader>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">

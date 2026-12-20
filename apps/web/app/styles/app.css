@@ -18,31 +18,31 @@
   --font-weight-bold: 700;
   --font-weight-extrabold: 700;
 
-  /* Warm neutrals: paper in light mode, warm charcoal (never pure black) in dark. */
-  --color-slate-50: #faf8f4;
-  --color-slate-100: #f3efe7;
-  --color-slate-200: #e6e0d4;
-  --color-slate-300: #d3ccbd;
-  --color-slate-400: #a29a8a;
-  --color-slate-500: #6f685b;
-  --color-slate-600: #595347;
-  --color-slate-700: #403b32;
-  --color-slate-800: #2b2721;
-  --color-slate-900: #1c1914;
-  --color-slate-950: #12100d;
+  /* Crisp neutrals: clean paper-white in light mode, deep slate-charcoal in dark mode. */
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #080d17;
 
-  /* Pine green: the valley. 600+ carry white text and read as text on paper; 300 is the dark-mode primary. */
-  --color-brand-50: #eff6f1;
-  --color-brand-100: #d9eadf;
-  --color-brand-200: #b3d6c1;
-  --color-brand-300: #86bd9b;
-  --color-brand-400: #52996f;
-  --color-brand-500: #2f7d56;
-  --color-brand-600: #236445;
-  --color-brand-700: #1d5139;
-  --color-brand-800: #17402d;
-  --color-brand-900: #112f22;
-  --color-brand-950: #0a1c14;
+  /* Emerald-pine brand: high contrast on both light paper and dark slate. */
+  --color-brand-50: #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-200: #a7f3d0;
+  --color-brand-300: #6ee7b7;
+  --color-brand-400: #34d399;
+  --color-brand-500: #10b981;
+  --color-brand-600: #059669;
+  --color-brand-700: #047857;
+  --color-brand-800: #065f46;
+  --color-brand-900: #064e3b;
+  --color-brand-950: #022c22;
 
   /* Saffron, used sparingly for emphasis. */
   --color-accent-400: #f0b44c;
@@ -67,7 +67,8 @@
 /* slate-500 is the muted-text grey. No single grey reaches 4.5:1 on both paper and charcoal,
    so dark mode lifts it (≈5:1 on the dark surfaces). */
 html:not(.light) {
-  --color-slate-500: #948c7c;
+  --color-slate-400: #cbd5e1;
+  --color-slate-500: #94a3b8;
 }
 
 @layer base {
@@ -106,13 +107,13 @@ html:not(.light) {
 /* Surfaces. Kept the old `glass` names so every screen picks up the new look: a flat paper card with a
    hairline border and a barely-there shadow. No blur, no glow. */
 .glass {
-  background: #fffdf9;
-  border: 1px solid rgb(43 39 33 / 0.1);
-  box-shadow: 0 1px 2px rgb(43 39 33 / 0.04);
+  background: #ffffff;
+  border: 1px solid rgb(15 23 42 / 0.09);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.05);
 }
 html:not(.light) .glass {
-  background: #1b1915;
-  border-color: rgb(255 255 255 / 0.09);
+  background: #111827;
+  border-color: rgb(255 255 255 / 0.1);
   box-shadow: none;
 }
 /* A surface that always sits on a dark band, in either theme. */

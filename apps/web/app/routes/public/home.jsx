@@ -192,8 +192,9 @@ function Newsletter() {
   });
   return (
     <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 sm:pb-24">
-      <div className="reveal relative isolate grid items-center gap-8 overflow-hidden rounded-2xl bg-brand-800 px-6 py-12 text-white sm:px-12 lg:grid-cols-[1fr_28rem] dark:bg-slate-900 dark:ring-1 dark:ring-white/10">
-        <Photo name="ai-circuit" alt="" className="pointer-events-none absolute inset-0 -z-10 size-full object-cover opacity-[0.14] mix-blend-luminosity" />
+      <div className="reveal relative isolate grid items-center gap-8 overflow-hidden rounded-2xl bg-brand-900 px-6 py-12 text-white sm:px-12 lg:grid-cols-[1fr_28rem] dark:bg-slate-900 dark:ring-1 dark:ring-white/10">
+        <Photo name="ai-circuit" alt="" className="pointer-events-none absolute inset-0 -z-20 size-full object-cover opacity-35" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-brand-950/90 via-brand-900/75 to-slate-950/60" />
         <div>
           <h2 className="max-w-xl text-[clamp(1.7rem,3.2vw,2.5rem)] font-semibold leading-[1.1]">{t('home.newsTitle')}</h2>
           <p className="mt-3 max-w-xl text-brand-200">{t('home.newsBody')}</p>
@@ -237,6 +238,7 @@ export default function Home() {
   return (
     <>
       <section className="relative isolate overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(26,122,79,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(226,154,36,0.10),transparent_55%)]" />
         <div className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-20">
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
           <div className="rise min-w-0">

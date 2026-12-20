@@ -2800,6 +2800,26 @@ async function retireLegacyDrafts(knex) {
   }
 }
 
+/** Cover image extensions for seeded programmes and courses (matches files in apps/web/public/images/). */
+const JPG_COURSES = new Set([
+  'ae-101-ai-and-digital-essentials',
+  'ae-102-scratch-coding-with-ai',
+  'ae-103-python-with-ai-for-beginners',
+  'ae-104-web-development-with-ai',
+  'ae-105-data-science-for-beginners',
+  'ai-203-full-stack-development-with-ai',
+  'aa-303-llm-engineering-and-rag',
+  'aa-304-agentic-ai-engineering',
+]);
+
+async function ensureCoverMedia(knex, { storage_key, url, mime, alt }) {
+  let row = await knex('media').where({ storage_key }).first('id');
+  if (!row) {
+    [row] = await knex('media').insert({ storage_key, url, mime, size: 0, alt }).returning('id');
+  }
+  return row.id;
+}
+
 /** @param {import('knex').Knex} knex */
 export async function seed(knex) {
   await retireLegacyDrafts(knex);
@@ -2807,6 +2827,13 @@ export async function seed(knex) {
   for (const [trackIdx, p] of PROGRAMMES.entries()) {
     const courseIds = [];
     for (const c of p.courses) {
+      const ext = JPG_COURSES.has(c.slug) ? 'jpg' : 'svg';
+      const coverMediaId = await ensureCoverMedia(knex, {
+        storage_key: `courses/${c.slug}.${ext}`,
+        url: `/images/courses/${c.slug}.${ext}`,
+        mime: ext === 'jpg' ? 'image/jpeg' : 'image/svg+xml',
+        alt: `${c.title} cover`,
+      });
       await knex('courses')
         .insert({
           slug: c.slug,
@@ -2817,6 +2844,7 @@ export async function seed(knex) {
           level: p.level,
           price_paise: c.price * 100,
           original_price_paise: c.original * 100,
+          cover_media_id: coverMediaId,
           outcomes: c.outcomes,
           prerequisites: c.prerequisites,
           tools: c.tools,
@@ -2829,8 +2857,11 @@ export async function seed(knex) {
         .onConflict('slug')
         .ignore();
 
-      const row = await knex('courses').where({ slug: c.slug }).first('id');
+      const row = await knex('courses').where({ slug: c.slug }).first('id', 'cover_media_id');
       if (!row) continue;
+      if (!row.cover_media_id) {
+        await knex('courses').where({ id: row.id }).update({ cover_media_id: coverMediaId });
+      }
       courseIds.push(row.id);
 
       const hasModules = await knex('course_modules').where({ course_id: row.id }).first('id');
@@ -2846,6 +2877,13 @@ export async function seed(knex) {
       }
     }
 
+    const trackCoverId = await ensureCoverMedia(knex, {
+      storage_key: `programs/${p.slug}.jpg`,
+      url: `/images/programs/${p.slug}.jpg`,
+      mime: 'image/jpeg',
+      alt: `${p.name} cover`,
+    });
+
     await knex('career_tracks')
       .insert({
         slug: p.slug,
@@ -2856,6 +2894,7 @@ export async function seed(knex) {
         duration: p.duration,
         price_paise: p.price * 100,
         original_price_paise: p.original * 100,
+        cover_media_id: trackCoverId,
         outcomes: p.outcomes,
         requirements: p.requirements,
         is_featured: true,
@@ -2865,7 +2904,10 @@ export async function seed(knex) {
       .onConflict('slug')
       .ignore();
 
-    const track = await knex('career_tracks').where({ slug: p.slug }).first('id');
+    const track = await knex('career_tracks').where({ slug: p.slug }).first('id', 'cover_media_id');
+    if (track && !track.cover_media_id) {
+      await knex('career_tracks').where({ id: track.id }).update({ cover_media_id: trackCoverId });
+    }
     if (track && courseIds.length) {
       await knex('career_track_courses')
         .insert(courseIds.map((course_id, i) => ({ track_id: track.id, course_id, position: i + 1 })))

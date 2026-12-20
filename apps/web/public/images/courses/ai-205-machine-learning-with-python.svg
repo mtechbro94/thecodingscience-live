@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a1428"/>
+      <stop offset="100%" stop-color="#1a1b3a"/>
+    </linearGradient>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="25%" cy="25%" r="55%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="80%" cy="75%" r="55%">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect width="1280" height="720" fill="url(#glow1)"/>
+  <rect width="1280" height="720" fill="url(#glow2)"/>
+  
+      <path d="M200,520 C420,490 520,220 1080,190" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="10 8"/>
+      <path d="M180,550 C440,520 560,250 1100,220" fill="none" stroke="#a855f7" stroke-width="2" opacity="0.5"/>
+      <circle cx="340" cy="240" r="16" fill="#06b6d4"/><circle cx="430" cy="190" r="22" fill="#22d3ee" opacity="0.8"/>
+      <circle cx="290" cy="330" r="18" fill="#06b6d4"/><circle cx="490" cy="280" r="14" fill="#38bdf8"/>
+      <circle cx="390" cy="360" r="12" fill="#67e8f9"/>
+      <circle cx="780" cy="460" r="20" fill="#fb7185"/><circle cx="890" cy="390" r="16" fill="#f43f5e"/>
+      <circle cx="960" cy="490" r="24" fill="#fb7185" opacity="0.85"/><circle cx="710" cy="520" r="14" fill="#fda4af"/>
+      <circle cx="840" cy="540" r="15" fill="#f43f5e"/>
+    
+</svg>
