@@ -8,6 +8,7 @@ function publicRoutes() {
     route('courses/:slug', 'routes/public/course-detail.jsx'),
     route('career-tracks/:slug', 'routes/public/track-detail.jsx'),
     route('programs', 'routes/public/programs.jsx'),
+    route('services', 'routes/public/services.jsx'),
     route('blog', 'routes/public/blog.jsx'),
     route('blog/:slug', 'routes/public/blog-post.jsx'),
     route('internships', 'routes/public/internships.jsx'),

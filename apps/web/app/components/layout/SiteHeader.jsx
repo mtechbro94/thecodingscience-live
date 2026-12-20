@@ -12,6 +12,7 @@ import { cn } from '~/lib/cn';
 const NAV = [
   ['/courses', 'nav.courses'],
   ['/programs', 'nav.programs'],
+  ['/services', 'nav.services'],
   ['/internships', 'nav.internships'],
   ['/blog', 'nav.blog'],
   ['/about', 'nav.about'],
