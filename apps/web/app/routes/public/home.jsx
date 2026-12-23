@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
-import { ArrowRight, BadgeCheck, Briefcase, CalendarDays, Check, FolderGit2, Languages, Star } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Bot, Briefcase, CalendarDays, Check, Code2, FolderGit2, GraduationCap, Languages, Presentation, Star, Trophy } from 'lucide-react';
 import { newsletterSchema } from '@tcs/shared';
 import { Alert, Badge, Button, Card, Stars } from '~/components/ui';
 import { Cover, CourseCard, Photo, TeamGrid } from '~/components/blocks';
@@ -96,6 +96,13 @@ function Ladder({ tracks }) {
   );
 }
 
+const TECH_STACK = ['Python', 'React & Node.js', 'PostgreSQL', 'PyTorch', 'LLMs & RAG', 'AI Agents & MCP', 'Power BI & SQL', 'Docker & MLOps'];
+const PERSONA_PICKS = [
+  'New to coding / Class 6+',
+  'Know Python basics / College',
+  'Building production AI & Agents',
+];
+
 /** Tabbed programme detail. @param {{ tracks: any[] }} props */
 function PathwayExplorer({ tracks }) {
   const { t, lp } = useI18n();
@@ -117,6 +124,25 @@ function PathwayExplorer({ tracks }) {
           <Link to={lp('/programs')} className="group inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
             {t('home.allPrograms')}<ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-slate-500">Where are you starting?</span>
+          {PERSONA_PICKS.slice(0, tracks.length).map((label, idx) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setSelectedIdx(idx)}
+              className={cn(
+                'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                selectedIdx === idx
+                  ? 'bg-brand-700 text-white dark:bg-brand-400 dark:text-slate-950'
+                  : 'bg-white text-slate-700 ring-1 ring-slate-900/10 hover:ring-brand-500/40 dark:bg-slate-900 dark:text-slate-300 dark:ring-white/10',
+              )}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
         <div className="reveal mt-10 grid gap-6 lg:grid-cols-[20rem_1fr]">
@@ -320,6 +346,19 @@ export default function Home() {
         </div>
       </section>
 
+      <div className="border-b border-slate-900/10 bg-white/80 dark:border-white/10 dark:bg-slate-900/40">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Industry Tools You Master</span>
+          <div className="flex flex-wrap items-center gap-2">
+            {TECH_STACK.map((tech) => (
+              <span key={tech} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-900/[0.06] dark:bg-white/[0.06] dark:text-slate-200 dark:ring-white/10">
+                {tech}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
       <PathwayExplorer tracks={tracks} />
 
       <section aria-labelledby="pillars" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
@@ -342,6 +381,38 @@ export default function Home() {
           </div>
         </Section>
       )}
+
+      <section aria-labelledby="home-services" className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-24">
+        <div className="reveal rounded-2xl border border-slate-900/10 bg-white p-6 shadow-sm sm:p-10 dark:border-white/10 dark:bg-slate-900/70">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-300">For Businesses, Schools &amp; Educators</p>
+              <h2 id="home-services" className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">Automation, Custom Apps &amp; AI Workshops</h2>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              <Button to={lp('/services')} variant="secondary" size="sm">Explore Services</Button>
+              <Button to={lp('/contact')} size="sm">Connect With Us<ArrowRight aria-hidden="true" className="size-3.5" /></Button>
+            </div>
+          </div>
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              [Bot, 'Business Automation', 'AI workflows, CRM sync & WhatsApp/email automation.'],
+              [Code2, 'Web & App Development', 'Fast websites, portals & custom business software.'],
+              [GraduationCap, 'Teacher AI Training', 'Faculty upskilling for modern AI-assisted classrooms.'],
+              [Trophy, 'Student Workshops & Hackathons', 'Hands-on AI toolkits & school-level AI hackathons.'],
+            ].map(([Icon, title, body]) => {
+              const I = /** @type {any} */ (Icon);
+              return (
+                <Link key={/** @type {string} */ (title)} to={lp('/services')} className="group rounded-xl border border-slate-900/10 bg-slate-50/70 p-4 transition-colors hover:border-brand-500/40 dark:border-white/10 dark:bg-slate-950/50">
+                  <I aria-hidden="true" className="size-5 text-brand-700 dark:text-brand-300" />
+                  <h3 className="mt-3 text-base font-semibold transition-colors group-hover:text-brand-700 dark:group-hover:text-brand-300">{/** @type {string} */ (title)}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{/** @type {string} */ (body)}</p>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       <section aria-labelledby="how" className="border-y border-slate-900/10 bg-slate-100 dark:border-white/10 dark:bg-slate-900/50">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">

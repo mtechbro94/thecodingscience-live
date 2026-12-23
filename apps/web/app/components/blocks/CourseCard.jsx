@@ -18,14 +18,20 @@ export function CourseCard({ course }) {
   const { t, lp, locale } = useI18n();
   const start = nextStart(course);
   const strike = course.original_price_paise > course.price_paise ? course.original_price_paise : null;
+  const discountPct = strike ? Math.round(((strike - course.price_paise) / strike) * 100) : 0;
   const fewSeats = course.seats_left != null && course.seats_left > 0 && course.seats_left <= 10;
   return (
     <Link to={lp(`/courses/${course.slug}`)} className="glass lift group flex flex-col overflow-hidden rounded-card hover:border-brand-600/40 dark:hover:border-brand-300/30">
       <div className="relative overflow-hidden">
         <Cover src={course.cover_url} title={course.title} level={course.level} className="transition duration-700 ease-out group-hover:scale-[1.05]" />
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-white/95 px-2 py-1 text-xs font-medium text-slate-800">
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-white/95 px-2 py-1 text-xs font-medium text-slate-800 shadow-sm">
           <Radio aria-hidden="true" className="size-3 text-accent-600" />{t(`course.mode_${course.mode ?? 'online'}`)}
         </span>
+        {discountPct > 0 && (
+          <span className="absolute right-3 top-3 rounded-md bg-accent-500 px-2 py-1 text-xs font-bold text-slate-950 shadow-sm">
+            {discountPct}% OFF
+          </span>
+        )}
       </div>
       <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
         <div className="flex flex-wrap items-center gap-2">

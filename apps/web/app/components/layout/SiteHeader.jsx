@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, LogOut, Menu, Search, X } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, LogOut, Menu, Search, Sparkles, X } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { ROLE_HOME } from '@tcs/shared';
 import { Button } from '~/components/ui';
@@ -14,18 +14,28 @@ const NAV = [
   ['/programs', 'nav.programs'],
   ['/services', 'nav.services'],
   ['/internships', 'nav.internships'],
-  ['/blog', 'nav.blog'],
   ['/about', 'nav.about'],
-  ['/careers', 'nav.careers'],
   ['/contact', 'nav.contact'],
+];
+
+const MORE_NAV = [
+  ['/blog', 'nav.blog'],
+  ['/careers', 'nav.careers'],
 ];
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [bannerOpen, setBannerOpen] = useState(true);
   const [user, setUser] = useState(/** @type {import('~/features/auth/session').SessionUser | null} */ (null));
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { t, lp } = useI18n();
+
+  useEffect(() => {
+    setMoreOpen(false);
+    setOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     let active = true;
@@ -34,11 +44,16 @@ export function SiteHeader() {
   }, [pathname]);
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Escape') setOpen(false); };
+    if (!open && !moreOpen) return;
+    const onKey = (/** @type {KeyboardEvent} */ e) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        setMoreOpen(false);
+      }
+    };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, moreOpen]);
 
   const signOut = async () => {
     await logout().catch(() => {});
@@ -53,6 +68,24 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-900/10 bg-slate-50/95 backdrop-blur print:hidden dark:border-white/10 dark:bg-slate-950/95">
+      {bannerOpen && (
+        <div className="bg-brand-800 px-4 py-1.5 text-xs text-white dark:bg-brand-900">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+            <Link to={lp('/programs')} className="mx-auto inline-flex items-center gap-1.5 font-medium hover:underline">
+              <Sparkles aria-hidden="true" className="size-3.5 text-accent-400" />
+              <span>Up to <strong>50% Launch Discount</strong> on AI Explorers, Innovators &amp; Architects &rarr;</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setBannerOpen(false)}
+              aria-label="Dismiss announcement"
+              className="rounded p-0.5 text-brand-200 transition-colors hover:text-white"
+            >
+              <X aria-hidden="true" className="size-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
         <Link to={lp('/')} className="font-display flex shrink-0 items-center gap-2.5 text-lg font-semibold">
           <LogoMark className="size-7" />
@@ -60,6 +93,34 @@ export function SiteHeader() {
         </Link>
         <nav aria-label={t('nav.main')} className="hidden items-center gap-0.5 lg:flex xl:gap-1">
           {NAV.map(([to, key]) => <NavLink key={to} to={lp(to)} className={link}>{t(key)}</NavLink>)}
+          <div className="relative">
+            <button
+              type="button"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen((v) => !v)}
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:text-slate-950 xl:px-3 dark:text-slate-300 dark:hover:text-white"
+            >
+              {t('nav.more')}
+              <ChevronDown aria-hidden="true" className={cn('size-3.5 transition-transform', moreOpen && 'rotate-180')} />
+            </button>
+            {moreOpen && (
+              <div className="absolute right-0 top-full mt-2 w-48 rounded-xl border border-slate-900/10 bg-white p-1.5 shadow-lg dark:border-white/10 dark:bg-slate-900">
+                {MORE_NAV.map(([to, key]) => (
+                  <NavLink
+                    key={to}
+                    to={lp(to)}
+                    onClick={() => setMoreOpen(false)}
+                    className={({ isActive }) => cn(
+                      'block rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                      isActive ? 'bg-brand-50 text-brand-700 dark:bg-brand-400/10 dark:text-brand-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/[0.06]',
+                    )}
+                  >
+                    {t(key)}
+                  </NavLink>
+                ))}
+              </div>
+            )}
+          </div>
         </nav>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <Link
@@ -107,7 +168,7 @@ export function SiteHeader() {
       </div>
       {open && (
         <nav id="mobile-nav" aria-label={t('nav.mobile')} className="page-in mx-auto max-w-7xl border-t border-slate-900/10 p-3 lg:hidden dark:border-white/10">
-          {NAV.map(([to, key]) => (
+          {[...NAV, ...MORE_NAV].map(([to, key]) => (
             <NavLink key={to} to={lp(to)} className={(s) => cn(link(s), 'block py-2')} onClick={() => setOpen(false)}>{t(key)}</NavLink>
           ))}
           {user ? (
