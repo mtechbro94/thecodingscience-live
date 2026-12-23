@@ -414,6 +414,36 @@ export default function Home() {
         </div>
       </section>
 
+      <section aria-labelledby="capstones" className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-24">
+        <div className="reveal flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-300">What Learners Ship</p>
+            <h2 id="capstones" className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">Real Capstones Built Across Our Tracks</h2>
+          </div>
+          <Link to={lp('/programs')} className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
+            See all programmes<ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        </div>
+        <div className="stagger mt-8 grid gap-6 md:grid-cols-3">
+          {[
+            ['AI Explorers · Beginner', 'Family Digital Safety & Python Projects', 'Interactive cybersecurity guides, Scratch games, Python automations, and starter GenAI apps defended live.', ['Python', 'HTML/CSS', 'GenAI']],
+            ['AI Innovators · Intermediate', 'Full-Stack Web & Orchard ML Predictors', 'Production React + PostgreSQL apps, SQL & Power BI KPI dashboards, and deployed scikit-learn predictors.', ['React', 'PostgreSQL', 'scikit-learn']],
+            ['AI Architects · Advanced', 'Multilingual Tourism RAG & AI Agents', 'Cited document assistants, computer-vision classifiers, and tool-calling MCP agents with automated evals.', ['PyTorch', 'RAG', 'AI Agents']],
+          ].map(([stage, title, desc, tags]) => (
+            <Card key={/** @type {string} */ (title)} className="flex flex-col p-6">
+              <Badge tone="brand" className="self-start">{/** @type {string} */ (stage)}</Badge>
+              <h3 className="mt-4 text-lg font-bold leading-snug">{/** @type {string} */ (title)}</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{/** @type {string} */ (desc)}</p>
+              <div className="mt-5 flex flex-wrap gap-1.5 border-t border-slate-900/10 pt-4 dark:border-white/10">
+                {/** @type {string[]} */ (tags).map((tag) => (
+                  <span key={tag} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-white/[0.06] dark:text-slate-300">{tag}</span>
+                ))}
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
+
       <section aria-labelledby="how" className="border-y border-slate-900/10 bg-slate-100 dark:border-white/10 dark:bg-slate-900/50">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
           <div className="reveal grid items-center gap-8 lg:grid-cols-[1fr_28rem]">

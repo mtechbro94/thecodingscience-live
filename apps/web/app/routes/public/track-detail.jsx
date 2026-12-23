@@ -39,9 +39,16 @@ export default function TrackDetail() {
         </div>
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <Card className="space-y-4">
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold">{formatINR(tr.price_paise)}</span>
-              {tr.original_price_paise > tr.price_paise && <s className="text-slate-500">{formatINR(tr.original_price_paise)}</s>}
+            <div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-3xl font-extrabold">{formatINR(tr.price_paise)}</span>
+                {tr.original_price_paise > tr.price_paise && <s className="text-slate-500">{formatINR(tr.original_price_paise)}</s>}
+              </div>
+              {tr.original_price_paise > tr.price_paise && (
+                <p className="mt-1 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                  Save {formatINR(tr.original_price_paise - tr.price_paise)} ({Math.round(((tr.original_price_paise - tr.price_paise) / tr.original_price_paise) * 100)}% Off)
+                </p>
+              )}
             </div>
             <p className="text-sm text-slate-600 dark:text-slate-400">{t('common.courseCount', { count: tr.courses.length })}{tr.duration ? ` · ${tr.duration}` : ''}. {t('track.oneEnrollment')}</p>
             <Button to={`/checkout/career_track/${tr.slug}`} size="lg" className="w-full">{t('track.enroll')}</Button>

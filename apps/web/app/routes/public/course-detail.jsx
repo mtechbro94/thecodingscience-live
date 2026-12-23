@@ -116,6 +116,18 @@ export default function CourseDetail() {
     hasOutcomes: Boolean(course.outcomes?.length),
     hasProjects: Boolean(course.projects?.length),
   });
+  const [openModules, setOpenModules] = useState(/** @type {Set<number>} */ () => new Set([0]));
+  const allOpen = course.modules.length > 0 && openModules.size === course.modules.length;
+  const toggleModule = (/** @type {number} */ idx) => {
+    setOpenModules((prev) => {
+      const next = new Set(prev);
+      if (next.has(idx)) next.delete(idx); else next.add(idx);
+      return next;
+    });
+  };
+  const toggleAllModules = () => {
+    setOpenModules(allOpen ? new Set() : new Set(course.modules.map((/** @type {any} */ _, /** @type {number} */ idx) => idx)));
+  };
   return (
     <>
     <header className="relative isolate overflow-hidden border-b border-white/10 bg-slate-950 text-white">
@@ -159,20 +171,39 @@ export default function CourseDetail() {
           <section aria-labelledby="curriculum" className="mt-16">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="curriculum" className="text-3xl font-semibold">{t('course.curriculum')}</h2>
-              <p className="text-sm text-slate-500">{t('course.modules', { count: course.modules.length })} · {t('course.totals', { count: lessonCount })}</p>
+              <div className="flex items-center gap-4">
+                <p className="text-sm text-slate-500">{t('course.modules', { count: course.modules.length })} · {t('course.totals', { count: lessonCount })}</p>
+                <button
+                  type="button"
+                  onClick={toggleAllModules}
+                  className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                >
+                  {allOpen ? 'Collapse all' : 'Expand all'}
+                </button>
+              </div>
             </div>
             <div className="glass mt-6 divide-y divide-slate-900/[0.07] overflow-hidden rounded-card dark:divide-white/[0.07]">
-              {course.modules.map((/** @type {any} */ m, /** @type {number} */ i) => (
-                <details key={m.id} className="group transition-colors open:bg-slate-900/[0.02] dark:open:bg-white/[0.03]" open={i === 0}>
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-5 font-medium transition-colors hover:text-brand-700 dark:hover:text-brand-300 [&::-webkit-details-marker]:hidden">
-                    <span className="flex items-baseline gap-4"><span className="font-display tabular-nums text-sm text-slate-500">{String(i + 1).padStart(2, '0')}</span>{m.title}</span>
-                    <span className="flex shrink-0 items-center gap-2 text-sm font-normal text-slate-500">{t('course.lessons', { count: m.lessons.length })}<ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" /></span>
-                  </summary>
-                  <ul className="space-y-2.5 px-6 pb-5 pl-[3.75rem] text-sm text-slate-600 dark:text-slate-400">
-                    {m.lessons.map((/** @type {any} */ l, /** @type {number} */ j) => <li key={j} className="flex gap-2"><PlayCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-slate-400" />{typeof l === 'string' ? l : l.title}</li>)}
-                  </ul>
-                </details>
-              ))}
+              {course.modules.map((/** @type {any} */ m, /** @type {number} */ i) => {
+                const isOpen = openModules.has(i);
+                return (
+                  <div key={m.id} className="transition-colors data-[open=true]:bg-slate-900/[0.02] dark:data-[open=true]:bg-white/[0.03]" data-open={isOpen}>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => toggleModule(i)}
+                      className="flex w-full items-center justify-between gap-3 px-6 py-5 text-left font-medium transition-colors hover:text-brand-700 dark:hover:text-brand-300"
+                    >
+                      <span className="flex items-baseline gap-4"><span className="font-display tabular-nums text-sm text-slate-500">{String(i + 1).padStart(2, '0')}</span>{m.title}</span>
+                      <span className="flex shrink-0 items-center gap-2 text-sm font-normal text-slate-500">{t('course.lessons', { count: m.lessons.length })}<ChevronDown aria-hidden="true" className={`size-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} /></span>
+                    </button>
+                    {isOpen && (
+                      <ul className="space-y-2.5 px-6 pb-5 pl-[3.75rem] text-sm text-slate-600 dark:text-slate-400">
+                        {m.lessons.map((/** @type {any} */ l, /** @type {number} */ j) => <li key={j} className="flex gap-2"><PlayCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-slate-400" />{typeof l === 'string' ? l : l.title}</li>)}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </section>
         )}
