@@ -145,10 +145,10 @@ export async function seed(knex) {
       excerpt: 'Moving beyond single-turn chat prompts to tool-calling, Model Context Protocol (MCP), memory, human-in-the-loop guardrails, and quantitative agent evaluations.',
       published_at: '2026-12-18T09:00:00Z',
       cover: {
-        storage_key: 'blog/agentic-ai.jpg',
-        url: '/images/blog/agentic-ai.jpg',
-        mime: 'image/jpeg',
-        size: 612226,
+        storage_key: 'blog/agentic-ai.webp',
+        url: '/images/blog/agentic-ai.webp',
+        mime: 'image/webp',
+        size: 57000,
         alt: 'Glowing interconnected autonomous AI agent nodes and tool-calling pathways',
       },
       content_md: `Over the past two years, millions of learners discovered how to write clever prompts for chat interfaces. Yet inside real engineering teams, single-turn prompting is no longer the differentiator. Companies are hiring engineers who can design **agentic systems** — software where language models plan steps, call external tools, verify their own outputs, and escalate safely to humans.
@@ -180,10 +180,10 @@ At **The Coding Science**, our **AI Architects** programme and **Agentic AI Inte
       excerpt: 'Why naive vector search fails on real documents, and how semantic chunking, hybrid retrieval, re-ranking, and inline citations turn LLM demos into dependable tools.',
       published_at: '2026-12-12T09:00:00Z',
       cover: {
-        storage_key: 'blog/production-rag.jpg',
-        url: '/images/blog/production-rag.jpg',
-        mime: 'image/jpeg',
-        size: 574430,
+        storage_key: 'blog/production-rag.webp',
+        url: '/images/blog/production-rag.webp',
+        mime: 'image/webp',
+        size: 51000,
         alt: 'Glowing document cards flowing through an optical search prism into a structured knowledge graph',
       },
       content_md: `Calling an LLM API takes ten lines of code. Grounding that model on your company's PDFs, policies, or product manuals without confident hallucinations is an engineering discipline. Most "chat with your docs" demos fail in production because teams treat **Retrieval-Augmented Generation (RAG)** as a one-time vector upload.
@@ -219,10 +219,10 @@ Students in our **LLMs and RAG** track and internship build this complete pipeli
       excerpt: 'How React, Node.js, PostgreSQL, and AI pair programming work together — and why fundamentals like data modeling, API contracts, and code review matter more than ever.',
       published_at: '2026-12-05T09:00:00Z',
       cover: {
-        storage_key: 'blog/full-stack-ai.jpg',
-        url: '/images/blog/full-stack-ai.jpg',
-        mime: 'image/jpeg',
-        size: 526190,
+        storage_key: 'blog/full-stack-ai.webp',
+        url: '/images/blog/full-stack-ai.webp',
+        mime: 'image/webp',
+        size: 45000,
         alt: 'Isometric dark-mode UI wireframe layers connected to API pathways and database nodes',
       },
       content_md: `AI coding assistants can scaffold a React form or write an Express route in seconds. That speed has created a common misconception among beginners: that full stack fundamentals no longer matter. In reality, the opposite is true. When code generation becomes cheap, **architecture, debugging, and review become the real job**.
@@ -253,10 +253,10 @@ In **Full Stack Development with AI**, our learners don't just watch syntax tuto
       excerpt: 'A clear, step-by-step path from Python and SQL fundamentals to Pandas, Power BI dashboards, scikit-learn models, and deployed Streamlit apps that stand out.',
       published_at: '2026-11-26T09:00:00Z',
       cover: {
-        storage_key: 'blog/data-science-roadmap.jpg',
-        url: '/images/blog/data-science-roadmap.jpg',
-        mime: 'image/jpeg',
-        size: 504460,
+        storage_key: 'blog/data-science-roadmap.webp',
+        url: '/images/blog/data-science-roadmap.webp',
+        mime: 'image/webp',
+        size: 38000,
         alt: 'Glowing 3D data visualization curves, scatter plot clusters, and ascending analytics bars',
       },
       content_md: `Every week, students across Jammu & Kashmir ask us the same question: *"Should I learn Data Analytics first, or jump straight into Machine Learning?"* The best answer is to follow a layered roadmap where each skill directly powers the next.

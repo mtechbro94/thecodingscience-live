@@ -36,7 +36,7 @@ const SERVICES = [
     icon: Bot,
     badge: 'For Businesses',
     title: 'Business Automation',
-    image: '/images/courses/aa-304-agentic-ai-engineering.jpg',
+    image: '/images/courses/aa-304-agentic-ai-engineering.webp',
     imageAlt: 'Automated AI workflows and system integrations',
     summary:
       'Eliminate manual bottlenecks across sales, operations, and customer support with tailored AI and workflow automation.',
@@ -52,7 +52,7 @@ const SERVICES = [
     icon: Code2,
     badge: 'For Businesses & Startups',
     title: 'Web & App Development for Businesses',
-    image: '/images/courses/ai-203-full-stack-development-with-ai.jpg',
+    image: '/images/courses/ai-203-full-stack-development-with-ai.webp',
     imageAlt: 'Modern full-stack web and mobile application architecture',
     summary:
       'High-converting websites, custom portals, booking platforms, and cross-platform apps engineered for speed and trust.',

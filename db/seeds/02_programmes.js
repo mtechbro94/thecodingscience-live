@@ -2801,7 +2801,7 @@ async function retireLegacyDrafts(knex) {
 }
 
 /** Cover image extensions for seeded programmes and courses (matches files in apps/web/public/images/). */
-const JPG_COURSES = new Set([
+const WEBP_COURSES = new Set([
   'ae-101-ai-and-digital-essentials',
   'ae-102-scratch-coding-with-ai',
   'ae-103-python-with-ai-for-beginners',
@@ -2827,11 +2827,11 @@ export async function seed(knex) {
   for (const [trackIdx, p] of PROGRAMMES.entries()) {
     const courseIds = [];
     for (const c of p.courses) {
-      const ext = JPG_COURSES.has(c.slug) ? 'jpg' : 'svg';
+      const ext = WEBP_COURSES.has(c.slug) ? 'webp' : 'svg';
       const coverMediaId = await ensureCoverMedia(knex, {
         storage_key: `courses/${c.slug}.${ext}`,
         url: `/images/courses/${c.slug}.${ext}`,
-        mime: ext === 'jpg' ? 'image/jpeg' : 'image/svg+xml',
+        mime: ext === 'webp' ? 'image/webp' : 'image/svg+xml',
         alt: `${c.title} cover`,
       });
       await knex('courses')
@@ -2878,9 +2878,9 @@ export async function seed(knex) {
     }
 
     const trackCoverId = await ensureCoverMedia(knex, {
-      storage_key: `programs/${p.slug}.jpg`,
-      url: `/images/programs/${p.slug}.jpg`,
-      mime: 'image/jpeg',
+      storage_key: `programs/${p.slug}.webp`,
+      url: `/images/programs/${p.slug}.webp`,
+      mime: 'image/webp',
       alt: `${p.name} cover`,
     });
 
