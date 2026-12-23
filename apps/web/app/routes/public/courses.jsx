@@ -1,7 +1,8 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { Form, Link, useLoaderData, useSearchParams } from 'react-router';
 import { COURSE_LEVELS } from '@tcs/shared';
 import { CourseCard, PageHeader, Pagination } from '~/components/blocks';
+import { Button } from '~/components/ui';
 import { cn } from '~/lib/cn';
 import { load } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
@@ -28,11 +29,17 @@ export async function loader({ request }) {
 
 export default function Courses() {
   const { data, meta } = useLoaderData();
-  const [params] = useSearchParams();
-  const { t } = useI18n();
+  const [params, setParams] = useSearchParams();
+  const { t, lp } = useI18n();
   const level = params.get('level') ?? '';
   const q = params.get('q') ?? '';
-  const showGrouped = !level && !q && data.length > 0;
+  const sort = params.get('sort') ?? '';
+  const showGrouped = !level && !q && !sort && data.length > 0;
+  const sortedData = sort === 'price_asc'
+    ? [...data].sort((a, b) => Number(a.price_paise) - Number(b.price_paise))
+    : sort === 'price_desc'
+      ? [...data].sort((a, b) => Number(b.price_paise) - Number(a.price_paise))
+      : data;
 
   const tab = (/** @type {string} */ l) => {
     const p = new URLSearchParams(params);
@@ -96,6 +103,33 @@ export default function Courses() {
           })}
         </nav>
 
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brand-500/25 bg-brand-50/70 p-4 sm:px-6 dark:border-brand-400/20 dark:bg-brand-950/30">
+          <div className="flex items-start gap-3 sm:items-center">
+            <Sparkles aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand-700 sm:mt-0 dark:text-brand-300" />
+            <p className="text-sm text-slate-700 dark:text-slate-200">
+              <strong className="font-semibold text-slate-950 dark:text-white">Save more with a 6-Course Bundle:</strong>{' '}
+              AI Explorers (₹14,999) · AI Innovators (₹24,999) · AI Architects (₹34,999) — 50% Off.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <select
+              aria-label="Sort courses"
+              value={sort}
+              onChange={(e) => {
+                const next = new URLSearchParams(params);
+                if (e.target.value) next.set('sort', e.target.value); else next.delete('sort');
+                setParams(next, { preventScrollReset: true });
+              }}
+              className="h-9 rounded-lg border border-slate-900/15 bg-white px-3 text-xs font-medium text-slate-700 dark:border-white/15 dark:bg-slate-900 dark:text-slate-200"
+            >
+              <option value="">Sort: By Stage</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+            </select>
+            <Button to={lp('/programs')} size="sm" variant="secondary">Compare Bundles</Button>
+          </div>
+        </div>
+
         {showGrouped ? (
           <div className="space-y-14">
             {levels.map((l, idx) => {
@@ -127,9 +161,9 @@ export default function Courses() {
               );
             })}
           </div>
-        ) : data.length ? (
+        ) : sortedData.length ? (
           <>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{data.map((/** @type {any} */ c) => <CourseCard key={c.id} course={c} />)}</div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{sortedData.map((/** @type {any} */ c) => <CourseCard key={c.id} course={c} />)}</div>
             <Pagination meta={meta} />
           </>
         ) : (

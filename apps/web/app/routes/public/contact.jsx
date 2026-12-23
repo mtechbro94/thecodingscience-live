@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Mail, MapPin, Phone } from 'lucide-react';
-import { useLoaderData } from 'react-router';
+import { useLoaderData, useSearchParams } from 'react-router';
 import { contactSchema } from '@tcs/shared';
 import { Alert, Button, Card, Input, Textarea } from '~/components/ui';
 import { PageHeader } from '~/components/blocks';
@@ -41,6 +41,8 @@ function phoneGroups(value) {
 
 export default function Contact() {
   const settings = useLoaderData();
+  const [searchParams] = useSearchParams();
+  const initialSubject = searchParams.get('subject') ?? '';
   const { t } = useI18n();
   const [done, setDone] = useState('');
   const { form, onSubmit, formError, fieldError, submitting } = useApiForm(contactSchema, async (values) => {
@@ -48,6 +50,10 @@ export default function Contact() {
     setDone(res.data.message);
     form.reset();
   });
+
+  useEffect(() => {
+    if (initialSubject) form.setValue('subject', initialSubject);
+  }, [initialSubject, form]);
 
   const groups = phoneGroups(settings.contact_phone);
 

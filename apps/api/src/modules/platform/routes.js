@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { env } from '../../config/env.js';
 import { handle } from '../../lib/http.js';
 
-const STATIC_PATHS = ['/', '/courses', '/programs', '/blog', '/internships', '/careers', '/about', '/contact', '/privacy', '/terms', '/refund-policy'];
+const STATIC_PATHS = ['/', '/courses', '/programs', '/services', '/blog', '/internships', '/careers', '/about', '/contact', '/privacy', '/terms', '/refund-policy'];
 const PRIVATE_PATHS = ['/admin', '/dashboard', '/trainer', '/checkout', '/login', '/forgot-password', '/reset-password', '/api'];
 const ROBOTS_AGENTS = ['GPTBot', 'ClaudeBot', 'PerplexityBot', '*'];
 const xmlEscape = (/** @type {string} */ s) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c] ?? c);

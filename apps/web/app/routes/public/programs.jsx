@@ -1,5 +1,5 @@
 import { Link, useLoaderData } from 'react-router';
-import { ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Badge, Button, Card } from '~/components/ui';
 import { PageHeader, TrackCard } from '~/components/blocks';
 import { formatINR } from '~/lib/format';
@@ -11,6 +11,29 @@ const STAGE_GUIDE = [
   { level: 'Beginner', track: 'AI Explorers · 192 hrs', prerequisite: 'No prior coding needed (Class 6+)', focus: 'Digital essentials, Scratch coding, Python basics, responsive web dev, beginner data science & GenAI prompts.' },
   { level: 'Intermediate', track: 'AI Innovators · 288 hrs', prerequisite: 'AE-103 Python or placement test', focus: 'Python software engineering, DSA, Full Stack Web, SQL & Power BI analytics, Machine Learning & GenAI apps.' },
   { level: 'Advanced', track: 'AI Architects · 360 hrs', prerequisite: 'Strong coding, ML & API foundations', focus: 'Deep Learning, Computer Vision & Multimodal AI, LLM Engineering & RAG, Agentic AI, MLOps & AI Product launch.' },
+];
+
+const PROGRAMME_FAQS = [
+  {
+    q: 'Are classes live or pre-recorded?',
+    a: 'All cohorts are live, mentor-led (hybrid in Jammu & Kashmir or online), with full session recordings uploaded to your student portal for revision.',
+  },
+  {
+    q: 'Can I enroll in a single course instead of a full programme?',
+    a: 'Yes. Every course can be taken individually, or you can save significantly with a full 6-course programme bundle (up to 50% off).',
+  },
+  {
+    q: 'What does "AI Off → AI On → Defend It" mean?',
+    a: 'In every course, you first master core logic by hand (AI-off), then learn to build faster with modern AI tools (AI-on), and finally defend your deployed project in a live mentor viva.',
+  },
+  {
+    q: 'What laptop specs do I need?',
+    a: 'A 4 GB+ RAM laptop works for AI Explorers (Beginner); 8 GB+ RAM is recommended for AI Innovators; cloud GPU guidance (Colab/Kaggle) is included for AI Architects.',
+  },
+  {
+    q: 'Do I get a certificate and internship support?',
+    a: 'Yes. Passing your capstone and live viva earns a QR-verified certificate on our portal, and top performers get priority consideration for our AI & Engineering internships.',
+  },
 ];
 
 /** @param {any} args */
@@ -111,6 +134,24 @@ export default function Programs() {
             </div>
           </section>
         )}
+
+        <section aria-labelledby="programme-faq">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold text-brand-600 dark:text-brand-400">Questions answered</p>
+            <h2 id="programme-faq" className="mt-1.5 text-2xl font-bold tracking-tight">Frequently Asked Questions</h2>
+          </div>
+          <div className="glass mt-6 divide-y divide-slate-900/[0.07] overflow-hidden rounded-card dark:divide-white/[0.07]">
+            {PROGRAMME_FAQS.map((f) => (
+              <details key={f.q} className="group transition-colors open:bg-slate-900/[0.02] dark:open:bg-white/[0.03]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-5 font-semibold transition-colors hover:text-brand-700 dark:hover:text-brand-300 [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="px-6 pb-5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </div>
     </>
   );

@@ -142,7 +142,7 @@ export default function Services() {
         intro="Practical AI, automation, and software engineering — built for businesses, schools, teachers, and students."
       >
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Button to={lp('/contact')} size="lg">
+          <Button to={lp('/contact?subject=Services+Consultation')} size="lg">
             Connect With Us
             <ArrowRight aria-hidden="true" className="size-4" />
           </Button>
@@ -232,7 +232,7 @@ export default function Services() {
 
                       <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-slate-900/10 pt-5 dark:border-white/10">
                         <p className="text-xs font-medium text-slate-500">Custom scope · Fast turnaround · Dedicated team</p>
-                        <Button to={lp('/contact')} size="md">
+                        <Button to={lp(`/contact?subject=${encodeURIComponent(svc.title)}`)} size="md">
                           Inquire Now
                           <ArrowRight aria-hidden="true" className="size-4" />
                         </Button>

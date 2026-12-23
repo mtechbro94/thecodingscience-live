@@ -56,6 +56,15 @@ export default function TrackDetail() {
       <h2 className="mt-14 text-2xl font-bold">{t('track.inTrack')}</h2>
       <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{tr.courses.map((/** @type {any} */ c) => <CourseCard key={c.id} course={c} />)}</div>
     </div>
+
+      {/* Mobile: keep bundle price + enroll in reach while scrolling. */}
+      <div className="glass fixed inset-x-3 bottom-3 z-30 flex items-center justify-between gap-4 rounded-full py-2 pl-5 pr-2 lg:hidden">
+        <span className="flex items-baseline gap-2">
+          <span className="font-display text-xl font-medium">{formatINR(tr.price_paise)}</span>
+          {tr.original_price_paise > tr.price_paise && <s className="text-sm text-slate-500">{formatINR(tr.original_price_paise)}</s>}
+        </span>
+        <Button to={`/checkout/career_track/${tr.slug}`}>{t('track.enroll')}</Button>
+      </div>
     </>
   );
 }
