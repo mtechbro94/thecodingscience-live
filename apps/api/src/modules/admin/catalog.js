@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import {
   adminBlogSchema, comboSchema, couponBaseSchema, couponSchema, courseListSchema, courseSchema, idParam,
-  internshipSchema, modulesSchema, positionSchema, slugify, storySchema, teamMemberSchema, trackSchema,
+  internshipSchema, modulesSchema, positionSchema, slugify, storySchema, teamMemberSchema, trackSchema, workshopSchema,
   BLOG_STATUSES, INTERNSHIP_CATEGORIES, PUBLISH_STATUSES,
 } from '@tcs/shared';
 import { z } from 'zod';
@@ -190,6 +190,18 @@ export function adminCatalogRoutes({ db }) {
     columns: ['id', 'title', 'description', 'duration', 'skills', 'category', 'external_form_url', 'is_active', 'created_at', 'updated_at'],
     schema: internshipSchema, search: ['title'], filters: { category: z.enum(INTERNSHIP_CATEGORIES).optional(), isActive: boolFilter },
     toRow: (b) => columnsFrom(b),
+  });
+
+  crud(r, db, {
+    path: '/admin/workshops', table: 'workshops',
+    columns: ['id', 'title', 'description', 'poster_media_id', 'event_date', 'time_slot', 'mode', 'fee_label', 'registration_url', 'is_active', 'sort_order', 'created_at', 'updated_at'],
+    schema: workshopSchema, search: ['title'], filters: { isActive: boolFilter },
+    sort: { sort_order: 'sort_order', created: 'created_at' }, defaultSort: ['sort_order', 'asc'],
+    async toRow(b, ctx) {
+      await assertMedia(db, b.posterMediaId, 'cover', { id: ctx.actorId, role: 'admin' }, 'posterMediaId');
+      return columnsFrom(b);
+    },
+    detail: async (id) => ({ poster_url: await mediaUrl(db, id, 'workshops', 'poster_media_id') }),
   });
 
   crud(r, db, {

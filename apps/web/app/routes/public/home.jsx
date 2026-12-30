@@ -22,15 +22,16 @@ const RATING_MIN_REVIEWS = 10;
 export const meta = (args) => pageSeo(args, undefined, 'meta.home');
 
 export async function loader() {
-  const [courses, tracks, team, stories, blogs, stats] = await Promise.all([
+  const [courses, tracks, team, stories, blogs, workshops, stats] = await Promise.all([
     loadOr('/courses?featured=true&limit=4', { data: [] }),
     loadOr('/tracks', { data: [] }),
     loadOr('/team', { data: [] }),
     loadOr('/stories', { data: [] }),
     loadOr('/blogs?limit=3', { data: [] }),
+    loadOr('/workshops', { data: [] }),
     loadOr('/stats/public', { data: null }),
   ]);
-  return { courses: courses.data, tracks: tracks.data.slice(0, 3), team: team.data, stories: stories.data, blogs: blogs.data, stats: stats.data };
+  return { courses: courses.data, tracks: tracks.data.slice(0, 3), team: team.data, stories: stories.data, blogs: blogs.data, workshops: workshops.data.slice(0, 2), stats: stats.data };
 }
 
 export const headers = () => ({ 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600' });
@@ -242,7 +243,7 @@ function Newsletter() {
 }
 
 export default function Home() {
-  const { courses, tracks, team, stories, blogs, stats } = useLoaderData();
+  const { courses, tracks, team, stories, blogs, workshops, stats } = useLoaderData();
   const { t, lp, locale } = useI18n();
   const PILLARS = /** @type {{ title: string, body: string }[]} */ (t('home.pillars', { returnObjects: true }));
   const STEPS = /** @type {string[]} */ (t('home.steps', { returnObjects: true }));
@@ -465,6 +466,31 @@ export default function Home() {
           </ol>
         </div>
       </section>
+
+      {workshops?.length > 0 && (
+        <Section id="workshops" title="Monthly 2-Hour Live Workshops" subtitle="Join a focused 2-hour session each month to build with modern AI and coding tools." link={{ to: '/workshops', label: 'View all workshops' }} className="pt-0 sm:pt-0">
+          <div className="stagger grid gap-6 md:grid-cols-2">
+            {workshops.map((/** @type {any} */ w) => (
+              <Link key={w.id} to={lp('/workshops')} className="glass lift group grid overflow-hidden rounded-card sm:grid-cols-[200px_1fr]">
+                <div className="relative overflow-hidden">
+                  <Cover src={w.poster_url} title={w.title} className="h-full min-h-[160px] transition duration-500 group-hover:scale-[1.04]" />
+                  {w.fee_label && <span className="absolute left-3 top-3 rounded-md bg-accent-500 px-2 py-0.5 text-xs font-bold text-slate-950">{w.fee_label}</span>}
+                </div>
+                <div className="flex flex-col justify-between p-5">
+                  <div>
+                    <p className="text-xs font-semibold text-brand-700 dark:text-brand-300">{w.event_date || 'Monthly'}{w.time_slot ? ` · ${w.time_slot}` : ''}</p>
+                    <h3 className="mt-1.5 text-lg font-bold leading-snug transition-colors group-hover:text-brand-700 dark:group-hover:text-brand-300">{w.title}</h3>
+                    {w.description && <p className="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-slate-400">{w.description}</p>}
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand-700 dark:text-brand-300">
+                    Reserve seat <ArrowRight aria-hidden="true" className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </Section>
+      )}
 
       {team.length > 0 && (
         <Section id="team" title={t('home.team')} link={{ to: '/about', label: t('home.meetTeam') }}>

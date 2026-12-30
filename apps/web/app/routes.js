@@ -9,6 +9,7 @@ function publicRoutes() {
     route('career-tracks/:slug', 'routes/public/track-detail.jsx'),
     route('programs', 'routes/public/programs.jsx'),
     route('services', 'routes/public/services.jsx'),
+    route('workshops', 'routes/public/workshops.jsx'),
     route('blog', 'routes/public/blog.jsx'),
     route('blog/:slug', 'routes/public/blog-post.jsx'),
     route('internships', 'routes/public/internships.jsx'),
@@ -77,7 +78,7 @@ export default [
     route('payments', 'routes/admin/payments.jsx'),
     route('orders', 'routes/admin/orders.jsx'),
     route('courses/:id', 'routes/admin/course.jsx'),
-    ...['users', 'courses', 'tracks', 'combos', 'blog', 'coupons', 'internships', 'positions', 'stories', 'team']
+    ...['users', 'courses', 'tracks', 'combos', 'blog', 'coupons', 'workshops', 'internships', 'positions', 'stories', 'team']
       .map((r) => route(r, 'routes/admin/resource.jsx', { id: `admin-${r}` })),
     route('leads/:id?', 'routes/admin/leads.jsx'),
     route('certificates', 'routes/admin/certificates.jsx'),

@@ -34,6 +34,17 @@ export function careersRoutes({ db, mailer }) {
     return { data: await q };
   }));
 
+  r.get('/workshops', handle(async () => ({
+    data: await db('workshops as w')
+      .where('w.is_active', true)
+      .orderBy('w.sort_order', 'asc')
+      .orderBy('w.created_at', 'desc')
+      .select(
+        'w.id', 'w.title', 'w.description', 'w.event_date', 'w.time_slot', 'w.mode', 'w.fee_label', 'w.registration_url',
+        db.raw('(select url from media m where m.id = w.poster_media_id) as poster_url'),
+      ),
+  })));
+
   r.get('/careers/positions', handle(async (req) => ({
     data: await (db('trainer_positions').where({ is_active: true }).orderBy('created_at', 'desc')
       .select('id', 'title', 'description', 'expertise_required', 'min_experience', 'location', 'employment_type', 'stipend_info', 'application_url')),

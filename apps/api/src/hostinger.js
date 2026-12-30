@@ -36,7 +36,8 @@ const hasLegacyDraftTracks = Boolean(
 );
 const hasNoInternships = !(await db('internships').first('id'));
 const hasNoBlogs = !(await db('blogs').first('id'));
-if (process.env.SEED_CONTENT_ON_START === 'true' || !(await db('career_tracks').first('id')) || hasLegacyDraftTracks || hasNoInternships || hasNoBlogs) {
+const hasNoWorkshops = !(await db('workshops').first('id'));
+if (process.env.SEED_CONTENT_ON_START === 'true' || !(await db('career_tracks').first('id')) || hasLegacyDraftTracks || hasNoInternships || hasNoBlogs || hasNoWorkshops) {
   logger.info(`Seeded content: ${(await seedContent(db)).join(', ')}`);
 }
 // First admin, from ADMIN_EMAIL + ADMIN_PASSWORD (or the dev seed's SEED_ADMIN_* names). Never changes an

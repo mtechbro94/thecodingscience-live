@@ -19,6 +19,7 @@ const NAV = [
 ];
 
 const MORE_NAV = [
+  ['/workshops', 'nav.workshops'],
   ['/blog', 'nav.blog'],
   ['/careers', 'nav.careers'],
 ];

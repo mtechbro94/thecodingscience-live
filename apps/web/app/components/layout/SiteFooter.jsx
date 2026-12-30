@@ -4,7 +4,7 @@ import { useI18n } from '~/i18n';
 import { LogoMark } from './Logo.jsx';
 
 const COLUMNS = [
-  { title: 'footer.learn', links: [['/courses', 'nav.courses'], ['/programs', 'nav.programs'], ['/internships', 'nav.internships']] },
+  { title: 'footer.learn', links: [['/courses', 'nav.courses'], ['/programs', 'nav.programs'], ['/workshops', 'nav.workshops'], ['/internships', 'nav.internships']] },
   { title: 'footer.company', links: [['/services', 'nav.services'], ['/about', 'nav.about'], ['/about#team', 'nav.team'], ['/careers', 'footer.teach'], ['/contact', 'footer.contact']] },
   { title: 'footer.resources', links: [['/blog', 'nav.blog'], ['/verify', 'footer.verify'], ['/search', 'footer.search']] },
   { title: 'footer.legal', links: [['/privacy', 'footer.privacy'], ['/terms', 'footer.terms'], ['/refund-policy', 'footer.refund']] },
@@ -153,7 +153,7 @@ export function SiteFooter({ socials } = {}) {
         ))}
       </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 pb-20 pt-6 text-xs text-brand-300 sm:flex-row sm:px-6 lg:pb-6 lg:pr-20">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 pb-20 pt-6 text-xs text-brand-300 sm:flex-row sm:px-6 lg:pb-6 lg:pl-20 lg:pr-20">
           <p>{t('footer.rights', { year: new Date().getFullYear() })}</p>
           <p>Jammu &amp; Kashmir, India</p>
         </div>

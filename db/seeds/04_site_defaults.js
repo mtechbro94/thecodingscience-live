@@ -307,4 +307,39 @@ Whether you choose our **Data Analytics** or **Data Science with Python** intern
         .ignore();
     }
   }
+
+  const WORKSHOPS = [
+    {
+      title: 'Build Your First AI Agent & Workflow Automation',
+      description: 'A focused 2-hour live hands-on workshop where students and developers build a working tool-calling AI assistant from scratch and learn how modern agentic workflows operate.',
+      posterKey: 'blog/agentic-ai.webp',
+      event_date: 'Monthly · 1st Saturday',
+      time_slot: '4:00 PM – 6:00 PM IST (2 Hours)',
+      mode: 'Live Online + Hybrid (J&K)',
+      fee_label: 'Free',
+      registration_url: null,
+      is_active: true,
+      sort_order: 1,
+    },
+    {
+      title: 'AI Tools & Prompt Engineering Bootcamp for Students & Teachers',
+      description: 'A practical 2-hour interactive session covering structured prompting, avoiding hallucinations, study & lesson-planning workflows, and building a live mini-project.',
+      posterKey: 'courses/ae-106-generative-ai-tools-and-prompt-engineering.svg',
+      event_date: 'Monthly · 3rd Saturday',
+      time_slot: '4:00 PM – 6:00 PM IST (2 Hours)',
+      mode: 'Live Online + Hybrid (J&K)',
+      fee_label: 'Free',
+      registration_url: null,
+      is_active: true,
+      sort_order: 2,
+    },
+  ];
+
+  if (!(await knex('workshops').first('id'))) {
+    for (const w of WORKSHOPS) {
+      const { posterKey, ...row } = w;
+      const media = await knex('media').where({ storage_key: posterKey }).first('id');
+      await knex('workshops').insert({ ...row, poster_media_id: media?.id ?? null });
+    }
+  }
 }

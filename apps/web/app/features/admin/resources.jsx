@@ -160,6 +160,29 @@ export const RESOURCES = {
       { name: 'isActive', label: 'Active', type: 'checkbox' },
     ],
   },
+  workshops: {
+    title: 'Monthly workshops', singular: 'workshop', subtitle: '2-hour monthly workshop posters shown on /workshops and Home.', api: '/admin/workshops',
+    label: (r) => r.title,
+    columns: [
+      { key: 'title', label: 'Title' },
+      { key: 'event_date', label: 'Date' },
+      { key: 'time_slot', label: 'Time slot' },
+      { key: 'fee_label', label: 'Fee' },
+      { key: 'is_active', label: 'Shown', render: (r) => yesNo(r.is_active) },
+    ],
+    fields: [
+      { name: 'title', label: 'Workshop title', required: true },
+      { name: 'description', label: 'Description', type: 'textarea' },
+      { name: 'posterMediaId', label: 'Poster image', type: 'media', purpose: 'cover', urlFrom: 'poster_url', nullable: true },
+      { name: 'eventDate', label: 'Date / schedule', placeholder: 'e.g. Saturday, Jan 17 · Monthly', nullable: true },
+      { name: 'timeSlot', label: '2-hour time slot', placeholder: 'e.g. 4:00 PM – 6:00 PM IST (2 Hours)', nullable: true },
+      { name: 'mode', label: 'Mode / venue', placeholder: 'Live Online + Hybrid (J&K)', nullable: true },
+      { name: 'feeLabel', label: 'Fee badge', placeholder: 'Free or ₹99', nullable: true },
+      { name: 'registrationUrl', label: 'Registration form link', type: 'url', nullable: true, hint: 'Google Form, Luma, or Razorpay link. Leave blank to route to /contact.' },
+      { name: 'isActive', label: 'Show on website', type: 'checkbox' },
+      { name: 'sortOrder', label: 'Sort order', type: 'number' },
+    ],
+  },
   positions: {
     title: 'Trainer openings', singular: 'opening', subtitle: 'Shown on the careers page.', api: '/admin/positions',
     columns: [

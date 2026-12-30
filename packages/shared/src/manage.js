@@ -208,6 +208,19 @@ export const internshipSchema = z.object({
   isActive: z.boolean().default(true),
 });
 
+export const workshopSchema = z.object({
+  title: text().min(3, 'Add a title'),
+  description: z.string().max(20_000).optional(),
+  posterMediaId: media,
+  eventDate: optText(120),
+  timeSlot: optText(120),
+  mode: optText(120),
+  feeLabel: optText(60),
+  registrationUrl: url.nullable().optional().or(z.literal('').transform(() => null)),
+  isActive: z.boolean().default(true),
+  sortOrder: z.coerce.number().int().default(0),
+});
+
 export const positionSchema = z.object({
   title: text().min(3, 'Add a title'),
   description: z.string().max(20_000).optional(),

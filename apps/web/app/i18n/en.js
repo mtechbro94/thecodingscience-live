@@ -5,7 +5,7 @@ export default {
   skip: 'Skip to content',
   nav: {
     main: 'Main', mobile: 'Mobile', menu: 'Menu',
-    courses: 'Courses', programs: 'Programmes', services: 'Services', internships: 'Internships', blog: 'Blog', careers: 'Careers', about: 'About', team: 'Our team',
+    courses: 'Courses', programs: 'Programmes', services: 'Services', workshops: 'Workshops', internships: 'Internships', blog: 'Blog', careers: 'Careers', about: 'About', team: 'Our team',
     login: 'Log in', explore: 'Explore courses', more: 'More', contact: 'Contact',
   },
   footer: {
@@ -30,6 +30,7 @@ export default {
     courses: 'Live, mentor-led courses across AI Explorers (Beginner), AI Innovators (Intermediate), and AI Architects (Advanced).',
     programs: 'Three structured AI programmes — AI Explorers (Beginner · 192h), AI Innovators (Intermediate · 288h), and AI Architects (Advanced · 360h).',
     services: 'Business automation, web & app development, teacher AI training, student workshops, and school-level AI hackathons by The Coding Science.',
+    workshops: 'Monthly 2-hour live AI & coding workshops for students, educators, and developers by The Coding Science.',
     blog: 'Guides, study tips, tech stories and updates from The Coding Science in Jammu & Kashmir.',
     internships: 'Teaching and industrial internships with The Coding Science across Jammu & Kashmir.',
     careers: 'Join The Coding Science as a mentor and teach across Beginner, Intermediate, and Advanced cohorts.',
@@ -103,6 +104,9 @@ export default {
   },
   services: {
     title: 'Services & Institutional Solutions',
+  },
+  workshops: {
+    title: 'Monthly 2-Hour Workshops',
   },
   blog: { title: 'Engineering & AI Journal', intro: 'Practical guides, curriculum insights, and student stories from The Coding Science in Jammu & Kashmir.', empty: 'No articles published yet — check back soon.', back: '← All articles' },
   internships: {
