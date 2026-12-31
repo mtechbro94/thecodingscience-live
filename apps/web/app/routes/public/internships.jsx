@@ -11,7 +11,7 @@ import { loadOr } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
 import { useI18n } from '~/i18n';
 
-const INTERNSHIP_FORM_URL = 'https://forms.gle/T39ynWzZ89nNMsNi6';
+const INTERNSHIP_FORM_URL = 'https://forms.gle/qqKmY5Gfhtvt8j9j6';
 
 const HIGHLIGHTS = [
   {

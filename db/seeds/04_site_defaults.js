@@ -76,7 +76,7 @@ export async function seed(knex) {
     }
   }
 
-  const INTERNSHIP_FORM_URL = 'https://forms.gle/T39ynWzZ89nNMsNi6';
+  const INTERNSHIP_FORM_URL = 'https://forms.gle/qqKmY5Gfhtvt8j9j6';
   const INTERNSHIPS = [
     {
       title: 'Generative AI',
