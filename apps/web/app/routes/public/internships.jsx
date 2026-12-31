@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { Award, CheckCircle2, Code2, ExternalLink, Globe2, GraduationCap, Users } from 'lucide-react';
-import { Link, useLoaderData, useSearchParams } from 'react-router';
+import { useLoaderData } from 'react-router';
 import { internshipApplicationSchema } from '@tcs/shared';
 import { Alert, Badge, Button, Card, Input, Textarea } from '~/components/ui';
 import { PageHeader } from '~/components/blocks';
 import { useApiForm } from '~/features/auth/useApiForm';
 import { MediaInput } from '~/components/dash/MediaInput';
 import { api } from '~/lib/api';
-import { cn } from '~/lib/cn';
 import { loadOr } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
 import { useI18n } from '~/i18n';
@@ -36,17 +35,14 @@ const EXPECTATIONS = [
   'Consistent coding or analytical practice — bring curiosity, Git discipline, and willingness to take feedback.',
   'Ability to build, test, and explain your own implementation clearly during weekly mentor reviews.',
   'Commitment of 12–15 hours per week across live check-ins, sprint builds, and final capstone demos.',
-  'Strong performers receive priority consideration for Teaching Assistant, Trainer, and engineering roles.',
+  'Strong performers receive priority consideration for engineering roles and live product teams.',
 ];
 
 /** @param {any} args */
 export const meta = (args) => pageSeo(args, 'internships.title', 'meta.internships');
 
-/** @param {{ request: Request }} args */
-export async function loader({ request }) {
-  const category = new URL(request.url).searchParams.get('category');
-  const q = category === 'teaching' || category === 'industrial' ? `?category=${category}` : '';
-  return (await loadOr(`/internships${q}`, { data: [] })).data;
+export async function loader() {
+  return (await loadOr('/internships?category=industrial', { data: [] })).data;
 }
 
 /** @param {{ internship: any, onDone: () => void }} props */
@@ -82,10 +78,8 @@ function ApplyForm({ internship, onDone }) {
 
 export default function Internships() {
   const items = useLoaderData();
-  const [params] = useSearchParams();
   const [open, setOpen] = useState(/** @type {number | null} */ (null));
   const { t } = useI18n();
-  const category = params.get('category') ?? '';
 
   return (
     <>
@@ -97,9 +91,9 @@ export default function Internships() {
             rel="noopener noreferrer"
             className="inline-flex h-12 items-center gap-2 rounded-lg bg-brand-700 px-6 text-base font-semibold text-white transition hover:bg-brand-800 dark:bg-brand-300 dark:text-slate-950"
           >
-            Apply for an Internship <ExternalLink aria-hidden="true" className="size-4" />
+            Apply for Industrial Training <ExternalLink aria-hidden="true" className="size-4" />
           </a>
-          <span className="text-sm text-slate-600 dark:text-slate-400">8–12 weeks · Hybrid (J&amp;K) &amp; Remote · Live project mentorship</span>
+          <span className="text-sm text-slate-200">8–12 weeks · Hybrid (J&amp;K) &amp; Remote · Live project mentorship</span>
         </div>
       </PageHeader>
 
@@ -121,26 +115,9 @@ export default function Internships() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-300">Open tracks</p>
-              <h2 id="open-internships" className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Available Internship Tracks</h2>
+              <h2 id="open-internships" className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Available Industrial Training Tracks</h2>
             </div>
-            <nav aria-label={t('internships.type')} className="flex flex-wrap gap-2">
-              {[['', t('common.all')], ['industrial', t('internships.industrial')], ['teaching', t('internships.teaching')]].map(([v, l]) => (
-                <Link
-                  key={v}
-                  to={v ? `?category=${v}` : '?'}
-                  preventScrollReset
-                  aria-current={category === v ? 'page' : undefined}
-                  className={cn(
-                    'rounded-full px-4 py-1.5 text-sm font-semibold ring-1 transition',
-                    category === v
-                      ? 'bg-brand-700 text-white ring-brand-700 dark:bg-brand-300 dark:text-slate-950 dark:ring-brand-300'
-                      : 'bg-white text-slate-700 ring-slate-200 hover:ring-brand-400 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700',
-                  )}
-                >
-                  {l}
-                </Link>
-              ))}
-            </nav>
+            <Badge tone="brand">{items.length} Specialized Tracks · 8–12 Weeks</Badge>
           </div>
 
           {items.length > 0 ? (
@@ -151,7 +128,7 @@ export default function Internships() {
                       <div>
                         <h3 className="text-xl font-bold">{i.title}</h3>
                         <div className="mt-2 flex flex-wrap gap-2">
-                          <Badge>{i.category === 'teaching' ? t('internships.teaching') : t('internships.industrial')}</Badge>
+                          <Badge>{t('internships.industrial')}</Badge>
                           {i.duration && <Badge tone="neutral">{i.duration}</Badge>}
                         </div>
                       </div>

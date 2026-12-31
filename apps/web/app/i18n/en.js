@@ -32,7 +32,7 @@ export default {
     services: 'Business automation, web & app development, teacher AI training, student workshops, and school-level AI hackathons by The Coding Science.',
     workshops: 'Monthly 2-hour live AI & coding workshops for students, educators, and developers by The Coding Science.',
     blog: 'Guides, study tips, tech stories and updates from The Coding Science in Jammu & Kashmir.',
-    internships: 'Teaching and industrial internships with The Coding Science across Jammu & Kashmir.',
+    internships: 'Hands-on Industrial Trainings in Generative AI, Full Stack, LLMs & RAG, Data Analytics, Data Science, and Agentic AI at The Coding Science.',
     careers: 'Join The Coding Science as a mentor and teach across Beginner, Intermediate, and Advanced cohorts.',
     about: 'Why we started The Coding Science in Jammu & Kashmir and the local mentors behind it.',
     contact: 'Questions about batches, Beginner/Intermediate/Advanced programmes, or enrollments in Jammu & Kashmir? Get in touch.',
@@ -110,9 +110,9 @@ export default {
   },
   blog: { title: 'Engineering & AI Journal', intro: 'Practical guides, curriculum insights, and student stories from The Coding Science in Jammu & Kashmir.', empty: 'No articles published yet — check back soon.', back: '← All articles' },
   internships: {
-    title: 'Teaching & Industrial Internships', intro: 'Build production software, support live cohorts, and ship real AI tooling alongside our engineering and mentorship team in Jammu & Kashmir.',
-    type: 'Internship type', teaching: 'Teaching', industrial: 'Industrial', skills: 'Skills:',
-    empty: 'No open positions right now. Check back soon or reach out via Contact.',
+    title: 'Industrial Trainings & Internships', intro: 'Gain real-world engineering experience building production Generative AI, Full Stack, RAG, Data Science, and Agentic AI systems with mentor-led code reviews.',
+    type: 'Training track', industrial: 'Industrial Training', skills: 'Skills:',
+    empty: 'No open industrial training tracks right now. Check back soon or reach out via Contact.',
     college: 'College', github: 'GitHub URL', linkedin: 'LinkedIn URL', fit: 'Why are you a good fit?',
   },
   careers: {
