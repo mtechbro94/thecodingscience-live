@@ -27,10 +27,25 @@ export default function AdminCourse() {
               {c.status === 'published' && <Link to={`/courses/${c.slug}`} className="text-sm font-semibold text-brand-700 dark:text-brand-300">View on site</Link>}
             </>
           )} />
+          <Card className="mb-6">
+            <h2 className="mb-4 font-bold">Quick Pricing &amp; Visibility</h2>
+            <FieldForm
+              key={`pricing-${c.id}-${c.updated_at}`}
+              row={c}
+              submitLabel="Save pricing"
+              onSubmit={async (b) => { await mutate(`/admin/courses/${id}`, 'PATCH', b); await reload(); }}
+              fields={[
+                { name: 'pricePaise', label: 'Course Fee', type: 'money', required: true },
+                { name: 'originalPricePaise', label: 'Original Price (struck through; leave empty to hide)', type: 'money', nullable: true },
+                { name: 'status', label: 'Status', type: 'select', options: [...PUBLISH_STATUSES], required: true },
+                { name: 'featured', label: 'Feature on the home page', type: 'checkbox' },
+              ]}
+            />
+          </Card>
           <div className="grid gap-6 xl:grid-cols-2">
             <Card>
               <h2 className="mb-4 font-bold">Details</h2>
-              <FieldForm key={`${c.id}-${trainerOptions.length}`} row={c} onSubmit={async (b) => { await mutate(`/admin/courses/${id}`, 'PATCH', b); await reload(); }} fields={[
+              <FieldForm key={`details-${c.id}-${c.updated_at}-${trainerOptions.length}`} row={c} onSubmit={async (b) => { await mutate(`/admin/courses/${id}`, 'PATCH', b); await reload(); }} fields={[
                 { name: 'title', label: 'Title', required: true },
                 { name: 'slug', label: 'URL slug' },
                 { name: 'summary', label: 'Summary', type: 'textarea' },

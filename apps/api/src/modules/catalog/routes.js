@@ -25,7 +25,7 @@ export function catalogRoutes({ db }) {
   const r = Router();
   const repo = catalogRepo(db);
 
-  r.get('/courses', cache(300), validate('query', courseList), handle(async (req, res) => {
+  r.get('/courses', cache(10), validate('query', courseList), handle(async (req, res) => {
     const f = res.locals.query;
     const [col, dir] = sortSpec(f.sort, { price: 'c.price_paise', title: 'c.title', newest: 'c.created_at' }, ['c.featured', 'desc']);
     const page = await paginate(repo.coursesQuery(f), f, (q) => repo.courseCard(q).orderBy([{ column: col, order: dir }, { column: 'c.title', order: 'asc' }]));
@@ -39,7 +39,7 @@ export function catalogRoutes({ db }) {
     return { data: { slug: row.slug } };
   }));
 
-  r.get('/courses/:slug', cache(300), validate('params', slugParam), handle(async (req, res) => {
+  r.get('/courses/:slug', cache(10), validate('params', slugParam), handle(async (req, res) => {
     const course = await repo.courseBySlug(res.locals.params.slug);
     if (!course) throw notFound('Course');
     const [modules, trainer, batches] = await Promise.all([repo.modules(course.id), course.trainer_id ? repo.trainer(course.trainer_id) : null, classesService(db).openBatches(course.id)]);
@@ -68,18 +68,18 @@ export function catalogRoutes({ db }) {
       q.select('r.id', 'r.rating', 'r.body', 'r.created_at', 'u.name as author').orderBy('r.created_at', 'desc'));
   }));
 
-  r.get('/tracks', cache(300), handle(async (req) => ({
+  r.get('/tracks', cache(10), handle(async (req) => ({
     data: await repo.trackCard(repo.tracksQuery()).orderBy([{ column: 't.sort_order' }, { column: 't.id' }]),
   })));
 
-  r.get('/tracks/:slug', cache(300), validate('params', slugParam), handle(async (req, res) => {
+  r.get('/tracks/:slug', cache(10), validate('params', slugParam), handle(async (req, res) => {
     const track = await repo.trackBySlug(res.locals.params.slug);
     if (!track) throw notFound('Career track');
     const { search: _s, cover_media_id: _c, ...rest } = track;
     return { data: { ...rest, courses: await repo.trackCourses(track.id) } };
   }));
 
-  r.get('/combos', cache(300), handle(async (req) => {
+  r.get('/combos', cache(10), handle(async (req) => {
     const combos = await repo.combos();
     const courses = combos.length ? await repo.comboCourses(combos.map((c) => c.id)) : [];
     return {

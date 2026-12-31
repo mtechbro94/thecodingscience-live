@@ -34,7 +34,7 @@ export async function loader() {
   return { courses: courses.data, tracks: tracks.data.slice(0, 3), team: team.data, stories: stories.data, blogs: blogs.data, workshops: workshops.data.slice(0, 2), stats: stats.data };
 }
 
-export const headers = () => ({ 'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600' });
+export const headers = () => ({ 'Cache-Control': 'public, max-age=15, s-maxage=30, stale-while-revalidate=60' });
 
 /** @param {{ title: string, subtitle?: string, link?: { to: string, label: string }, children: import('react').ReactNode, id: string, className?: string }} props */
 function Section({ title, subtitle, link, children, id, className }) {
