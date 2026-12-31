@@ -72,9 +72,9 @@ export function SiteHeader() {
       {bannerOpen && (
         <div className="bg-brand-800 px-4 py-1.5 text-xs text-white dark:bg-brand-900">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
-            <Link to={lp('/programs')} className="mx-auto inline-flex items-center gap-1.5 font-medium hover:underline">
+            <Link to={lp('/courses')} className="mx-auto inline-flex items-center gap-1.5 font-medium hover:underline">
               <Sparkles aria-hidden="true" className="size-3.5 text-accent-400" />
-              <span>Up to <strong>50% Launch Discount</strong> on AI Explorers, Innovators &amp; Architects &rarr;</span>
+              <span>Launch Offer: Beginner Courses at <strong>₹999</strong> · Intermediate <strong>₹1,999</strong> · Advanced <strong>₹4,999</strong> &rarr;</span>
             </Link>
             <button
               type="button"

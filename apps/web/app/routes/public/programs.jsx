@@ -89,27 +89,41 @@ export default function Programs() {
                     <th className="px-4 py-3 font-semibold">Programme</th>
                     <th className="px-4 py-3 font-semibold">Level</th>
                     <th className="px-4 py-3 font-semibold">Duration &amp; Courses</th>
-                    <th className="px-4 py-3 font-semibold">Bundle Fee (50% Off)</th>
+                    <th className="px-4 py-3 font-semibold">Individual Course Fee</th>
                     <th className="px-4 py-3 text-right font-semibold">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800">
-                  {tracks.map((/** @type {any} */ tr) => (
-                    <tr key={tr.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
-                      <td className="px-4 py-3.5 font-semibold">{tr.name}</td>
-                      <td className="px-4 py-3.5">{tr.badge && <Badge>{tr.badge}</Badge>}</td>
-                      <td className="px-4 py-3.5 text-slate-600 dark:text-slate-400">
-                        {t('common.courseCount', { count: Number(tr.course_count || 0) })}{tr.duration ? ` · ${tr.duration}` : ''}
-                      </td>
-                      <td className="tabular-nums px-4 py-3.5">
-                        <span className="font-bold text-brand-700 dark:text-brand-300">{formatINR(tr.price_paise)}</span>
-                        {tr.original_price_paise > tr.price_paise && <s className="ml-2 text-xs text-slate-500">{formatINR(tr.original_price_paise)}</s>}
-                      </td>
-                      <td className="px-4 py-3.5 text-right">
-                        <Button to={lp(`/career-tracks/${tr.slug}`)} size="sm" variant="secondary">Explore</Button>
-                      </td>
-                    </tr>
-                  ))}
+                  {tracks.map((/** @type {any} */ tr) => {
+                    const feeMap = /** @type {Record<string, [string, string]>} */ ({
+                      'ai-explorers': ['₹999', '₹3,999'],
+                      'ai-innovators': ['₹1,999', '₹5,999'],
+                      'ai-architects': ['₹4,999', '₹9,999'],
+                    });
+                    const pair = feeMap[tr.slug];
+                    return (
+                      <tr key={tr.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
+                        <td className="px-4 py-3.5 font-semibold">{tr.name}</td>
+                        <td className="px-4 py-3.5">{tr.badge && <Badge>{tr.badge}</Badge>}</td>
+                        <td className="px-4 py-3.5 text-slate-600 dark:text-slate-400">
+                          {t('common.courseCount', { count: Number(tr.course_count || 0) })}{tr.duration ? ` · ${tr.duration}` : ''}
+                        </td>
+                        <td className="tabular-nums px-4 py-3.5">
+                          {pair ? (
+                            <>
+                              <span className="font-bold text-brand-700 dark:text-brand-300">{pair[0]} / course</span>
+                              <s className="ml-2 text-xs text-slate-500">{pair[1]}</s>
+                            </>
+                          ) : (
+                            <span className="text-slate-600 dark:text-slate-300">Pay per course</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5 text-right">
+                          <Button to={lp(`/career-tracks/${tr.slug}`)} size="sm" variant="secondary">Explore</Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

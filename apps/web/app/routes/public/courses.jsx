@@ -107,8 +107,8 @@ export default function Courses() {
           <div className="flex items-start gap-3 sm:items-center">
             <Sparkles aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-brand-700 sm:mt-0 dark:text-brand-300" />
             <p className="text-sm text-slate-700 dark:text-slate-200">
-              <strong className="font-semibold text-slate-950 dark:text-white">Save more with a 6-Course Bundle:</strong>{' '}
-              AI Explorers (₹14,999) · AI Innovators (₹24,999) · AI Architects (₹34,999) — 50% Off.
+              <strong className="font-semibold text-slate-950 dark:text-white">Special Launch Fees:</strong>{' '}
+              Beginner ₹999 <s className="text-xs text-slate-500">₹3,999</s> · Intermediate ₹1,999 <s className="text-xs text-slate-500">₹5,999</s> · Advanced ₹4,999 <s className="text-xs text-slate-500">₹9,999</s>
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -126,7 +126,7 @@ export default function Courses() {
               <option value="price_asc">Price: Low to High</option>
               <option value="price_desc">Price: High to Low</option>
             </select>
-            <Button to={lp('/programs')} size="sm" variant="secondary">Compare Bundles</Button>
+            <Button to={lp('/programs')} size="sm" variant="secondary">Explore Pathways</Button>
           </div>
         </div>
 

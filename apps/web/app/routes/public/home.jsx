@@ -9,7 +9,7 @@ import { trainerInitials } from '~/components/blocks/TeamGrid.jsx';
 import { useApiForm } from '~/features/auth/useApiForm';
 import { api } from '~/lib/api';
 import { cn } from '~/lib/cn';
-import { formatDate, formatINR } from '~/lib/format';
+import { formatDate } from '~/lib/format';
 import { loadOr } from '~/lib/loaders';
 import { useCountUp } from '~/lib/motion';
 import { pageSeo } from '~/lib/seo';
@@ -65,33 +65,46 @@ function Counter({ n }) {
 }
 
 const LEVEL_LABEL = ['Beginner', 'Intermediate', 'Advanced'];
+const TRACK_PER_COURSE = /** @type {Record<string, [string, string]>} */ ({
+  'ai-explorers': ['₹999 / course', '₹3,999'],
+  'ai-innovators': ['₹1,999 / course', '₹5,999'],
+  'ai-architects': ['₹4,999 / course', '₹9,999'],
+});
 
-/** The three programmes as a short, honest ladder: level, size, price. @param {{ tracks: any[] }} props */
+/** Sleek glassmorphic 3-stage learning ladder for the Hero section (per-course pricing only). @param {{ tracks: any[] }} props */
 function Ladder({ tracks }) {
   const { t, lp } = useI18n();
   if (!tracks.length) return null;
   return (
-    <div className="rise-late rounded-2xl border border-slate-900/10 bg-white p-2 shadow-[0_1px_2px_rgb(43_39_33/0.04),0_24px_48px_-32px_rgb(43_39_33/0.3)] dark:border-white/10 dark:bg-slate-900">
-      <p className="px-4 pb-2 pt-3 text-sm font-semibold text-slate-500 dark:text-slate-400">{t('home.tracks')}</p>
-      <ol>
-        {tracks.map((tr, i) => (
-          <li key={tr.id}>
-            <Link to={lp(`/career-tracks/${tr.slug}`)} className="group flex items-center gap-4 rounded-xl px-4 py-4 transition-colors hover:bg-slate-100 dark:hover:bg-white/[0.05]">
-              <span className="font-display grid size-10 shrink-0 place-items-center rounded-full bg-brand-100 text-lg font-semibold text-brand-800 dark:bg-brand-300/15 dark:text-brand-200">{i + 1}</span>
-              <span className="min-w-0 flex-1">
-                <span className="font-display block text-lg font-semibold leading-tight">{tr.name}</span>
-                <span className="mt-0.5 block text-sm text-slate-600 dark:text-slate-400">
-                  {LEVEL_LABEL[i] ?? ''} · {t('common.courseCount', { count: Number(tr.course_count || 0) })}{tr.duration ? ` · ${tr.duration}` : ''}
+    <div className="rise-late rounded-2xl border border-white/15 bg-slate-900/75 p-3 shadow-[0_24px_48px_-24px_rgba(0,0,0,0.65)] backdrop-blur-md">
+      <div className="flex items-center justify-between px-4 pb-2 pt-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-brand-300">{t('home.tracks')}</p>
+        <span className="rounded-full bg-accent-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-accent-400">Pay Per Course</span>
+      </div>
+      <ol className="space-y-1">
+        {tracks.map((tr, i) => {
+          const fee = TRACK_PER_COURSE[tr.slug];
+          return (
+            <li key={tr.id}>
+              <Link to={lp(`/career-tracks/${tr.slug}`)} className="group flex items-center gap-4 rounded-xl px-4 py-3.5 transition-colors hover:bg-white/[0.08]">
+                <span className="font-display grid size-10 shrink-0 place-items-center rounded-full bg-brand-500/25 text-base font-bold text-brand-300 ring-1 ring-brand-400/30">{i + 1}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="font-display block text-base font-semibold leading-tight text-white">{tr.name}</span>
+                  <span className="mt-0.5 block text-xs text-slate-300">
+                    {LEVEL_LABEL[i] ?? ''} · {t('common.courseCount', { count: Number(tr.course_count || 0) })}{tr.duration ? ` · ${tr.duration}` : ''}
+                  </span>
                 </span>
-              </span>
-              <span className="tabular-nums shrink-0 text-right">
-                <span className="block font-semibold">{formatINR(tr.price_paise)}</span>
-                {tr.original_price_paise > tr.price_paise && <s className="block text-xs text-slate-500">{formatINR(tr.original_price_paise)}</s>}
-              </span>
-              <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-700" />
-            </Link>
-          </li>
-        ))}
+                {fee && (
+                  <span className="tabular-nums shrink-0 text-right">
+                    <span className="block text-sm font-bold text-white">{fee[0]}</span>
+                    <s className="block text-xs text-slate-400">{fee[1]}</s>
+                  </span>
+                )}
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-300" />
+              </Link>
+            </li>
+          );
+        })}
       </ol>
     </div>
   );
@@ -184,8 +197,14 @@ function PathwayExplorer({ tracks }) {
                   <h3 className="mt-3 text-3xl font-semibold sm:text-4xl">{active.name}</h3>
                 </div>
                 <div className="tabular-nums flex items-baseline gap-2">
-                  <span className="font-display text-3xl font-semibold">{formatINR(active.price_paise)}</span>
-                  {active.original_price_paise > active.price_paise && <s className="text-sm text-slate-500">{formatINR(active.original_price_paise)}</s>}
+                  {TRACK_PER_COURSE[active.slug] ? (
+                    <>
+                      <span className="font-display text-2xl font-bold text-brand-700 dark:text-brand-300">{TRACK_PER_COURSE[active.slug][0]}</span>
+                      <s className="text-sm text-slate-500">{TRACK_PER_COURSE[active.slug][1]}</s>
+                    </>
+                  ) : (
+                    <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">Pay per course</span>
+                  )}
                 </div>
               </div>
               {active.summary && <p className="mt-4 max-w-2xl text-slate-600 dark:text-slate-300">{active.summary}</p>}
@@ -305,9 +324,7 @@ export default function Home() {
           </div>
 
           <div className="min-w-0 space-y-4">
-            <div className="text-slate-900 dark:text-slate-100">
-              <Ladder tracks={tracks} />
-            </div>
+            <Ladder tracks={tracks} />
             {next && (
               <Link to={lp(`/courses/${next.c.slug}`)} className="rise-late group flex items-center gap-4 rounded-xl border border-accent-400/40 bg-slate-900/80 p-4 text-white backdrop-blur-md transition-colors hover:bg-slate-900/95">
                 <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent-400/25 text-accent-400"><CalendarDays aria-hidden="true" className="size-5" /></span>
