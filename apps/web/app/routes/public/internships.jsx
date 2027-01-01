@@ -38,6 +38,57 @@ const EXPECTATIONS = [
   'Strong performers receive priority consideration for engineering roles and live product teams.',
 ];
 
+const CERT_TIERS = [
+  {
+    duration: '1 Month',
+    price: '₹199',
+    tag: 'Starter',
+    summary: 'Ideal for quick hands-on project exposure and skill validation.',
+    perks: [
+      '100% Free live training & mentorship',
+      'Official QR-verified Completion Certificate',
+      'Project submission & review',
+    ],
+  },
+  {
+    duration: '2 Months',
+    price: '₹299',
+    tag: 'Standard',
+    summary: 'Build deeper practical fluency across guided sprints and code reviews.',
+    perks: [
+      '100% Free live training & mentorship',
+      'Official QR-verified Completion Certificate',
+      'GitHub portfolio project review',
+    ],
+  },
+  {
+    duration: '4 Months',
+    price: '₹499',
+    tag: 'Recommended',
+    summary: 'Great for college credits, major projects, and stronger job readiness.',
+    perks: [
+      '100% Free live training & mentorship',
+      'Official QR-verified Completion Certificate',
+      'Personalized Letter of Recommendation (LOR)',
+    ],
+  },
+  {
+    duration: '6 Months',
+    price: '₹999',
+    tag: 'Best Value',
+    popular: true,
+    summary: 'Complete career launchpad with flexible dates and full placement support.',
+    perks: [
+      '100% Free live training & mentorship',
+      'Official QR-verified Completion Certificate',
+      'Personalized Letter of Recommendation (LOR)',
+      'Placement Assistance & Interview Prep',
+      'Portfolio & ATS Resume Building',
+      'Customized internship start/end dates',
+    ],
+  },
+];
+
 /** @param {any} args */
 export const meta = (args) => pageSeo(args, 'internships.title', 'meta.internships');
 
@@ -93,7 +144,7 @@ export default function Internships() {
           >
             Apply for Industrial Training <ExternalLink aria-hidden="true" className="size-4" />
           </a>
-          <span className="text-sm text-slate-200">8–12 weeks · Hybrid (J&amp;K) &amp; Remote · Live project mentorship</span>
+          <span className="text-sm text-slate-200">100% Free Training &amp; Mentorship · Nominal fee only for Certificates (from ₹199)</span>
         </div>
       </PageHeader>
 
@@ -109,6 +160,55 @@ export default function Internships() {
               <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">{body}</p>
             </Card>
           ))}
+        </section>
+
+        <section aria-labelledby="free-training-tiers" className="rounded-2xl border border-brand-500/25 bg-brand-50/60 p-6 sm:p-8 dark:border-brand-400/20 dark:bg-brand-950/25">
+          <div className="max-w-3xl">
+            <Badge tone="success">100% Free Training &amp; Mentorship</Badge>
+            <h2 id="free-training-tiers" className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+              Zero Tuition Fee — Pay Only for Official Certification
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              All 6 industrial training &amp; internship tracks are completely <strong>free to attend and learn</strong>.
+              A nominal fee applies only if you choose an official QR-verified Certificate, Letter of Recommendation (LOR),
+              or career placement support based on your duration:
+            </p>
+          </div>
+
+          <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {CERT_TIERS.map((tier) => (
+              <Card
+                key={tier.duration}
+                className={tier.popular ? 'flex flex-col border-brand-600 ring-2 ring-brand-500/25 dark:border-brand-400' : 'flex flex-col'}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-base font-bold">{tier.duration}</span>
+                  <Badge tone={tier.popular ? 'brand' : 'neutral'}>{tier.tag}</Badge>
+                </div>
+                <div className="mt-3 flex items-baseline gap-1.5">
+                  <span className="text-3xl font-extrabold text-brand-700 dark:text-brand-300">{tier.price}</span>
+                  <span className="text-xs font-medium text-slate-500">only · Certificate fee</span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{tier.summary}</p>
+                <ul className="mt-4 flex-1 space-y-2 border-t border-slate-900/10 pt-4 text-xs text-slate-700 dark:border-white/10 dark:text-slate-300">
+                  {tier.perks.map((perk) => (
+                    <li key={perk} className="flex items-start gap-2">
+                      <CheckCircle2 aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      <span>{perk}</span>
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href={INTERNSHIP_FORM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-brand-700 px-4 text-xs font-semibold text-white transition hover:bg-brand-800 dark:bg-brand-300 dark:text-slate-950"
+                >
+                  Apply ({tier.duration}) <ExternalLink aria-hidden="true" className="size-3.5" />
+                </a>
+              </Card>
+            ))}
+          </div>
         </section>
 
         <section aria-labelledby="open-internships" className="space-y-6">
