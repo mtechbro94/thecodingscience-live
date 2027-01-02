@@ -8,6 +8,7 @@ export async function seed(knex) {
   await knex('settings')
     .insert([
       { key: 'contact_email', value: JSON.stringify('csdsofficial249@gmail.com') },
+      { key: 'whatsapp_number', value: JSON.stringify('+918899607117') },
       {
         key: 'contact_phone',
         value: JSON.stringify([

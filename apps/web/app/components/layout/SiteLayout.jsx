@@ -53,7 +53,7 @@ export default function SiteLayout() {
             <ArrowUp aria-hidden="true" className="size-4" />
           </button>
         )}
-        <WhatsAppButton number={settings?.whatsapp_number || settings?.contact_phone} />
+        <WhatsAppButton number={settings?.whatsapp_number || '+918899607117'} />
       </div>
       </ContentContext.Provider>
     </I18nextProvider>
