@@ -20,6 +20,7 @@ import { adminAlertEmail, newsletterConfirmEmail } from '../../emails/index.js';
 export function engagementRoutes({ db, mailer }) {
   const r = Router();
   const formLimit = limiter(db, 'forms', { windowMs: 60 * 60_000, limit: 5 });
+  const confirmLimit = limiter(db, 'newsletter-confirm', { windowMs: 60 * 60_000, limit: 20 });
 
   r.post('/contact', formLimit, validate('body', contactSchema), handle(async (_req, res) => {
     const b = res.locals.body;
@@ -64,7 +65,7 @@ export function engagementRoutes({ db, mailer }) {
     return { data: { message: 'Check your inbox to confirm your subscription.' } };
   }));
 
-  r.post('/newsletter/confirm', validate('body', z.object({ token: z.string().min(20).max(200) })), handle(async (_req, res) => {
+  r.post('/newsletter/confirm', confirmLimit, validate('body', z.object({ token: z.string().min(20).max(200) })), handle(async (_req, res) => {
     const n = await db('newsletter_subscribers').where({ confirm_token: hashToken(res.locals.body.token) })
       .update({ status: 'confirmed', confirm_token: null, subscribed_at: db.fn.now() });
     return { data: { confirmed: n > 0 } };

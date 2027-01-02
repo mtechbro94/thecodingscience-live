@@ -9,6 +9,7 @@ import { MediaInput } from '~/components/dash/MediaInput';
 import { api } from '~/lib/api';
 import { loadOr } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
+import { safeHttpUrl } from '~/lib/format';
 import { useI18n } from '~/i18n';
 
 const INTERNSHIP_FORM_URL = 'https://forms.gle/qqKmY5Gfhtvt8j9j6';
@@ -232,9 +233,9 @@ export default function Internships() {
                           {i.duration && <Badge tone="neutral">{i.duration}</Badge>}
                         </div>
                       </div>
-                      {i.external_form_url ? (
+                      {safeHttpUrl(i.external_form_url) ? (
                         <a
-                          href={i.external_form_url}
+                          href={safeHttpUrl(i.external_form_url) ?? '#'}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-brand-700 px-4 text-sm font-semibold text-white transition hover:bg-brand-800 dark:bg-brand-300 dark:text-slate-950"

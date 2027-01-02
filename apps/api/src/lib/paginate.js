@@ -11,6 +11,9 @@ export async function paginate(query, { page, limit }, select) {
   return { data, meta: { page, limit, total: n, pages: Math.max(1, Math.ceil(n / limit)) } };
 }
 
+/** Escape SQL LIKE/ILIKE wildcards (`%`, `_`, `\`). @param {string} s */
+export const escapeLike = (s) => s.replace(/[\\%_]/g, '\\$&');
+
 /**
  * Translate ?sort=-price into an orderBy, allowing only known columns.
  * @param {string | undefined} sort

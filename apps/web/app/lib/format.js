@@ -22,3 +22,10 @@ export function formatDateTime(d, locale = 'en') {
   dateTimeFmts[locale] ??= new Intl.DateTimeFormat(`${locale}-IN`, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
   return dateTimeFmts[locale].format(new Date(d));
 }
+
+/** Allow only http(s) URLs in external <a href> attributes (blocks javascript:/data: XSS). @param {string | null | undefined} url */
+export function safeHttpUrl(url) {
+  if (typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  return /^https?:\/\//i.test(trimmed) ? trimmed : null;
+}

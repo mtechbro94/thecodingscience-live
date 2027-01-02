@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { forgotPasswordSchema, otpVerifySchema, passwordLoginSchema, resetPasswordSchema } from '@tcs/shared';
-import { env } from '../../config/env.js';
+import { env, isProd } from '../../config/env.js';
 import { ensureCsrfToken } from '../../middleware/csrf.js';
 import { SESSION_COOKIE } from '../../middleware/session.js';
 import { validate } from '../../middleware/validate.js';
@@ -25,6 +25,8 @@ export function authRoutes({ db, mailer, google }) {
   const svc = authService({ db, mailer });
   const callbackUrl = `${env.API_ORIGIN}/api/v1/auth/google/callback`;
   const loginLimit = limiter(db, 'login', { windowMs: FIFTEEN_MIN, limit: 5, keyFn: ipEmail });
+  const loginIpLimit = limiter(db, 'login-ip', { windowMs: FIFTEEN_MIN, limit: 20 });
+  const forgotIpLimit = limiter(db, 'reset-ip', { windowMs: HOUR, limit: 10 });
 
   r.get('/me', async (req, res, next) => {
     try {
@@ -39,13 +41,13 @@ export function authRoutes({ db, mailer, google }) {
   r.post('/logout', (req, res, next) => {
     req.session.destroy((err) => {
       if (err) return next(err);
-      res.clearCookie(SESSION_COOKIE, { domain: env.COOKIE_DOMAIN });
+      res.clearCookie(SESSION_COOKIE, { path: '/', domain: env.COOKIE_DOMAIN, httpOnly: true, sameSite: 'lax', secure: isProd });
       res.status(204).end();
     });
   });
 
   // ---- Admin: email + password ----
-  r.post('/admin/login', validate('body', passwordLoginSchema), loginLimit, async (req, res, next) => {
+  r.post('/admin/login', validate('body', passwordLoginSchema), loginIpLimit, loginLimit, async (req, res, next) => {
     try {
       const user = await svc.adminLogin(res.locals.body.email, res.locals.body.password, req.ip);
       await startSession(req, { userId: user.id, role: 'admin' }, { maxAgeMs: ADMIN_IDLE_MS });
@@ -59,6 +61,7 @@ export function authRoutes({ db, mailer, google }) {
   r.post(
     '/trainer/login',
     validate('body', passwordLoginSchema),
+    loginIpLimit,
     loginLimit,
     async (req, res, next) => {
       try {
@@ -128,6 +131,7 @@ export function authRoutes({ db, mailer, google }) {
   // ---- Password reset (trainers, admins) ----
   r.post(
     '/forgot-password',
+    forgotIpLimit,
     limiter(db, 'reset', { windowMs: HOUR, limit: 3, keyFn: ipEmail }),
     validate('body', forgotPasswordSchema),
     async (req, res, next) => {

@@ -9,6 +9,7 @@ import { MediaInput } from '~/components/dash/MediaInput';
 import { api } from '~/lib/api';
 import { loadOr } from '~/lib/loaders';
 import { pageSeo } from '~/lib/seo';
+import { safeHttpUrl } from '~/lib/format';
 import { useI18n } from '~/i18n';
 
 const TRAINER_FORM_URL = 'https://forms.gle/fPDYHY587haevqnX9';
@@ -206,10 +207,10 @@ export default function Careers() {
                         {p.min_experience != null && <Badge tone="neutral">{t('careers.years', { count: p.min_experience })}</Badge>}
                       </div>
                     </div>
-                    {p.application_url
+                    {safeHttpUrl(p.application_url)
                       ? (
                         <a
-                          href={p.application_url}
+                          href={safeHttpUrl(p.application_url) ?? '#'}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-300 px-4 text-sm font-semibold text-slate-950 transition hover:bg-brand-200"

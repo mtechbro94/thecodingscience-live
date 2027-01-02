@@ -3,7 +3,7 @@ import { idParam, listQuery } from '@tcs/shared';
 import { validate } from '../../middleware/validate.js';
 import { notFound } from '../../middleware/errors.js';
 import { handle } from '../../lib/http.js';
-import { paginate, sortSpec } from '../../lib/paginate.js';
+import { escapeLike, paginate, sortSpec } from '../../lib/paginate.js';
 import { audit } from '../../lib/audit.js';
 
 /**
@@ -60,7 +60,8 @@ export function crud(r, db, spec) {
     const query = res.locals.query;
     const base = db(spec.table);
     if (query.q && spec.search?.length) {
-      base.where((w) => { for (const col of spec.search ?? []) w.orWhereRaw(`${col}::text ilike ?`, [`%${query.q}%`]); });
+      const qEsc = escapeLike(query.q);
+      base.where((w) => { for (const col of spec.search ?? []) w.orWhereRaw(`${col}::text ilike ?`, [`%${qEsc}%`]); });
     }
     for (const key of Object.keys(spec.filters ?? {})) {
       if (query[key] !== undefined) base.where(key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`), query[key]);

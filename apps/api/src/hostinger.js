@@ -77,6 +77,8 @@ await startServer({
         'X-Frame-Options': 'DENY',
         'Referrer-Policy': 'strict-origin-when-cross-origin',
         'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+        'Content-Security-Policy': "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+        'X-Permitted-Cross-Domain-Policies': 'none',
       });
       next();
     });

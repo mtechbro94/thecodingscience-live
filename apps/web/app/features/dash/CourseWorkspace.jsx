@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Card } from '~/components/ui';
 import { ConfirmButton, FieldForm, Tabs } from '~/components/dash';
 import { mutate } from './useApi';
-import { formatDate } from '~/lib/format';
+import { formatDate, safeHttpUrl } from '~/lib/format';
 import { BatchesPanel, StudentsPanel } from './ClassesPanels';
 
 const PROVIDERS = /** @type {[string, string][]} */ ([['youtube', 'YouTube'], ['vimeo', 'Vimeo'], ['drive', 'Google Drive'], ['zoom', 'Zoom'], ['other', 'Other']]);
@@ -35,7 +35,7 @@ export function CourseWorkspace({ base, course, onChange, roster }) {
                 {course.recordings.map((/** @type {any} */ r) => (
                   <li key={r.id} className="flex items-center gap-3 p-4 text-sm">
                     <span className="w-6 text-slate-500 tabular-nums">{r.position}</span>
-                    <span className="min-w-0 flex-1"><a href={r.url} target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">{r.title}</a><span className="block text-xs text-slate-500">{r.provider} · {formatDate(r.created_at)}</span></span>
+                    <span className="min-w-0 flex-1"><a href={safeHttpUrl(r.url) ?? '#'} target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">{r.title}</a><span className="block text-xs text-slate-500">{r.provider} · {formatDate(r.created_at)}</span></span>
                     <ConfirmButton onConfirm={() => after(mutate(`${base}/recordings/${r.id}`, 'DELETE'))}>Delete</ConfirmButton>
                   </li>
                 ))}
@@ -60,7 +60,7 @@ export function CourseWorkspace({ base, course, onChange, roster }) {
               <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {course.resources.map((/** @type {any} */ r) => (
                   <li key={r.id} className="flex items-center gap-3 p-4 text-sm">
-                    <span className="min-w-0 flex-1"><a href={r.url} target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">{r.title}</a>{r.file_type && <span className="ml-2 text-xs uppercase text-slate-500">{r.file_type}</span>}</span>
+                    <span className="min-w-0 flex-1"><a href={safeHttpUrl(r.url) ?? '#'} target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">{r.title}</a>{r.file_type && <span className="ml-2 text-xs uppercase text-slate-500">{r.file_type}</span>}</span>
                     <ConfirmButton onConfirm={() => after(mutate(`${base}/resources/${r.id}`, 'DELETE'))}>Delete</ConfirmButton>
                   </li>
                 ))}

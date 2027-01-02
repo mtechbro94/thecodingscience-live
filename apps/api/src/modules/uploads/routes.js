@@ -5,6 +5,7 @@ import { validate } from '../../middleware/validate.js';
 import { requireRole } from '../../middleware/requireRole.js';
 import { limiter } from '../../middleware/rateLimit.js';
 import { AppError, notFound } from '../../middleware/errors.js';
+import { env } from '../../config/env.js';
 import { handle } from '../../lib/http.js';
 import { randomToken } from '../../lib/tokens.js';
 
@@ -19,6 +20,16 @@ const EXT = /** @type {Record<string, string>} */ ({
 
 /** Purpose encoded in a storage key (public/<purpose>/…). @param {string} key */
 export const purposeOf = (key) => key.split('/')[1];
+
+/** Verify magic bytes for common image/PDF uploads to reject spoofed HTML/scripts. @param {Buffer} buf @param {string} mime */
+function hasValidMagicBytes(buf, mime) {
+  if (mime === 'image/png') return buf.length >= 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  if (mime === 'image/jpeg') return buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  if (mime === 'image/gif') return buf.length >= 6 && (buf.subarray(0, 6).toString('ascii') === 'GIF87a' || buf.subarray(0, 6).toString('ascii') === 'GIF89a');
+  if (mime === 'image/webp') return buf.length >= 12 && buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP';
+  if (mime === 'application/pdf') return buf.length >= 5 && buf.subarray(0, 5).toString('ascii') === '%PDF-';
+  return true;
+}
 
 /**
  * Uploads (architecture §6 "Platform"): presign → browser PUTs the file → complete registers a
@@ -51,6 +62,18 @@ export function uploadRoutes({ db, storage }) {
     if (head.size > spec.maxBytes) throw new AppError('bad_request', 'The file is larger than allowed');
     const ext = key.split('.').pop();
     const mime = Object.entries(EXT).find(([, e]) => e === ext)?.[0] ?? 'application/octet-stream';
+    if (typeof (/** @type {any} */ (storage)).read === 'function') {
+      const chunks = [];
+      let total = 0;
+      for await (const chunk of (/** @type {any} */ (storage)).read(key)) {
+        chunks.push(chunk);
+        total += chunk.length;
+        if (total >= 16) break;
+      }
+      if (!hasValidMagicBytes(Buffer.concat(chunks), mime)) {
+        throw new AppError('bad_request', 'Uploaded file content does not match its declared type');
+      }
+    }
     const [media] = await db('media').insert({
       storage_key: key, url: spec.private ? '' : storage.publicUrl(key), mime, size: head.size, alt: alt ?? null,
       is_private: spec.private, uploaded_by: res.locals.user?.id ?? null,
@@ -87,11 +110,11 @@ export function localStorageRoutes(storage) {
     const declared = Number(req.get('content-length') ?? 0);
     if (declared && declared > (ok.size ?? 0)) throw new AppError('bad_request', 'File is larger than the signed size');
     await storage.write(ok.key, req, ok.size ?? 0).catch((err) => { throw new AppError('bad_request', err.message); });
-    res.set('Access-Control-Allow-Origin', '*');
+    res.set('Access-Control-Allow-Origin', env.WEB_ORIGIN);
     res.status(200).end();
   }));
   r.options('/api/v1/uploads/local', (_req, res) => {
-    res.set({ 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'PUT', 'Access-Control-Allow-Headers': 'Content-Type' }).status(204).end();
+    res.set({ 'Access-Control-Allow-Origin': env.WEB_ORIGIN, 'Access-Control-Allow-Methods': 'PUT', 'Access-Control-Allow-Headers': 'Content-Type' }).status(204).end();
   });
   r.get('/api/v1/media/file', (req, res, next) => {
     const ok = storage.verify(/** @type {any} */ (req.query), 'get');

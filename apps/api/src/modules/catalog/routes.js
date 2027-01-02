@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import { COURSE_LEVELS, listQuery, parseFaq } from '@tcs/shared';
 import { env } from '../../config/env.js';
 import { validate } from '../../middleware/validate.js';
+import { limiter } from '../../middleware/rateLimit.js';
 import { notFound } from '../../middleware/errors.js';
 import { cache, handle } from '../../lib/http.js';
 import { paginate, sortSpec } from '../../lib/paginate.js';
@@ -50,7 +51,8 @@ export function catalogRoutes({ db }) {
   }));
 
   // Public certificate verification (employers open /verify/:code on the website). No caching so revocations apply immediately.
-  r.get('/certificates/:code', validate('params', z.object({ code: z.string().trim().regex(/^[A-Za-z0-9-]{6,32}$/) })), handle(async (_req, res) => {
+  const certLimit = limiter(db, 'cert-verify', { windowMs: 15 * 60_000, limit: 60 });
+  r.get('/certificates/:code', certLimit, validate('params', z.object({ code: z.string().trim().regex(/^[A-Za-z0-9-]{6,32}$/) })), handle(async (_req, res) => {
     res.set('Cache-Control', 'no-store');
     const cert = await classesService(db).certificateByCode(res.locals.params.code);
     if (!cert) throw notFound('Certificate');

@@ -49,6 +49,14 @@ describe('uploads', () => {
     expect((await other.post('/uploads/complete', { key: pre.body.data.key })).status).toBe(403);
   });
 
+  it('rejects spoofed file content whose magic bytes do not match its MIME type', async () => {
+    const s = await signIn('student', 'stu@gmail.com');
+    const htmlPayload = Buffer.from('<html><script>alert(1)</script></html>');
+    const { put, done } = await upload(s, 'avatar', htmlPayload, 'image/png');
+    expect(put?.status).toBe(200);
+    expect(done?.status).toBe(400);
+  });
+
   it('lets anonymous applicants attach a private résumé that only admins can open', async () => {
     const [job] = await db('internships').insert({ title: 'Web intern' }).returning('id');
     const { agent, csrf } = await agentWithCsrf();

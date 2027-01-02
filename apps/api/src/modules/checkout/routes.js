@@ -20,6 +20,7 @@ export function checkoutRoutes(deps) {
   const r = Router();
   const svc = checkoutService(deps);
   const student = requireRole('student');
+  const verifyLimit = limiter(deps.db, 'checkout-verify', { windowMs: 60 * 60_000, limit: 20 });
 
   // EMI runs inside Razorpay Checkout; these settings only drive the "EMI available" message.
   r.get('/checkout/options', handle(async () => {
@@ -44,7 +45,7 @@ export function checkoutRoutes(deps) {
     return { data: await svc.createOrder(res.locals.user, res.locals.body) };
   }));
 
-  r.post('/checkout/razorpay/verify', student, validate('body', razorpayVerifySchema), handle(async (_req, res) => {
+  r.post('/checkout/razorpay/verify', student, verifyLimit, validate('body', razorpayVerifySchema), handle(async (_req, res) => {
     await svc.verifyRazorpay(res.locals.user.id, res.locals.body);
     return { data: { status: 'paid' } };
   }));
@@ -54,7 +55,7 @@ export function checkoutRoutes(deps) {
     return { data: order };
   }));
 
-  r.post('/checkout/orders/:id/upi', student, validate('params', orderParam), validate('body', upiSubmitSchema), handle(async (_req, res) => ({
+  r.post('/checkout/orders/:id/upi', student, verifyLimit, validate('params', orderParam), validate('body', upiSubmitSchema), handle(async (_req, res) => ({
     data: await svc.submitUtr(res.locals.user.id, res.locals.params.id, res.locals.body.utr.toUpperCase()),
   })));
 
