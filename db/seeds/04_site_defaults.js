@@ -19,11 +19,12 @@ export async function seed(knex) {
       {
         key: 'socials',
         value: JSON.stringify({
-          linkedin: 'https://linkedin.com/in/aaqib-rashid-mir',
+          instagram: 'https://instagram.com/thecodingscience',
+          youtube: 'https://youtube.com/@thecodingscience_jk',
+          facebook: 'https://www.facebook.com/thecodingsciencejk',
+          linkedin: 'https://linkedin.com/company/the-coding-science',
+          telegram: 'https://t.me/thecodingscience_jk',
           website: 'https://thecodingscience.com',
-          facebook: 'https://facebook.com/share/1HNErweGNF',
-          instagram: 'https://instagram.com/aiwithaaqib?igsh=MXZtamFoaGxpaDFmNg==',
-          youtube: 'https://www.youtube.com/@aiwithmir',
         }),
       },
     ])
