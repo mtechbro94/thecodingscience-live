@@ -37,7 +37,20 @@ const PROGRAMME_FAQS = [
 ];
 
 /** @param {any} args */
-export const meta = (args) => pageSeo(args, 'programs.title', 'meta.programs');
+export const meta = (args) => [
+  ...pageSeo(args, 'programs.title', 'meta.programs'),
+  {
+    'script:ld+json': {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: PROGRAMME_FAQS.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+  },
+];
 
 /** @param {{ request: Request }} args */
 export async function loader({ request }) {

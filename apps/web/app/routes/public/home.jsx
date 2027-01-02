@@ -19,7 +19,48 @@ const STATS_MIN_STUDENTS = 100;
 /** Show the average rating only once enough reviews back it up. */
 const RATING_MIN_REVIEWS = 10;
 /** @param {any} args */
-export const meta = (args) => pageSeo(args, undefined, 'meta.home');
+export const meta = (args) => [
+  ...pageSeo(args, undefined, 'meta.home', {
+    keywords: 'The Coding Science, coding classes Kashmir, AI courses Jammu and Kashmir, Python course Srinagar, Generative AI course India, Data Science internship, Agentic AI training',
+  }),
+  {
+    'script:ld+json': {
+      '@context': 'https://schema.org',
+      '@type': 'EducationalOrganization',
+      name: 'The Coding Science',
+      url: 'https://thecodingscience.com',
+      logo: 'https://thecodingscience.com/brand/og.png',
+      description: "Jammu & Kashmir's coding and AI academy offering live mentor-led courses, free industrial trainings, monthly workshops, and institutional AI solutions.",
+      email: 'admin@thecodingscience.com',
+      telephone: '+91-99067-32680',
+      address: {
+        '@type': 'PostalAddress',
+        addressRegion: 'Jammu & Kashmir',
+        addressCountry: 'IN',
+      },
+      areaServed: ['Jammu & Kashmir', 'Srinagar', 'Jammu', 'India'],
+      sameAs: [
+        'https://linkedin.com/in/aaqib-rashid-mir',
+        'https://instagram.com/aiwithaaqib',
+        'https://www.youtube.com/@aiwithmir',
+        'https://facebook.com/share/1HNErweGNF',
+      ],
+    },
+  },
+  {
+    'script:ld+json': {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'The Coding Science',
+      url: 'https://thecodingscience.com',
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: 'https://thecodingscience.com/search?q={search_term_string}',
+        'query-input': 'required name=search_term_string',
+      },
+    },
+  },
+];
 
 export async function loader() {
   const [courses, tracks, team, stories, blogs, workshops, stats] = await Promise.all([

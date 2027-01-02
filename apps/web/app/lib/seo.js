@@ -18,9 +18,9 @@ function cleanDescription(value, fallback) {
 /**
  * Build route meta tags: title, description, robots, Open Graph, and Twitter cards.
  * On public pages SiteLayout adds canonical and og:url; pages outside it (auth) pass `path`.
- * @param {{ title?: string, description?: string | null, image?: string | null, path?: string, type?: string, noindex?: boolean }} m
+ * @param {{ title?: string, description?: string | null, image?: string | null, path?: string, type?: string, noindex?: boolean, keywords?: string }} m
  */
-export function seo({ title, description, image, path, type = 'website', noindex = false }) {
+export function seo({ title, description, image, path, type = 'website', noindex = false, keywords }) {
   const t = tFor();
   const site = t('brand');
   const fullTitle = title ? `${title} · ${site}` : `${site} · ${t('meta.defaultTitle')}`;
@@ -29,6 +29,7 @@ export function seo({ title, description, image, path, type = 'website', noindex
   return [
     { title: fullTitle },
     { name: 'description', content: desc },
+    ...(keywords ? [{ name: 'keywords', content: keywords }] : []),
     { name: 'robots', content: noindex ? 'noindex, nofollow' : 'index, follow' },
     { property: 'og:site_name', content: site },
     { property: 'og:title', content: fullTitle },
@@ -47,7 +48,7 @@ export function seo({ title, description, image, path, type = 'website', noindex
 
 /**
  * Meta for a static public page from dictionary keys.
- * @param {unknown} _args @param {string} [titleKey] @param {string} [descKey] @param {{ noindex?: boolean, path?: string }} [opts]
+ * @param {unknown} _args @param {string} [titleKey] @param {string} [descKey] @param {{ noindex?: boolean, path?: string, keywords?: string }} [opts]
  */
 export function pageSeo(_args, titleKey, descKey, opts = {}) {
   const t = tFor();
